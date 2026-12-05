@@ -7,6 +7,7 @@ import VisualEffects from "@/components/VisualEffects";
 
 export default async function Home() {
   const sentences = await getAllSentences();
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
   return (
     <Box h="100vh" overflow="hidden" bg="transparent">
@@ -31,11 +32,30 @@ export default async function Home() {
           gap={{ base: 2, sm: 3 }}
         >
           <Link
-            href="/english-review"
-            fontSize={{ base: "xs", sm: "sm" }}
-            color={{ base: "gray.600", _dark: "gray.300" }}
-            _hover={{ color: "teal.400", textDecoration: "none" }}
+            href={`${basePath}/english-workbench.html`}
+            display="inline-flex"
+            alignItems="center"
+            gap={2}
+            px={{ base: 3, sm: 4 }}
+            py={{ base: 2, sm: 2.5 }}
+            fontSize={{ base: "sm", sm: "md" }}
+            fontWeight="bold"
+            lineHeight="1.2"
             whiteSpace="nowrap"
+            borderRadius="lg"
+            color={{ base: "white", _dark: "#eafaff" }}
+            bg={{ base: "teal.500", _dark: "rgba(34, 211, 238, 0.16)" }}
+            border="1px solid"
+            borderColor={{ base: "teal.500", _dark: "rgba(34, 211, 238, 0.65)" }}
+            boxShadow={{ base: "sm", _dark: "0 0 14px rgba(34, 211, 238, 0.35)" }}
+            textDecoration="none"
+            transition="all .18s"
+            _hover={{
+              textDecoration: "none",
+              bg: { base: "teal.600", _dark: "rgba(34, 211, 238, 0.3)" },
+              boxShadow: { base: "md", _dark: "0 0 20px rgba(34, 211, 238, 0.6)" },
+              transform: "translateY(-1px)",
+            }}
           >
             📚 英语复习
           </Link>
