@@ -140,30 +140,38 @@ function getWrongItems(wrong: WrongMap, matId: string) {
   return Object.entries(wrong[matId] || {}).map(([key, v]) => ({ key, ...v }));
 }
 
+/* Fisher-Yates 洗牌：返回新数组，避免 sort(() => Math.random() - 0.5) 的分布偏差 */
+function shuffle<T>(list: T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/* 单元内测试模式（渲染时打乱顺序） */
+const TEST_MODES: TestMode[] = ["write", "choice", "dictate", "pwrite", "pchoice", "fill"];
+function modeAvailable(mode: TestMode, u: Unit) {
+  if (mode === "pwrite" || mode === "pchoice") return u.phrases.length > 0;
+  if (mode === "fill") return u.patterns.length > 0;
+  return u.vocab.length > 0;
+}
+
 /* 单词四选一干扰项：正确释义 + 同单元 3 个干扰词，乱序 */
 function makeOptions(u: Unit, i: number): Opt[] {
   const pool: Opt[] = u.vocab.map((w, j) => ({ txt: w.pos + " " + w.zh, i: j })).filter((o) => o.i !== i);
-  for (let k = pool.length - 1; k > 0; k--) {
-    const r = Math.floor(Math.random() * (k + 1));
-    [pool[k], pool[r]] = [pool[r], pool[k]];
-  }
-  const picks = pool.slice(0, 3);
+  const picks = shuffle(pool).slice(0, 3);
   picks.push({ txt: u.vocab[i].pos + " " + u.vocab[i].zh, i });
-  picks.sort(() => Math.random() - 0.5);
-  return picks;
+  return shuffle(picks);
 }
 
 /* 短语四选一干扰项 */
 function makePhraseOptions(u: Unit, i: number): Opt[] {
   const pool: Opt[] = u.phrases.map((p, j) => ({ txt: p.zh, i: j })).filter((o) => o.i !== i);
-  for (let k = pool.length - 1; k > 0; k--) {
-    const r = Math.floor(Math.random() * (k + 1));
-    [pool[k], pool[r]] = [pool[r], pool[k]];
-  }
-  const picks = pool.slice(0, 3);
+  const picks = shuffle(pool).slice(0, 3);
   picks.push({ txt: u.phrases[i].zh, i });
-  picks.sort(() => Math.random() - 0.5);
-  return picks;
+  return shuffle(picks);
 }
 
 /* 生成句型填空：挖掉一个实词，返回 {before, after, answer} */
@@ -332,6 +340,8 @@ export default function EnglishWorkbenchPage() {
 
   /* ---- 测试面板（弹层） ---- */
   const [test, setTest] = useState<{ mode: TestMode; uid: string } | null>(null);
+  /* 打乱后的题目原始下标；答案/批改/进度仍按原始下标记录，避免错位 */
+  const [testOrder, setTestOrder] = useState<number[]>([]);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [optionSets, setOptionSets] = useState<Record<number, Opt[]>>({});
   const [blanks, setBlanks] = useState<Record<number, Blank>>({});
@@ -345,10 +355,13 @@ export default function EnglishWorkbenchPage() {
     if (mode === "choice") u.vocab.forEach((_, i) => { opts[i] = makeOptions(u, i); });
     if (mode === "pchoice") u.phrases.forEach((_, i) => { opts[i] = makePhraseOptions(u, i); });
     if (mode === "fill") u.patterns.forEach((s, i) => { bl[i] = makeBlank(s.p); });
+    const len = mode === "pwrite" || mode === "pchoice" ? u.phrases.length
+      : mode === "fill" ? u.patterns.length : u.vocab.length;
     setOptionSets(opts);
     setBlanks(bl);
     setAnswers({});
     setGraded(null);
+    setTestOrder(shuffle(Array.from({ length: len }, (_, i) => i)));
     setTest({ mode, uid });
   };
 
@@ -401,6 +414,13 @@ export default function EnglishWorkbenchPage() {
 
   const testUnit = test ? findUnit(test.uid) : undefined;
 
+  /* 模式按钮顺序按单元固定一次随机，避免重渲染时跳动 */
+  const unitId = "uid" in view ? view.uid : "";
+  const shuffledModes = useMemo(() => shuffle(TEST_MODES), [unitId]);
+
+  /* 按打乱顺序取题，但保留原始下标用于答案、批改与进度记录 */
+  const ordered = <T,>(arr: T[]) => testOrder.map((i) => ({ item: arr[i], i }));
+
   /* ---- 随机测验 ---- */
   const [quizCfg, setQuizCfg] = useState({ matId: MATERIALS[0].id, num: "10", kind: "mix" });
   const [quiz, setQuiz] = useState<QuizQ[] | null>(null);
@@ -425,7 +445,7 @@ export default function EnglishWorkbenchPage() {
         if (kind !== "v") u.phrases.forEach((p) => pool.push({ prompt: p.zh, answer: p.en, type: "短语" }));
       });
     }
-    pool.sort(() => Math.random() - 0.5);
+    pool = shuffle(pool);
     const picked = pool.slice(0, n);
     setQuiz(picked.length ? picked : null);
     setQuizAnswers({});
@@ -791,22 +811,11 @@ export default function EnglishWorkbenchPage() {
                 {currentMat.name} ｜ 已过关 {pd} / {it.total}（{pctOf(pd, it.total)}%）
               </Text>
               <Flex gap={2} mt={3} mb={5} wrap="wrap">
-                {u.vocab.length > 0 && (
-                  <>
-                    <Button size="sm" variant="outline" onClick={() => openTest("write", u.id)}>🔤 单词默写</Button>
-                    <Button size="sm" variant="outline" onClick={() => openTest("choice", u.id)}>📖 单词选择</Button>
-                    <Button size="sm" variant="outline" onClick={() => openTest("dictate", u.id)}>🔊 听写模式</Button>
-                  </>
-                )}
-                {u.phrases.length > 0 && (
-                  <>
-                    <Button size="sm" variant="outline" onClick={() => openTest("pwrite", u.id)}>🔗 短语默写</Button>
-                    <Button size="sm" variant="outline" onClick={() => openTest("pchoice", u.id)}>🔗 短语选择</Button>
-                  </>
-                )}
-                {u.patterns.length > 0 && (
-                  <Button size="sm" variant="outline" onClick={() => openTest("fill", u.id)}>✍️ 句型填空</Button>
-                )}
+                {shuffledModes.map((mode) => modeAvailable(mode, u) ? (
+                  <Button key={mode} size="sm" variant="outline" onClick={() => openTest(mode, u.id)}>
+                    {TEST_META[mode].title}
+                  </Button>
+                ) : null)}
                 <Button size="sm" variant="ghost" colorPalette="red" onClick={() => resetUnit(u.id)}>🔄 重置</Button>
               </Flex>
               <VStack gap={4} align="stretch">
@@ -1071,7 +1080,7 @@ export default function EnglishWorkbenchPage() {
               </Dialog.Header>
               <Dialog.Body>
                 {test && testUnit && (test.mode === "write" || test.mode === "dictate") &&
-                  testUnit.vocab.map((w, i) => (
+                  ordered(testUnit.vocab).map(({ item: w, i }) => (
                     <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
                       <Box flex="1" minW={0}>
                         {test.mode === "dictate" ? (
@@ -1106,7 +1115,7 @@ export default function EnglishWorkbenchPage() {
                   ))}
 
                 {test && testUnit && test.mode === "choice" &&
-                  testUnit.vocab.map((w, i) => (
+                  ordered(testUnit.vocab).map(({ item: w, i }) => (
                     <Box key={i} py={3} borderTopWidth="1px" borderColor={borderC}>
                       <Text fontWeight="bold">{w.en} <Text as="span" fontWeight="normal" color={muted} fontSize="sm">{w.ipa}</Text></Text>
                       <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2} mt={2}>
@@ -1135,7 +1144,7 @@ export default function EnglishWorkbenchPage() {
                   ))}
 
                 {test && testUnit && (test.mode === "pwrite" || test.mode === "pchoice") &&
-                  testUnit.phrases.map((p, i) => (
+                  ordered(testUnit.phrases).map(({ item: p, i }) => (
                     <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
                       <Box flex="1" minW={0}>
                         {test.mode === "pwrite" ? (
@@ -1188,7 +1197,7 @@ export default function EnglishWorkbenchPage() {
                   ))}
 
                 {test && testUnit && test.mode === "fill" &&
-                  testUnit.patterns.map((s, i) => {
+                  ordered(testUnit.patterns).map(({ item: s, i }) => {
                     const b = blanks[i] || { before: s.p, after: "", answer: "" };
                     return (
                       <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
