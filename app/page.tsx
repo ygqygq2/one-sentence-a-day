@@ -1,7 +1,7 @@
 import { getAllSentences } from "@/lib/data";
 import Timeline from "@/components/Timeline";
 import TopLikes from "@/components/TopLikes";
-import { Box, Grid, GridItem, Heading, Text } from "@chakra-ui/react";
+import { Box, Grid, GridItem, Heading, Link, Text } from "@chakra-ui/react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import VisualEffects from "@/components/VisualEffects";
 
@@ -22,7 +22,23 @@ export default async function Home() {
         flexShrink={0}
         zIndex={1}
       >
-        <Box position="absolute" top={{ base: 2, sm: 3, lg: 4 }} right={{ base: 2, sm: 3, lg: 4 }}>
+        <Box
+          position="absolute"
+          top={{ base: 2, sm: 3, lg: 4 }}
+          right={{ base: 2, sm: 3, lg: 4 }}
+          display="flex"
+          alignItems="center"
+          gap={{ base: 2, sm: 3 }}
+        >
+          <Link
+            href="/english-review"
+            fontSize={{ base: "xs", sm: "sm" }}
+            color={{ base: "gray.600", _dark: "gray.300" }}
+            _hover={{ color: "teal.400", textDecoration: "none" }}
+            whiteSpace="nowrap"
+          >
+            📚 英语复习
+          </Link>
           <ThemeToggle />
         </Box>
         <Heading
