@@ -67,6 +67,25 @@ const STAGE_LABEL: Record<Material["stage"], string> = {
   senior: "高中",
   exam: "大学·考证",
 };
+
+/* 侧栏多级导航树：学段 → 年级/类别 → 分册（无年级字段的精讲教材单独成组） */
+type NavGroup = { key: string; label: string; mats: Material[] };
+const groupLabel = (m: Material) => m.grade || (m.stage === "exam" ? "考证教材" : "精讲专题");
+const NAV_TREE = STAGE_GROUPS.reduce((acc, g) => {
+  const groups: NavGroup[] = [];
+  MATERIALS.filter((m) => m.stage === g.key).forEach((m) => {
+    const label = groupLabel(m);
+    let gr = groups.find((x) => x.label === label);
+    if (!gr) {
+      gr = { key: `${g.key}:${label}`, label, mats: [] };
+      groups.push(gr);
+    }
+    gr.mats.push(m);
+  });
+  acc[g.key] = groups;
+  return acc;
+}, {} as Record<Material["stage"], NavGroup[]>);
+
 /* 教材卡片的副标题：词表教材显示「年级 · 册别」 */
 function materialSubtitle(m: Material) {
   return m.grade ? [m.grade, m.volume].filter(Boolean).join(" · ") : STAGE_LABEL[m.stage];
@@ -170,6 +189,33 @@ export default function EnglishWorkbenchPage() {
   const [wrong, setWrong] = useState<WrongMap>({});
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>({ kind: "material", matId: MATERIALS[0].id });
+
+  /* 侧栏折叠：默认只展开当前教材所在的「学段 → 年级」链路，其余收缩 */
+  const [openStage, setOpenStage] = useState<Material["stage"] | null>(MATERIALS[0].stage);
+  const [openGroup, setOpenGroup] = useState<string | null>(NAV_TREE[MATERIALS[0].stage][0]?.key ?? null);
+
+  /* 仅当教材切换时自动展开它所在的链路，浏览分组时不被重置 */
+  const lastMatIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const matId = "matId" in view ? view.matId : null;
+    if (!matId || matId === lastMatIdRef.current) return;
+    lastMatIdRef.current = matId;
+    const m = MATERIALS.find((x) => x.id === matId);
+    if (!m) return;
+    setOpenStage(m.stage);
+    setOpenGroup(NAV_TREE[m.stage].find((gr) => gr.mats.some((y) => y.id === m.id))?.key ?? null);
+  }, [view]);
+
+  const toggleStage = (stage: Material["stage"]) => {
+    if (openStage === stage) {
+      setOpenStage(null);
+      setOpenGroup(null);
+    } else {
+      setOpenStage(stage);
+      setOpenGroup(NAV_TREE[stage][0]?.key ?? null);
+    }
+  };
+  const toggleGroup = (key: string) => setOpenGroup((prev) => (prev === key ? null : key));
 
   /* 云端同步 */
   const deviceIdRef = useRef("");
@@ -515,6 +561,28 @@ export default function EnglishWorkbenchPage() {
 
   const toolActive = (kind: View["kind"]) => view.kind === kind;
 
+  /* 折叠分组标题：level 1 = 学段，level 2 = 年级/类别 */
+  const navHeader = (label: string, count: number, open: boolean, onClick: () => void, level: 1 | 2) => (
+    <Button
+      w="full"
+      size="sm"
+      variant="ghost"
+      colorPalette="gray"
+      justifyContent="space-between"
+      pl={level === 1 ? 1 : 3}
+      pr={1}
+      fontSize={level === 1 ? "xs" : "11px"}
+      fontWeight={level === 1 ? "semibold" : "normal"}
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      <Text as="span" flex="1" textAlign="left" truncate>
+        <Text as="span" mr={1} color={muted}>{open ? "▾" : "▸"}</Text>{label}
+      </Text>
+      <Text as="span" fontSize="10px" color={muted} flexShrink={0} ml={2}>{count} 册</Text>
+    </Button>
+  );
+
   /* ---- 移动端视图切换 ---- */
   const mobileViewValue =
     view.kind === "stats" ? "tool:stats"
@@ -534,65 +602,87 @@ export default function EnglishWorkbenchPage() {
       {/* 侧栏（桌面端） */}
       <Box
         as="aside"
-        display={{ base: "none", lg: "block" }}
+        display={{ base: "none", lg: "flex" }}
+        flexDirection="column"
         w="250px"
         flexShrink={0}
         borderRightWidth="1px"
         borderColor={borderC}
         bg={{ base: "gray.50", _dark: "gray.900" }}
-        overflowY="auto"
+        overflow="hidden"
         px={3}
         py={4}
       >
-        <Heading size="sm" px={1}>📚 英语复习工作台</Heading>
-        <Text fontSize="11px" color={muted} px={1} mt={1} mb={4}>分册词表 · 过关打卡 · 云端同步</Text>
-
-        {STAGE_GROUPS.map((g) => (
-          <Box key={g.key}>
-            <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={g.key === "primary" ? 0 : 4} mb={1}>{g.label}</Text>
-            {MATERIALS.filter((m) => m.stage === g.key).map(matNavBtn)}
-          </Box>
-        ))}
-        <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={4} mb={1}>🛠️ 复习工具</Text>
-        <Box>
-          <Button
-            w="full" size="sm" justifyContent="space-between"
-            variant={toolActive("wrong") ? "subtle" : "ghost"}
-            colorPalette={toolActive("wrong") ? "red" : "gray"}
-            onClick={() => setView({ kind: "wrong", matId: currentMat.id })}
-          >
-            <Text as="span" textAlign="left" flex="1">📕 错题本</Text>
-            <Text as="span" fontSize="11px" color={wrongCount(wrong) ? badColor : muted}>{wrongCount(wrong)}</Text>
-          </Button>
-          <Button
-            w="full" size="sm" justifyContent="flex-start"
-            variant={toolActive("random") ? "subtle" : "ghost"}
-            colorPalette={toolActive("random") ? "teal" : "gray"}
-            onClick={() => setView({ kind: "random" })}
-          >
-            🎲 随机测验
-          </Button>
-          <Button
-            w="full" size="sm" justifyContent="flex-start"
-            variant={toolActive("stats") ? "subtle" : "ghost"}
-            colorPalette={toolActive("stats") ? "teal" : "gray"}
-            onClick={() => setView({ kind: "stats" })}
-          >
-            📈 学习统计
-          </Button>
+        <Box flexShrink={0}>
+          <Heading size="sm" px={1}>📚 英语复习工作台</Heading>
+          <Text fontSize="11px" color={muted} px={1} mt={1} mb={3}>分册词表 · 过关打卡 · 云端同步</Text>
         </Box>
 
-        {STUDY_SYNC_URL ? (
-          <Text fontSize="11px" color={muted} px={1} mt={4}>
-            {syncState === "syncing"
-              ? "☁️ 云端同步中…"
-              : syncState === "ok"
-                ? "☁️ 已连接云端，自动同步"
-                : syncState === "error"
-                  ? "⚠️ 云端同步失败，本地照常保存"
-                  : "☁️ 云端同步"}
-          </Text>
-        ) : null}
+        {/* 教材导航：学段 → 年级/类别 → 分册，默认只展开当前教材所在链路 */}
+        <Box flex="1" minH={0} overflowY="auto">
+          {STAGE_GROUPS.map((g) => {
+            const open = openStage === g.key;
+            const count = MATERIALS.filter((m) => m.stage === g.key).length;
+            return (
+              <Box key={g.key} mb={1}>
+                {navHeader(g.label, count, open, () => toggleStage(g.key), 1)}
+                {open && NAV_TREE[g.key].map((gr) => {
+                  const gOpen = openGroup === gr.key;
+                  return (
+                    <Box key={gr.key} ml={2} pl={1} borderLeftWidth="1px" borderColor={borderC}>
+                      {navHeader(gr.label, gr.mats.length, gOpen, () => toggleGroup(gr.key), 2)}
+                      {gOpen && gr.mats.map(matNavBtn)}
+                    </Box>
+                  );
+                })}
+              </Box>
+            );
+          })}
+        </Box>
+
+        {/* 复习工具固定在侧栏底部，不随教材列表滚动 */}
+        <Box flexShrink={0} borderTopWidth="1px" borderColor={borderC} pt={3} mt={2}>
+          <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mb={1}>🛠️ 复习工具</Text>
+          <Box>
+            <Button
+              w="full" size="sm" justifyContent="space-between"
+              variant={toolActive("wrong") ? "subtle" : "ghost"}
+              colorPalette={toolActive("wrong") ? "red" : "gray"}
+              onClick={() => setView({ kind: "wrong", matId: currentMat.id })}
+            >
+              <Text as="span" textAlign="left" flex="1">📕 错题本</Text>
+              <Text as="span" fontSize="11px" color={wrongCount(wrong) ? badColor : muted}>{wrongCount(wrong)}</Text>
+            </Button>
+            <Button
+              w="full" size="sm" justifyContent="flex-start"
+              variant={toolActive("random") ? "subtle" : "ghost"}
+              colorPalette={toolActive("random") ? "teal" : "gray"}
+              onClick={() => setView({ kind: "random" })}
+            >
+              🎲 随机测验
+            </Button>
+            <Button
+              w="full" size="sm" justifyContent="flex-start"
+              variant={toolActive("stats") ? "subtle" : "ghost"}
+              colorPalette={toolActive("stats") ? "teal" : "gray"}
+              onClick={() => setView({ kind: "stats" })}
+            >
+              📈 学习统计
+            </Button>
+          </Box>
+
+          {STUDY_SYNC_URL ? (
+            <Text fontSize="11px" color={muted} px={1} mt={3}>
+              {syncState === "syncing"
+                ? "☁️ 云端同步中…"
+                : syncState === "ok"
+                  ? "☁️ 已连接云端，自动同步"
+                  : syncState === "error"
+                    ? "⚠️ 云端同步失败，本地照常保存"
+                    : "☁️ 云端同步"}
+            </Text>
+          ) : null}
+        </Box>
       </Box>
 
       {/* 主内容 */}
@@ -601,8 +691,12 @@ export default function EnglishWorkbenchPage() {
         <Box display={{ base: "block", lg: "none" }} mb={4}>
           <NativeSelect.Root size="sm">
             <NativeSelect.Field value={mobileViewValue} onChange={(e) => changeMobileView(e.target.value)}>
-              {MATERIALS.map((m) => (
-                <option key={m.id} value={`mat:${m.id}`}>{m.name}</option>
+              {STAGE_GROUPS.map((g) => (
+                <optgroup key={g.key} label={g.label}>
+                  {NAV_TREE[g.key].flatMap((gr) => gr.mats.map((m) => (
+                    <option key={m.id} value={`mat:${m.id}`}>{gr.label} · {m.name}</option>
+                  )))}
+                </optgroup>
               ))}
               <option value="tool:wrong">📕 错题本</option>
               <option value="tool:random">🎲 随机测验</option>
