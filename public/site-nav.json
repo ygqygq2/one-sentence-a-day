@@ -1,0 +1,25 @@
+{
+  "_guide": "全站唯一导航配置。新增功能只需在 items 追加一项 {id,label,icon,href,description}，主站顶部导航与英语复习工作台导航条会自动同步出现。href 以 / 开头表示站内根路径（部署在子路径时由各端自动补全）；支持 http(s):// 外链。",
+  "brand": {
+    "name": "每天一句话",
+    "icon": "💬",
+    "tagline": "每天随便一句话",
+    "href": "/"
+  },
+  "items": [
+    {
+      "id": "home",
+      "label": "每日一句",
+      "icon": "💬",
+      "href": "/",
+      "description": "主站 · 时间线、点赞与排行榜"
+    },
+    {
+      "id": "english",
+      "label": "英语复习",
+      "icon": "📚",
+      "href": "/english-workbench.html",
+      "description": "单词 · 短语 · 语法 · 测验 · 错题本"
+    }
+  ]
+}

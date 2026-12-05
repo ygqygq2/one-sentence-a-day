@@ -35,6 +35,7 @@
     background: linear-gradient(160deg, #0d0722 0%, #06101f 45%, #071a24 100%);
     color: var(--text); font-size: 14px;
     display: flex; min-height: 100vh; position: relative;
+    padding-top: 52px;
   }
   /* 彩色网格坐标纹（青/紫/粉三色交织，缓慢变色） */
   body::before {
@@ -85,7 +86,7 @@
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     border-right: 1px solid var(--border);
     box-shadow: 6px 0 30px rgba(0,0,0,.45);
-    padding: 22px 0; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 22px 0; flex-shrink: 0; position: sticky; top: 52px; height: calc(100vh - 52px); overflow-y: auto;
   }
   aside h1 {
     font-family: var(--font-tech); font-size: 15.5px; letter-spacing: 1px;
@@ -463,25 +464,53 @@
   }
   .modal-close:hover { color: #f87171; }
   .modal-body { padding: 8px 22px 4px; }
-  /* 返回网站首页 */
-  .back-home {
-    display: block; margin: 0 16px 14px; padding: 9px 14px;
-    color: var(--primary); font-size: 13px; font-weight: 600; text-decoration: none;
-    background: var(--primary-soft); border: 1px solid rgba(34,211,238,0.3); border-radius: 8px;
-    transition: all .18s;
+  /* ===== 顶部站点导航（配置来自 site-nav.json，与主站自动同步） ===== */
+  .site-topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    display: flex; align-items: center; gap: 10px;
+    height: 52px; padding: 0 16px;
+    background: rgba(7, 12, 26, 0.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 6px 24px rgba(0,0,0,.4);
   }
-  .back-home:hover { border-color: var(--primary); box-shadow: var(--glow); background: rgba(34,211,238,0.18); }
+  .site-topnav .tn-brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: #dceafc; font-size: 13.5px; font-weight: 700;
+    font-family: var(--font-tech); letter-spacing: 1px;
+    text-decoration: none; white-space: nowrap; flex-shrink: 0;
+  }
+  .site-topnav .tn-brand:hover .tn-name { color: #67e8f9; }
+  .site-topnav .tn-items {
+    display: flex; align-items: center; gap: 6px; margin-left: auto;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .site-topnav .tn-items::-webkit-scrollbar { display: none; }
+  .tn-item {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    color: #9fb2cc; text-decoration: none; white-space: nowrap;
+    border: 1px solid transparent; transition: all .18s; flex-shrink: 0;
+  }
+  .tn-item:hover { background: rgba(34,211,238,0.1); color: #dceafc; }
+  .tn-item.active {
+    color: #67e8f9; background: rgba(34,211,238,0.12);
+    border-color: rgba(34,211,238,0.45);
+    box-shadow: 0 0 10px rgba(34,211,238,0.25);
+  }
   @media (max-width: 760px) {
     body { flex-direction: column; }
     aside { width: 100%; height: auto; position: static; }
     main { padding: 16px; }
+    .site-topnav .tn-brand .tn-name { display: none; }
   }
 </style>
 </head>
 <body>
 
+<nav class="site-topnav" id="siteTopnav" aria-label="站点导航"></nav>
+
 <aside>
-  <a class="back-home" href="./">← 返回「每天一句话」</a>
   <h1>📚 英语复习工作台</h1>
   <div class="sub" style="padding:0 20px 16px;color:#8794ab;font-size:11px;border-bottom:1px solid #2b3852;">单元总览 · 过关打卡 · 进度保存</div>
   <div id="nav"></div>
@@ -1626,6 +1655,55 @@ function resetUnit(uid) {
 
 /* 启动：默认打开第一个教材 */
 openMaterial(MATERIALS[0].id);
+</script>
+
+<script>
+/* ==================== 顶部站点导航 ====================
+   配置来自 site-nav.json，与主站共用同一份配置 —— 在配置里新增功能后，
+   这里无需改动即可自动出现新入口。整页部署在 GitHub Pages 子路径下，
+   因此站内链接统一用相对路径（./），不依赖 basePath。 */
+(function () {
+  var navEl = document.getElementById("siteTopnav");
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+  /* 站内根路径 -> 相对路径；外链原样保留 */
+  function toRel(href) {
+    if (/^https?:\/\//.test(href)) return href;
+    if (href === "/") return "./";
+    return "./" + href.replace(/^\//, "");
+  }
+  /* 按页面文件名（basename）判断高亮项 */
+  function isActive(href) {
+    var seg = location.pathname.split("/").pop();
+    if (href === "/") return seg === "" || seg === "index.html";
+    return seg === href.split("/").pop();
+  }
+  function render(cfg) {
+    var brand = cfg.brand || {};
+    var items = cfg.items || [];
+    navEl.innerHTML =
+      '<a class="tn-brand" href="' + esc(toRel(brand.href || "./")) + '" title="' + esc(brand.tagline || "") + '">' +
+        '<span aria-hidden="true">' + esc(brand.icon || "") + '</span>' +
+        '<span class="tn-name">' + esc(brand.name || "") + '</span>' +
+      '</a>' +
+      '<div class="tn-items">' +
+        items.map(function (it) {
+          return '<a class="tn-item' + (isActive(it.href) ? " active" : "") +
+            '" href="' + esc(toRel(it.href)) + '" title="' + esc(it.description || "") + '">' +
+            '<span aria-hidden="true">' + esc(it.icon || "") + '</span>' + esc(it.label) + '</a>';
+        }).join("") +
+      '</div>';
+  }
+  fetch("./site-nav.json")
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(render)
+    .catch(function () {
+      /* 配置加载失败时兜底：只保留返回主站入口 */
+      navEl.innerHTML = '<a class="tn-brand" href="./">← 返回「每天一句话」</a>';
+    });
+})();
 </script>
 </body>
 </html>

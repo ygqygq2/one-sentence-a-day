@@ -1,16 +1,14 @@
 import { getAllSentences } from "@/lib/data";
 import Timeline from "@/components/Timeline";
 import TopLikes from "@/components/TopLikes";
-import { Box, Grid, GridItem, Heading, Link, Text } from "@chakra-ui/react";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { Box, Grid, GridItem, Heading, Text } from "@chakra-ui/react";
 import VisualEffects from "@/components/VisualEffects";
 
 export default async function Home() {
   const sentences = await getAllSentences();
-  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
   return (
-    <Box h="100vh" overflow="hidden" bg="transparent">
+    <Box h="full" overflow="hidden" bg="transparent">
       <VisualEffects />
       {/* 标题 */}
       <Box
@@ -23,44 +21,6 @@ export default async function Home() {
         flexShrink={0}
         zIndex={1}
       >
-        <Box
-          position="absolute"
-          top={{ base: 2, sm: 3, lg: 4 }}
-          right={{ base: 2, sm: 3, lg: 4 }}
-          display="flex"
-          alignItems="center"
-          gap={{ base: 2, sm: 3 }}
-        >
-          <Link
-            href={`${basePath}/english-workbench.html`}
-            display="inline-flex"
-            alignItems="center"
-            gap={2}
-            px={{ base: 3, sm: 4 }}
-            py={{ base: 2, sm: 2.5 }}
-            fontSize={{ base: "sm", sm: "md" }}
-            fontWeight="bold"
-            lineHeight="1.2"
-            whiteSpace="nowrap"
-            borderRadius="lg"
-            color={{ base: "white", _dark: "#eafaff" }}
-            bg={{ base: "teal.500", _dark: "rgba(34, 211, 238, 0.16)" }}
-            border="1px solid"
-            borderColor={{ base: "teal.500", _dark: "rgba(34, 211, 238, 0.65)" }}
-            boxShadow={{ base: "sm", _dark: "0 0 14px rgba(34, 211, 238, 0.35)" }}
-            textDecoration="none"
-            transition="all .18s"
-            _hover={{
-              textDecoration: "none",
-              bg: { base: "teal.600", _dark: "rgba(34, 211, 238, 0.3)" },
-              boxShadow: { base: "md", _dark: "0 0 20px rgba(34, 211, 238, 0.6)" },
-              transform: "translateY(-1px)",
-            }}
-          >
-            📚 英语复习
-          </Link>
-          <ThemeToggle />
-        </Box>
         <Heading
           size={{ base: "lg", sm: "xl", lg: "2xl" }}
           color={{ base: "gray.800", _dark: "white" }}
@@ -79,11 +39,8 @@ export default async function Home() {
         mx="auto"
         py={{ base: 3, sm: 4 }}
         px={{ base: 3, sm: 4, lg: 8 }}
-        h={{
-          base: "calc(100vh - 80px)",  // 移动端: 标题区域高度约80px (py=3*2 + 标题 + 副标题 + theme toggle)
-          sm: "calc(100vh - 95px)",    // 平板: 标题区域高度约95px (py=4*2 + 标题 + 副标题 + theme toggle)
-          lg: "calc(100vh - 115px)"    // 桌面: 标题区域高度约115px (py=6*2 + 标题 + 副标题 + theme toggle)
-        }}
+        flex="1"
+        minH={0}
         position="relative"
         zIndex={1}
       >

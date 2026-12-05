@@ -1,0 +1,151 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { Box, Flex, HStack, IconButton, Link, Menu, Portal, Text } from "@chakra-ui/react";
+import { LuMenu } from "react-icons/lu";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { BASE_PATH, isNavActive, navHref, siteNav } from "@/lib/site-nav";
+
+/**
+ * 全站顶部导航。
+ * 数据来自 public/site-nav.json —— 以后新增功能只需在配置里加一项，
+ * 这里、移动端菜单、以及英语复习工作台的导航会自动同步。
+ */
+export default function SiteNav() {
+  const pathname = usePathname() || "/";
+  // usePathname 在部分版本会带 basePath，统一去掉后再比对
+  const rel = pathname.startsWith(BASE_PATH)
+    ? pathname.slice(BASE_PATH.length) || "/"
+    : pathname;
+
+  const { brand, items } = siteNav;
+
+  return (
+    <Box
+      as="nav"
+      aria-label="站点导航"
+      flexShrink={0}
+      position="relative"
+      zIndex={2}
+      px={{ base: 3, sm: 4, lg: 6 }}
+      py={2}
+      bg={{ base: "white", _dark: "gray.800" }}
+      borderBottomWidth="1px"
+      borderColor={{ base: "gray.200", _dark: "gray.700" }}
+      shadow="sm"
+    >
+      <Flex align="center" gap={{ base: 2, sm: 3 }} maxW="7xl" mx="auto" minH="36px">
+        {/* 站点品牌 */}
+        <Link
+          href={navHref(brand.href)}
+          display="inline-flex"
+          alignItems="center"
+          gap={2}
+          flexShrink={0}
+          textDecoration="none"
+          _hover={{ textDecoration: "none" }}
+          title={brand.tagline}
+        >
+          <Text as="span" fontSize="lg" lineHeight="1">
+            {brand.icon}
+          </Text>
+          <Text
+            as="span"
+            fontSize={{ base: "sm", sm: "md" }}
+            fontWeight="bold"
+            color={{ base: "gray.800", _dark: "white" }}
+            whiteSpace="nowrap"
+          >
+            {brand.name}
+          </Text>
+          <Text
+            as="span"
+            display={{ base: "none", lg: "inline" }}
+            fontSize="xs"
+            px={2}
+            py={0.5}
+            borderRadius="full"
+            color={{ base: "teal.700", _dark: "cyan.200" }}
+            bg={{ base: "teal.50", _dark: "whiteAlpha.200" }}
+            whiteSpace="nowrap"
+          >
+            主站
+          </Text>
+        </Link>
+
+        <Box flex="1" />
+
+        {/* 桌面端：平铺入口 */}
+        <HStack gap={1} display={{ base: "none", md: "flex" }} flexShrink={0}>
+          {items.map((item) => {
+            const active = isNavActive(item.href, rel);
+            return (
+              <Link
+                key={item.id}
+                href={navHref(item.href)}
+                title={item.description}
+                aria-current={active ? "page" : undefined}
+                display="inline-flex"
+                alignItems="center"
+                gap={1.5}
+                px={3}
+                py={1.5}
+                borderRadius="lg"
+                fontSize="sm"
+                fontWeight={active ? "bold" : "medium"}
+                whiteSpace="nowrap"
+                color={active
+                  ? { base: "teal.700", _dark: "cyan.200" }
+                  : { base: "gray.600", _dark: "gray.300" }}
+                bg={active
+                  ? { base: "teal.50", _dark: "whiteAlpha.200" }
+                  : "transparent"}
+                borderWidth="1px"
+                borderColor={active
+                  ? { base: "teal.200", _dark: "cyan.700" }
+                  : "transparent"}
+                _hover={{
+                  textDecoration: "none",
+                  ...(active ? {} : {
+                    bg: { base: "gray.100", _dark: "whiteAlpha.100" },
+                  }),
+                }}
+              >
+                <Text as="span" aria-hidden="true">{item.icon}</Text>
+                <Text as="span">{item.label}</Text>
+              </Link>
+            );
+          })}
+        </HStack>
+
+        {/* 移动端：下拉菜单（功能再多也不挤） */}
+        <Box display={{ base: "block", md: "none" }} flexShrink={0}>
+          <Menu.Root>
+            <Menu.Trigger asChild>
+              <IconButton aria-label="功能菜单" variant="ghost" size="sm">
+                <LuMenu />
+              </IconButton>
+            </Menu.Trigger>
+            <Portal>
+              <Menu.Positioner>
+                <Menu.Content>
+                  {items.map((item) => (
+                    <Menu.Item key={item.id} value={item.id} asChild>
+                      <a href={navHref(item.href)} title={item.description}>
+                        {item.icon} {item.label}
+                      </a>
+                    </Menu.Item>
+                  ))}
+                </Menu.Content>
+              </Menu.Positioner>
+            </Portal>
+          </Menu.Root>
+        </Box>
+
+        <Box flexShrink={0}>
+          <ThemeToggle />
+        </Box>
+      </Flex>
+    </Box>
+  );
+}
