@@ -1,0 +1,18 @@
+name = "english-study-sync"
+main = "worker.js"
+compatibility_date = "2025-12-01"
+
+# ==================== 部署步骤（需要你手动执行一次） ====================
+# 1. cd worker && npx wrangler login        （首次使用需登录 Cloudflare 账号）
+# 2. npx wrangler kv namespace create STUDY_KV
+#    复制命令输出的 id，替换下面的 <KV_NAMESPACE_ID>
+# 3. npx wrangler deploy                    （部署后得到 Worker 地址）
+# 4. GitHub 仓库 → Settings → Secrets and variables → Actions → Variables 标签
+#    新增仓库变量 STUDY_WORKER_URL = https://english-study-sync.<你的子域>.workers.dev
+#    （工作流会通过 NEXT_PUBLIC_STUDY_WORKER_URL 注入前端）
+# 5. 推送代码或手动触发 deploy 工作流即可生效
+# ========================================================================
+
+[[kv_namespaces]]
+binding = "STUDY_KV"
+id = "<KV_NAMESPACE_ID>"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Badge,
   Box,
@@ -18,11 +18,18 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
+import {
+  STUDY_SYNC_URL,
+  getDeviceId,
+  mergeStudy,
+  pullStudy,
+  pushStudy,
+  type StoreMap,
+  type WrongInfo,
+  type WrongMap,
+} from "@/lib/study-sync";
 
 /* ==================== 类型 ==================== */
-type StoreMap = Record<string, Record<string, Record<string, boolean>>>;
-type WrongInfo = { en: string; zh?: string; type: string; wrong: number; unit?: string; last?: string };
-type WrongMap = Record<string, Record<string, WrongInfo>>;
 type TestMode = "write" | "choice" | "dictate" | "pwrite" | "pchoice" | "fill";
 type View =
   | { kind: "material"; matId: string }
@@ -146,10 +153,37 @@ export default function EnglishWorkbenchPage() {
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>({ kind: "material", matId: MATERIALS[0].id });
 
+  /* 云端同步 */
+  const deviceIdRef = useRef("");
+  const syncedRef = useRef(false);
+  const [syncState, setSyncState] = useState<"off" | "syncing" | "ok" | "error">("off");
+
   useEffect(() => {
-    setStore(loadJSON(STORE_KEY, {}));
-    setWrong(loadJSON(WRONG_KEY, {}));
+    const store = loadJSON<StoreMap>(STORE_KEY, {});
+    const wrong = loadJSON<WrongMap>(WRONG_KEY, {});
+    setStore(store);
+    setWrong(wrong);
     setReady(true);
+    if (STUDY_SYNC_URL) {
+      setSyncState("syncing");
+      deviceIdRef.current = getDeviceId();
+      pullStudy(deviceIdRef.current)
+        .then((remote) => {
+          if (remote) {
+            const merged = mergeStudy({ store, wrong }, remote);
+            setStore(merged.store);
+            setWrong(merged.wrong);
+          }
+          syncedRef.current = true;
+          setSyncState("ok");
+        })
+        .catch(() => {
+          syncedRef.current = true;
+          setSyncState("error");
+        });
+    } else {
+      syncedRef.current = true;
+    }
   }, []);
   useEffect(() => {
     if (ready) localStorage.setItem(STORE_KEY, JSON.stringify(store));
@@ -157,6 +191,18 @@ export default function EnglishWorkbenchPage() {
   useEffect(() => {
     if (ready) localStorage.setItem(WRONG_KEY, JSON.stringify(wrong));
   }, [wrong, ready]);
+
+  /* 学习数据变化后防抖推送到云端 */
+  useEffect(() => {
+    if (!ready || !STUDY_SYNC_URL || !syncedRef.current) return;
+    setSyncState("syncing");
+    const timer = setTimeout(() => {
+      pushStudy(deviceIdRef.current, { store, wrong })
+        .then(() => setSyncState("ok"))
+        .catch(() => setSyncState("error"));
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [store, wrong, ready]);
 
   const currentMat = useMemo(() => {
     const id = "matId" in view ? view.matId : MATERIALS[0].id;
@@ -515,6 +561,18 @@ export default function EnglishWorkbenchPage() {
             📈 学习统计
           </Button>
         </Box>
+
+        {STUDY_SYNC_URL ? (
+          <Text fontSize="11px" color={muted} px={1} mt={4}>
+            {syncState === "syncing"
+              ? "☁️ 云端同步中…"
+              : syncState === "ok"
+                ? "☁️ 已连接云端，自动同步"
+                : syncState === "error"
+                  ? "⚠️ 云端同步失败，本地照常保存"
+                  : "☁️ 云端同步"}
+          </Text>
+        ) : null}
       </Box>
 
       {/* 主内容 */}
