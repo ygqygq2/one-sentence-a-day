@@ -1,0 +1,5896 @@
+[
+ {
+  "id": "pep3a",
+  "name": "人教版 PEP 三年级上册",
+  "stage": "primary",
+  "grade": "三年级",
+  "volume": "上册",
+  "desc": "人教版 PEP 三年级上册 全册词汇（64 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "ruler",
+      "ipa": "/'ruːlə/",
+      "pos": "n.",
+      "zh": "尺子"
+     },
+     {
+      "en": "pencil",
+      "ipa": "/'pens(ə)l; -sɪl/",
+      "pos": "",
+      "zh": "铅笔"
+     },
+     {
+      "en": "eraser",
+      "ipa": "/ɪ'reɪzə/",
+      "pos": "n.",
+      "zh": "橡皮"
+     },
+     {
+      "en": "crayon",
+      "ipa": "/ˈkreɪən/",
+      "pos": "n.",
+      "zh": "蜡笔"
+     },
+     {
+      "en": "bag",
+      "ipa": "/bæg/",
+      "pos": "n.",
+      "zh": "包"
+     },
+     {
+      "en": "pen",
+      "ipa": "/pen/",
+      "pos": "n.",
+      "zh": "钢笔"
+     },
+     {
+      "en": "pencil box",
+      "ipa": "/'pɛnsl bɑks/",
+      "pos": "",
+      "zh": "铅笔盒"
+     },
+     {
+      "en": "book",
+      "ipa": "/bʊk/",
+      "pos": "n.",
+      "zh": "书"
+     },
+     {
+      "en": "no",
+      "ipa": "/nəʊ/",
+      "pos": "adv.",
+      "zh": "不"
+     },
+     {
+      "en": "your",
+      "ipa": "/jɔ:(r)/",
+      "pos": "",
+      "zh": "你（们）的"
+     },
+     {
+      "en": "red",
+      "ipa": "/red/",
+      "pos": "n.",
+      "zh": "红色；红色的"
+     },
+     {
+      "en": "green",
+      "ipa": "/griːn/",
+      "pos": "adj.",
+      "zh": "绿色；绿色的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "yellow",
+      "ipa": "/'jeləʊ/",
+      "pos": "adj.",
+      "zh": "黄色；黄色的"
+     },
+     {
+      "en": "blue",
+      "ipa": "/bluː/",
+      "pos": "adj.",
+      "zh": "蓝色；蓝色的"
+     },
+     {
+      "en": "black",
+      "ipa": "/blæk/",
+      "pos": "adj.",
+      "zh": "黑色；黑色的"
+     },
+     {
+      "en": "brown",
+      "ipa": "/braʊn/",
+      "pos": "adj.",
+      "zh": "棕色；棕色的"
+     },
+     {
+      "en": "white",
+      "ipa": "/waɪt/",
+      "pos": "adj.",
+      "zh": "白色；白色的"
+     },
+     {
+      "en": "orange",
+      "ipa": "/'ɒrɪn(d)ʒ/",
+      "pos": "adj.",
+      "zh": "橙色；橙色的"
+     },
+     {
+      "en": "OK",
+      "ipa": "",
+      "pos": "adj.",
+      "zh": "好；行"
+     },
+     {
+      "en": "mum",
+      "ipa": "/mʌm/",
+      "pos": "adj.",
+      "zh": "妈妈"
+     },
+     {
+      "en": "face",
+      "ipa": "/feɪs/",
+      "pos": "n.",
+      "zh": "脸"
+     },
+     {
+      "en": "ear",
+      "ipa": "/ɪə/",
+      "pos": "n.",
+      "zh": "耳朵"
+     },
+     {
+      "en": "eye",
+      "ipa": "/aɪ/",
+      "pos": "n.",
+      "zh": "眼睛"
+     },
+     {
+      "en": "nose",
+      "ipa": "/nəʊz/",
+      "pos": "n.",
+      "zh": "鼻子"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "mouth",
+      "ipa": "/maʊθ/",
+      "pos": "n.",
+      "zh": "嘴"
+     },
+     {
+      "en": "arm",
+      "ipa": "/ɑːm/",
+      "pos": "n.",
+      "zh": "胳膊"
+     },
+     {
+      "en": "hand",
+      "ipa": "/hænd/",
+      "pos": "n.",
+      "zh": "手"
+     },
+     {
+      "en": "head",
+      "ipa": "/hed/",
+      "pos": "n.",
+      "zh": "头"
+     },
+     {
+      "en": "body",
+      "ipa": "/'bɒdɪ/",
+      "pos": "n.",
+      "zh": "身体"
+     },
+     {
+      "en": "leg",
+      "ipa": "/leg/",
+      "pos": "n.",
+      "zh": "腿"
+     },
+     {
+      "en": "foot",
+      "ipa": "/fʊt/",
+      "pos": "n.",
+      "zh": "脚"
+     },
+     {
+      "en": "school",
+      "ipa": "/skuːl/",
+      "pos": "n.",
+      "zh": "学校"
+     },
+     {
+      "en": "duck",
+      "ipa": "/dʌk/",
+      "pos": "n.",
+      "zh": "鸭子"
+     },
+     {
+      "en": "pig",
+      "ipa": "/pɪg/",
+      "pos": "n.",
+      "zh": "猪"
+     },
+     {
+      "en": "cat",
+      "ipa": "/kæt/",
+      "pos": "n.",
+      "zh": "猫"
+     },
+     {
+      "en": "bear",
+      "ipa": "/beə/",
+      "pos": "vi.",
+      "zh": "熊"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "dog",
+      "ipa": "/dɒg/",
+      "pos": "n.",
+      "zh": "狗"
+     },
+     {
+      "en": "elephant",
+      "ipa": "/'elɪf(ə)nt/",
+      "pos": "",
+      "zh": "大象"
+     },
+     {
+      "en": "monkey",
+      "ipa": "/'mʌŋkɪ/",
+      "pos": "n.",
+      "zh": "猴子"
+     },
+     {
+      "en": "bird",
+      "ipa": "/bɜːd/",
+      "pos": "n.",
+      "zh": "鸟"
+     },
+     {
+      "en": "tiger",
+      "ipa": "/'taɪgə/",
+      "pos": "n.",
+      "zh": "老虎"
+     },
+     {
+      "en": "panda",
+      "ipa": "/'pændə/",
+      "pos": "n.",
+      "zh": "大熊猫"
+     },
+     {
+      "en": "zoo",
+      "ipa": "/zuː/",
+      "pos": "n.",
+      "zh": "动物园"
+     },
+     {
+      "en": "funny",
+      "ipa": "/'fʌnɪ/",
+      "pos": "adj.",
+      "zh": "滑稽的；好笑的"
+     },
+     {
+      "en": "bread",
+      "ipa": "/bred/",
+      "pos": "n.",
+      "zh": "面包"
+     },
+     {
+      "en": "juice",
+      "ipa": "/dʒuːs/",
+      "pos": "n.",
+      "zh": "果汁"
+     },
+     {
+      "en": "egg",
+      "ipa": "/eg/",
+      "pos": "n.",
+      "zh": "蛋"
+     },
+     {
+      "en": "milk",
+      "ipa": "/mɪlk/",
+      "pos": "n.",
+      "zh": "牛奶"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "water",
+      "ipa": "/'wɔːtə/",
+      "pos": "n.",
+      "zh": "水"
+     },
+     {
+      "en": "cake",
+      "ipa": "/keɪk/",
+      "pos": "n.",
+      "zh": "蛋糕"
+     },
+     {
+      "en": "fish",
+      "ipa": "/fɪʃ/",
+      "pos": "vi.",
+      "zh": "鱼"
+     },
+     {
+      "en": "rice",
+      "ipa": "/raɪs/",
+      "pos": "n.",
+      "zh": "米饭"
+     },
+     {
+      "en": "one",
+      "ipa": "/wʌn/",
+      "pos": "adj.",
+      "zh": "一"
+     },
+     {
+      "en": "two",
+      "ipa": "/tuː/",
+      "pos": "n.",
+      "zh": "二"
+     },
+     {
+      "en": "three",
+      "ipa": "/θriː/",
+      "pos": "n.",
+      "zh": "三"
+     },
+     {
+      "en": "four",
+      "ipa": "/fɔː/",
+      "pos": "adj.",
+      "zh": "四"
+     },
+     {
+      "en": "five",
+      "ipa": "/faɪv/",
+      "pos": "n.",
+      "zh": "五"
+     },
+     {
+      "en": "six",
+      "ipa": "/sɪks/",
+      "pos": "n.",
+      "zh": "六"
+     },
+     {
+      "en": "seven",
+      "ipa": "/'sev(ə)n/",
+      "pos": "num.",
+      "zh": "七"
+     },
+     {
+      "en": "eight",
+      "ipa": "/eɪt/",
+      "pos": "adj.",
+      "zh": "八"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-64",
+    "vocab": [
+     {
+      "en": "nine",
+      "ipa": "/naɪn/",
+      "pos": "",
+      "zh": "九"
+     },
+     {
+      "en": "ten",
+      "ipa": "/ten/",
+      "pos": "",
+      "zh": "十"
+     },
+     {
+      "en": "brother",
+      "ipa": "/'brʌðə/",
+      "pos": "n.",
+      "zh": "兄；弟"
+     },
+     {
+      "en": "plate",
+      "ipa": "/pleɪt/",
+      "pos": "n.",
+      "zh": "盘子"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep3b",
+  "name": "人教版 PEP 三年级下册",
+  "stage": "primary",
+  "grade": "三年级",
+  "volume": "下册",
+  "desc": "人教版 PEP 三年级下册 全册词汇（72 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "UK",
+      "ipa": "",
+      "pos": "",
+      "zh": "英国"
+     },
+     {
+      "en": "Canada",
+      "ipa": "/'kænədə/",
+      "pos": "",
+      "zh": "加拿大"
+     },
+     {
+      "en": "USA",
+      "ipa": "",
+      "pos": "",
+      "zh": "美国"
+     },
+     {
+      "en": "China",
+      "ipa": "/ˈtʃaɪnə/",
+      "pos": "n.",
+      "zh": "中国"
+     },
+     {
+      "en": "she",
+      "ipa": "/ʃiː/",
+      "pos": "n.",
+      "zh": "她；（指雌性动物）它"
+     },
+     {
+      "en": "student",
+      "ipa": "/'stjuːd(ə)nt/",
+      "pos": "n.",
+      "zh": "学生, 学者"
+     },
+     {
+      "en": "pupil",
+      "ipa": "/'pjuːpɪl; -p(ə)l/",
+      "pos": "n.",
+      "zh": "小学生"
+     },
+     {
+      "en": "he",
+      "ipa": "/hiː/",
+      "pos": "n.",
+      "zh": "他；它（指雄性动物）"
+     },
+     {
+      "en": "teacher",
+      "ipa": "/'tiːtʃə/",
+      "pos": "n.",
+      "zh": "教师, 老师, 导师"
+     },
+     {
+      "en": "boy",
+      "ipa": "/bɒɪ/",
+      "pos": "n.",
+      "zh": "男孩, 儿子, 孩子气的人, 男仆"
+     },
+     {
+      "en": "and",
+      "ipa": "/ənd; (ə)n; ænd/",
+      "pos": "conj.",
+      "zh": "和"
+     },
+     {
+      "en": "girl",
+      "ipa": "/gɜːl/",
+      "pos": "n.",
+      "zh": "女孩, 少女, 女仆, (商店等的)女工作人员"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "new",
+      "ipa": "/njuː/",
+      "pos": "adj.",
+      "zh": "新的，新近的；新来的；不熟悉的"
+     },
+     {
+      "en": "friend",
+      "ipa": "/frend/",
+      "pos": "n.",
+      "zh": "朋友，友人；支持者，同情者"
+     },
+     {
+      "en": "today",
+      "ipa": "/tə'deɪ/",
+      "pos": "adv.",
+      "zh": "今天；现在，目前"
+     },
+     {
+      "en": "father",
+      "ipa": "/'fɑːðə/",
+      "pos": "n.",
+      "zh": "父亲；爸爸"
+     },
+     {
+      "en": "dad",
+      "ipa": "/dæd/",
+      "pos": "n.",
+      "zh": "（口语）爸爸；爹爹"
+     },
+     {
+      "en": "man",
+      "ipa": "/mæn/",
+      "pos": "n.",
+      "zh": "男人"
+     },
+     {
+      "en": "woman",
+      "ipa": "/'wʊmən/",
+      "pos": "n.",
+      "zh": "女人"
+     },
+     {
+      "en": "mother",
+      "ipa": "/'mʌðə/",
+      "pos": "n.",
+      "zh": "母亲；妈妈"
+     },
+     {
+      "en": "sister",
+      "ipa": "/'sɪstə/",
+      "pos": "n.",
+      "zh": "姐；妹"
+     },
+     {
+      "en": "brother",
+      "ipa": "/'brʌðə/",
+      "pos": "n.",
+      "zh": "兄；弟"
+     },
+     {
+      "en": "grandmother",
+      "ipa": "/'græn(d)mʌðə/",
+      "pos": "n.",
+      "zh": "（外）祖母"
+     },
+     {
+      "en": "grandma",
+      "ipa": "/'græn(d)mɑː/",
+      "pos": "n.",
+      "zh": "（口语）（外）祖母"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "grandfather",
+      "ipa": "/'græn(d)fɑːðə/",
+      "pos": "n.",
+      "zh": "（外）祖父"
+     },
+     {
+      "en": "grandpa",
+      "ipa": "/ˈgrænpɑ:/",
+      "pos": "n.",
+      "zh": "（口语）（外）祖父"
+     },
+     {
+      "en": "family",
+      "ipa": "/ˈfæməlɪ/",
+      "pos": "n.",
+      "zh": "家；家庭"
+     },
+     {
+      "en": "thin",
+      "ipa": "/θɪn/",
+      "pos": "adj.",
+      "zh": "瘦的"
+     },
+     {
+      "en": "fat",
+      "ipa": "/fæt/",
+      "pos": "adj.",
+      "zh": "胖的；肥的"
+     },
+     {
+      "en": "tall",
+      "ipa": "/tɔːl/",
+      "pos": "adj.",
+      "zh": "高的"
+     },
+     {
+      "en": "short",
+      "ipa": "/ʃɔːt/",
+      "pos": "adj.",
+      "zh": "矮的；短的"
+     },
+     {
+      "en": "long",
+      "ipa": "/lɒŋ/",
+      "pos": "adj.",
+      "zh": "长的"
+     },
+     {
+      "en": "small",
+      "ipa": "/smɔːl/",
+      "pos": "adj.",
+      "zh": "小的"
+     },
+     {
+      "en": "big",
+      "ipa": "/bɪg/",
+      "pos": "adj.",
+      "zh": "大的"
+     },
+     {
+      "en": "giraffe",
+      "ipa": "/dʒɪˈrɑ:f/",
+      "pos": "",
+      "zh": "长颈鹿"
+     },
+     {
+      "en": "so",
+      "ipa": "/səʊ/",
+      "pos": "adv.",
+      "zh": "这么；那么"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "children",
+      "ipa": "/'tʃɪldrən/",
+      "pos": "",
+      "zh": "儿童"
+     },
+     {
+      "en": "child",
+      "ipa": "/tʃaɪld/",
+      "pos": "n.",
+      "zh": "儿童"
+     },
+     {
+      "en": "tail",
+      "ipa": "/teɪl/",
+      "pos": "n.",
+      "zh": "尾巴"
+     },
+     {
+      "en": "on",
+      "ipa": "/ɒn/",
+      "pos": "adv.",
+      "zh": "在⋯⋯上"
+     },
+     {
+      "en": "in",
+      "ipa": "/ɪn/",
+      "pos": "prep.",
+      "zh": "在⋯⋯里"
+     },
+     {
+      "en": "under",
+      "ipa": "/'ʌndə/",
+      "pos": "prep.",
+      "zh": "在⋯⋯下面"
+     },
+     {
+      "en": "chair",
+      "ipa": "/tʃeə/",
+      "pos": "n.",
+      "zh": "椅子"
+     },
+     {
+      "en": "desk",
+      "ipa": "/desk/",
+      "pos": "n.",
+      "zh": "书桌"
+     },
+     {
+      "en": "cap",
+      "ipa": "/kæp/",
+      "pos": "n.",
+      "zh": "帽子"
+     },
+     {
+      "en": "ball",
+      "ipa": "/bɔːl/",
+      "pos": "n.",
+      "zh": "球"
+     },
+     {
+      "en": "car",
+      "ipa": "/kɑː/",
+      "pos": "n.",
+      "zh": "小汽车"
+     },
+     {
+      "en": "boat",
+      "ipa": "/bəʊt/",
+      "pos": "n.",
+      "zh": "小船"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "map",
+      "ipa": "/mæp/",
+      "pos": "vt.",
+      "zh": "地图"
+     },
+     {
+      "en": "toy",
+      "ipa": "/tɒɪ/",
+      "pos": "n.",
+      "zh": "玩具"
+     },
+     {
+      "en": "box",
+      "ipa": "/bɒks/",
+      "pos": "n.",
+      "zh": "盒；箱"
+     },
+     {
+      "en": "pear",
+      "ipa": "/peə/",
+      "pos": "",
+      "zh": "梨"
+     },
+     {
+      "en": "apple",
+      "ipa": "/'æp(ə)l/",
+      "pos": "n.",
+      "zh": "苹果"
+     },
+     {
+      "en": "orange",
+      "ipa": "/'ɒrɪn(d)ʒ/",
+      "pos": "adj.",
+      "zh": "橙子"
+     },
+     {
+      "en": "banana",
+      "ipa": "/bə'nɑːnə/",
+      "pos": "n.",
+      "zh": "香蕉"
+     },
+     {
+      "en": "watermelon",
+      "ipa": "/'wɔːtəmelən/",
+      "pos": "n.",
+      "zh": "西瓜"
+     },
+     {
+      "en": "strawberry",
+      "ipa": "/'strɔːb(ə)rɪ/",
+      "pos": "",
+      "zh": "草莓"
+     },
+     {
+      "en": "grape",
+      "ipa": "/greɪp/",
+      "pos": "n.",
+      "zh": "葡萄"
+     },
+     {
+      "en": "buy",
+      "ipa": "/baɪ/",
+      "pos": "vt.",
+      "zh": "买"
+     },
+     {
+      "en": "fruit",
+      "ipa": "/fruːt/",
+      "pos": "n.",
+      "zh": "水果"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "eleven",
+      "ipa": "/ɪ'lev(ə)n/",
+      "pos": "",
+      "zh": "十一"
+     },
+     {
+      "en": "twelve",
+      "ipa": "/twelv/",
+      "pos": "n.",
+      "zh": "十二"
+     },
+     {
+      "en": "thirteen",
+      "ipa": "/θɜː'tiːn; 'θɜːtiːn/",
+      "pos": "n.",
+      "zh": "十三"
+     },
+     {
+      "en": "fourteen",
+      "ipa": "/fɔː'tiːn; 'fɔːtiːn/",
+      "pos": "",
+      "zh": "十四"
+     },
+     {
+      "en": "fifteen",
+      "ipa": "/fɪf'tiːn; 'fɪftiːn/",
+      "pos": "n.",
+      "zh": "十五"
+     },
+     {
+      "en": "sixteen",
+      "ipa": "/sɪks'tiːn; 'sɪkstiːn/",
+      "pos": "",
+      "zh": "十六"
+     },
+     {
+      "en": "seventeen",
+      "ipa": "/sev(ə)n'tiːn; 'sev(ə)ntiːn/",
+      "pos": "",
+      "zh": "十七"
+     },
+     {
+      "en": "eighteen",
+      "ipa": "/eɪ'tiːn; 'eɪtiːn/",
+      "pos": "",
+      "zh": "十八"
+     },
+     {
+      "en": "nineteen",
+      "ipa": "/naɪn'tiːn; 'naɪntiːn/",
+      "pos": "",
+      "zh": "十九"
+     },
+     {
+      "en": "twenty",
+      "ipa": "/'twentɪ/",
+      "pos": "n.",
+      "zh": "二十"
+     },
+     {
+      "en": "kite",
+      "ipa": "/kaɪt/",
+      "pos": "vt.",
+      "zh": "风筝"
+     },
+     {
+      "en": "beautiful",
+      "ipa": "/ˈbju:tɪfl/",
+      "pos": "adj.",
+      "zh": "美丽的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep4a",
+  "name": "人教版 PEP 四年级上册",
+  "stage": "primary",
+  "grade": "四年级",
+  "volume": "上册",
+  "desc": "人教版 PEP 四年级上册 全册词汇（84 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "classroom",
+      "ipa": "/'klɑːsruːm; -rʊm/",
+      "pos": "n.",
+      "zh": "教室"
+     },
+     {
+      "en": "window",
+      "ipa": "/'wɪndəʊ/",
+      "pos": "n.",
+      "zh": "窗户"
+     },
+     {
+      "en": "blackboard",
+      "ipa": "/'blækbɔːd/",
+      "pos": "n.",
+      "zh": "黑板"
+     },
+     {
+      "en": "light",
+      "ipa": "/laɪt/",
+      "pos": "n.",
+      "zh": "电灯"
+     },
+     {
+      "en": "picture",
+      "ipa": "/'pɪktʃə/",
+      "pos": "n.",
+      "zh": "图画"
+     },
+     {
+      "en": "door",
+      "ipa": "/dɔː/",
+      "pos": "n.",
+      "zh": "门"
+     },
+     {
+      "en": "teacher's desk",
+      "ipa": "",
+      "pos": "",
+      "zh": "讲台"
+     },
+     {
+      "en": "computer",
+      "ipa": "/kəm'pjuːtə/",
+      "pos": "n.",
+      "zh": "计算机"
+     },
+     {
+      "en": "fan",
+      "ipa": "/fæn/",
+      "pos": "vt.",
+      "zh": "风扇"
+     },
+     {
+      "en": "wall",
+      "ipa": "/wɔːl/",
+      "pos": "n.",
+      "zh": "墙壁"
+     },
+     {
+      "en": "floor",
+      "ipa": "/flɔː/",
+      "pos": "n.",
+      "zh": "地板"
+     },
+     {
+      "en": "really",
+      "ipa": "/'rɪəlɪ/",
+      "pos": "adv.",
+      "zh": "真的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "near",
+      "ipa": "/nɪə/",
+      "pos": "adj.",
+      "zh": "距离近"
+     },
+     {
+      "en": "TV",
+      "ipa": "/ˌti: ˈvi:/",
+      "pos": "",
+      "zh": "电视"
+     },
+     {
+      "en": "clean",
+      "ipa": "/kliːn/",
+      "pos": "adj.",
+      "zh": "打扫"
+     },
+     {
+      "en": "help",
+      "ipa": "/help/",
+      "pos": "vt.",
+      "zh": "帮助"
+     },
+     {
+      "en": "schoolbag",
+      "ipa": "/'skuːlbæɡ/",
+      "pos": "n.",
+      "zh": "书包"
+     },
+     {
+      "en": "maths book",
+      "ipa": "",
+      "pos": "",
+      "zh": "数学书"
+     },
+     {
+      "en": "English book",
+      "ipa": "",
+      "pos": "",
+      "zh": "英语书"
+     },
+     {
+      "en": "Chinese book",
+      "ipa": "",
+      "pos": "",
+      "zh": "语文书"
+     },
+     {
+      "en": "storybook",
+      "ipa": "/'stɔːrɪbʊk/",
+      "pos": "n.",
+      "zh": "故事书"
+     },
+     {
+      "en": "candy",
+      "ipa": "/'kændɪ/",
+      "pos": "vt.",
+      "zh": "糖果"
+     },
+     {
+      "en": "notebook",
+      "ipa": "/'nəʊtbʊk/",
+      "pos": "n.",
+      "zh": "笔记本"
+     },
+     {
+      "en": "toy",
+      "ipa": "/tɒɪ/",
+      "pos": "n.",
+      "zh": "玩具"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "key",
+      "ipa": "/kiː/",
+      "pos": "n.",
+      "zh": "钥匙"
+     },
+     {
+      "en": "wow",
+      "ipa": "/waʊ/",
+      "pos": "n.",
+      "zh": "呀"
+     },
+     {
+      "en": "lost",
+      "ipa": "/lɒst/",
+      "pos": "adj.",
+      "zh": "丢失"
+     },
+     {
+      "en": "so much",
+      "ipa": "",
+      "pos": "",
+      "zh": "非常地"
+     },
+     {
+      "en": "cute",
+      "ipa": "/kjuːt/",
+      "pos": "adj.",
+      "zh": "可爱的"
+     },
+     {
+      "en": "strong",
+      "ipa": "/strɒŋ/",
+      "pos": "adj.",
+      "zh": "强壮的"
+     },
+     {
+      "en": "friendly",
+      "ipa": "/ˈfrendlɪ/",
+      "pos": "adj.",
+      "zh": "友好的"
+     },
+     {
+      "en": "quiet",
+      "ipa": "/'kwaɪət/",
+      "pos": "adj.",
+      "zh": "安静的"
+     },
+     {
+      "en": "hair",
+      "ipa": "/heə/",
+      "pos": "n.",
+      "zh": "头发"
+     },
+     {
+      "en": "shoe",
+      "ipa": "/ʃuː/",
+      "pos": "n.",
+      "zh": "鞋"
+     },
+     {
+      "en": "glasses",
+      "ipa": "/'glɑːsɪz/",
+      "pos": "n.",
+      "zh": "眼镜"
+     },
+     {
+      "en": "his",
+      "ipa": "/hɪz/",
+      "pos": "",
+      "zh": "他的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "or",
+      "ipa": "/ɔː/",
+      "pos": "conj.",
+      "zh": "或者"
+     },
+     {
+      "en": "right",
+      "ipa": "/raɪt/",
+      "pos": "adj.",
+      "zh": "对的"
+     },
+     {
+      "en": "hat",
+      "ipa": "/hæt/",
+      "pos": "n.",
+      "zh": "帽子"
+     },
+     {
+      "en": "her",
+      "ipa": "/hɜː/",
+      "pos": "",
+      "zh": "她的"
+     },
+     {
+      "en": "bedroom",
+      "ipa": "/'bedruːm; -rʊm/",
+      "pos": "n.",
+      "zh": "卧室"
+     },
+     {
+      "en": "living room",
+      "ipa": "/'lɪvɪŋ ru:m/",
+      "pos": "",
+      "zh": "客厅"
+     },
+     {
+      "en": "study",
+      "ipa": "/'stʌdɪ/",
+      "pos": "n.",
+      "zh": "书房"
+     },
+     {
+      "en": "kitchen",
+      "ipa": "/'kɪtʃɪn; -tʃ(ə)n/",
+      "pos": "n.",
+      "zh": "厨房"
+     },
+     {
+      "en": "bathroom",
+      "ipa": "/'bɑːθruːm; -rʊm/",
+      "pos": "n.",
+      "zh": "浴室"
+     },
+     {
+      "en": "bed",
+      "ipa": "/bed/",
+      "pos": "n.",
+      "zh": "床"
+     },
+     {
+      "en": "phone",
+      "ipa": "/fəʊn/",
+      "pos": "n.",
+      "zh": "电话"
+     },
+     {
+      "en": "table",
+      "ipa": "/'teɪb(ə)l/",
+      "pos": "n.",
+      "zh": "桌子"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "sofa",
+      "ipa": "/'səʊfə/",
+      "pos": "n.",
+      "zh": "长沙发"
+     },
+     {
+      "en": "fridge",
+      "ipa": "/frɪdʒ/",
+      "pos": "n.",
+      "zh": "冰箱"
+     },
+     {
+      "en": "find",
+      "ipa": "/faɪnd/",
+      "pos": "vt.",
+      "zh": "找到"
+     },
+     {
+      "en": "them",
+      "ipa": "/ðem; ðəm/",
+      "pos": "",
+      "zh": "他们"
+     },
+     {
+      "en": "beef",
+      "ipa": "/biːf/",
+      "pos": "n.",
+      "zh": "牛肉"
+     },
+     {
+      "en": "chicken",
+      "ipa": "/'tʃɪkɪn/",
+      "pos": "n.",
+      "zh": "鸡肉"
+     },
+     {
+      "en": "noodles",
+      "ipa": "/ˈnu:dlz/",
+      "pos": "",
+      "zh": "面条"
+     },
+     {
+      "en": "soup",
+      "ipa": "/suːp/",
+      "pos": "n.",
+      "zh": "汤"
+     },
+     {
+      "en": "vegetable",
+      "ipa": "/ˈvedʒtəbl/",
+      "pos": "n.",
+      "zh": "蔬菜"
+     },
+     {
+      "en": "chopsticks",
+      "ipa": "/'tʃɒpstɪks/",
+      "pos": "",
+      "zh": "筷子"
+     },
+     {
+      "en": "bowl",
+      "ipa": "/bəʊl/",
+      "pos": "n.",
+      "zh": "碗"
+     },
+     {
+      "en": "fork",
+      "ipa": "/fɔːk/",
+      "pos": "n.",
+      "zh": "餐叉"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "knife",
+      "ipa": "/naɪf/",
+      "pos": "n.",
+      "zh": "刀"
+     },
+     {
+      "en": "spoon",
+      "ipa": "/spuːn/",
+      "pos": "n.",
+      "zh": "匙,勺子"
+     },
+     {
+      "en": "dinner",
+      "ipa": "/'dɪnə/",
+      "pos": "n.",
+      "zh": "正餐"
+     },
+     {
+      "en": "ready",
+      "ipa": "/'redɪ/",
+      "pos": "adj.",
+      "zh": "准备好"
+     },
+     {
+      "en": "help yourself",
+      "ipa": "",
+      "pos": "",
+      "zh": "为（自己）取用"
+     },
+     {
+      "en": "pass",
+      "ipa": "/pɑːs/",
+      "pos": "n.",
+      "zh": "给"
+     },
+     {
+      "en": "try",
+      "ipa": "/traɪ/",
+      "pos": "vt.",
+      "zh": "试"
+     },
+     {
+      "en": "parents",
+      "ipa": "/'peərənts/",
+      "pos": "v.",
+      "zh": "父母"
+     },
+     {
+      "en": "cousin",
+      "ipa": "/'kʌz(ə)n/",
+      "pos": "",
+      "zh": "同辈表亲"
+     },
+     {
+      "en": "uncle",
+      "ipa": "/'ʌŋk(ə)l/",
+      "pos": "n.",
+      "zh": "叔叔"
+     },
+     {
+      "en": "aunt",
+      "ipa": "/ɑːnt/",
+      "pos": "",
+      "zh": "阿姨"
+     },
+     {
+      "en": "baby brother",
+      "ipa": "",
+      "pos": "",
+      "zh": "小弟弟"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p7",
+    "title": "Part 7",
+    "en": "词汇 73-84",
+    "vocab": [
+     {
+      "en": "doctor",
+      "ipa": "/'dɒktə/",
+      "pos": "n.",
+      "zh": "医生"
+     },
+     {
+      "en": "cook",
+      "ipa": "/kʊk/",
+      "pos": "n.",
+      "zh": "厨师"
+     },
+     {
+      "en": "driver",
+      "ipa": "/'draɪvə/",
+      "pos": "n.",
+      "zh": "司机"
+     },
+     {
+      "en": "farmer",
+      "ipa": "/'fɑːmə/",
+      "pos": "n.",
+      "zh": "农民"
+     },
+     {
+      "en": "nurse",
+      "ipa": "/nɜːs/",
+      "pos": "vt.",
+      "zh": "护士"
+     },
+     {
+      "en": "people",
+      "ipa": "/'piːp(ə)l/",
+      "pos": "n.",
+      "zh": "人们"
+     },
+     {
+      "en": "but",
+      "ipa": "/bʌt; bət/",
+      "pos": "conj.",
+      "zh": "但是"
+     },
+     {
+      "en": "little",
+      "ipa": "/'lɪt(ə)l/",
+      "pos": "adj.",
+      "zh": "小的"
+     },
+     {
+      "en": "puppy",
+      "ipa": "/'pʌpɪ/",
+      "pos": "n.",
+      "zh": "小狗"
+     },
+     {
+      "en": "football player",
+      "ipa": "",
+      "pos": "",
+      "zh": "足球运动员"
+     },
+     {
+      "en": "job",
+      "ipa": "/dʒɒb/",
+      "pos": "n.",
+      "zh": "工作"
+     },
+     {
+      "en": "basketball",
+      "ipa": "/'bɑːskɪtbɔːl/",
+      "pos": "",
+      "zh": "篮球"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep4b",
+  "name": "人教版 PEP 四年级下册",
+  "stage": "primary",
+  "grade": "四年级",
+  "volume": "下册",
+  "desc": "人教版 PEP 四年级下册 全册词汇（104 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "first floor",
+      "ipa": "",
+      "pos": "",
+      "zh": "一楼（美）；二楼（英）"
+     },
+     {
+      "en": "second floor",
+      "ipa": "",
+      "pos": "",
+      "zh": "二楼"
+     },
+     {
+      "en": "teacher's office",
+      "ipa": "",
+      "pos": "",
+      "zh": "教师办公室"
+     },
+     {
+      "en": "library",
+      "ipa": "/ˈlaɪbrərɪ/",
+      "pos": "n.",
+      "zh": "图书馆"
+     },
+     {
+      "en": "playground",
+      "ipa": "/'pleɪgraʊnd/",
+      "pos": "n.",
+      "zh": "操场"
+     },
+     {
+      "en": "computer room",
+      "ipa": "",
+      "pos": "",
+      "zh": "计算机房"
+     },
+     {
+      "en": "art room",
+      "ipa": "",
+      "pos": "",
+      "zh": "美术教室"
+     },
+     {
+      "en": "music room",
+      "ipa": "",
+      "pos": "",
+      "zh": "音乐教室"
+     },
+     {
+      "en": "next to",
+      "ipa": "",
+      "pos": "",
+      "zh": "紧邻"
+     },
+     {
+      "en": "homework",
+      "ipa": "/'həʊmwɜːk/",
+      "pos": "n.",
+      "zh": "作业"
+     },
+     {
+      "en": "class",
+      "ipa": "/klɑːs/",
+      "pos": "n.",
+      "zh": "班级"
+     },
+     {
+      "en": "forty",
+      "ipa": "/'fɔːtɪ/",
+      "pos": "adj.",
+      "zh": "四十"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "way",
+      "ipa": "/weɪ/",
+      "pos": "n.",
+      "zh": "方向"
+     },
+     {
+      "en": "breakfast",
+      "ipa": "/'brekfəst/",
+      "pos": "n.",
+      "zh": "早餐"
+     },
+     {
+      "en": "English class",
+      "ipa": "",
+      "pos": "",
+      "zh": "英语课"
+     },
+     {
+      "en": "lunch",
+      "ipa": "/lʌn(t)ʃ/",
+      "pos": "n.",
+      "zh": "午饭"
+     },
+     {
+      "en": "music class",
+      "ipa": "",
+      "pos": "",
+      "zh": "音乐课"
+     },
+     {
+      "en": "PE class",
+      "ipa": "",
+      "pos": "",
+      "zh": "体育课"
+     },
+     {
+      "en": "dinner",
+      "ipa": "/'dɪnə/",
+      "pos": "n.",
+      "zh": "正餐"
+     },
+     {
+      "en": "get up",
+      "ipa": "",
+      "pos": "",
+      "zh": "起床"
+     },
+     {
+      "en": "go to school",
+      "ipa": "",
+      "pos": "v.",
+      "zh": "上学"
+     },
+     {
+      "en": "go home",
+      "ipa": "",
+      "pos": "",
+      "zh": "回家"
+     },
+     {
+      "en": "go to bed",
+      "ipa": "",
+      "pos": "",
+      "zh": "去睡觉"
+     },
+     {
+      "en": "over",
+      "ipa": "/'əʊvə/",
+      "pos": "adv.",
+      "zh": "结束"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "now",
+      "ipa": "/naʊ/",
+      "pos": "adv.",
+      "zh": "现在"
+     },
+     {
+      "en": "o'clock",
+      "ipa": "/ə'klɒk/",
+      "pos": "",
+      "zh": "⋯⋯点钟"
+     },
+     {
+      "en": "kid",
+      "ipa": "/kɪd/",
+      "pos": "n.",
+      "zh": "小孩"
+     },
+     {
+      "en": "thirty",
+      "ipa": "/'θɜːtɪ/",
+      "pos": "",
+      "zh": "三十"
+     },
+     {
+      "en": "hurry up",
+      "ipa": "/'hʌrɪ ʌp/",
+      "pos": "",
+      "zh": "快点"
+     },
+     {
+      "en": "come on",
+      "ipa": "",
+      "pos": "v.",
+      "zh": "加油"
+     },
+     {
+      "en": "just a minute",
+      "ipa": "",
+      "pos": "",
+      "zh": "稍等一会儿"
+     },
+     {
+      "en": "cold",
+      "ipa": "/kəʊld/",
+      "pos": "adj.",
+      "zh": "冷的"
+     },
+     {
+      "en": "cool",
+      "ipa": "/kuːl/",
+      "pos": "adj.",
+      "zh": "凉的"
+     },
+     {
+      "en": "warm",
+      "ipa": "/wɔːm/",
+      "pos": "adj.",
+      "zh": "温暖的"
+     },
+     {
+      "en": "hot",
+      "ipa": "/hɒt/",
+      "pos": "adj.",
+      "zh": "热的"
+     },
+     {
+      "en": "sunny",
+      "ipa": "/'sʌnɪ/",
+      "pos": "adj.",
+      "zh": "阳光充足的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "windy",
+      "ipa": "/'wɪndɪ/",
+      "pos": "adj.",
+      "zh": "多风的"
+     },
+     {
+      "en": "cloudy",
+      "ipa": "/'klaʊdɪ/",
+      "pos": "adj.",
+      "zh": "多云的"
+     },
+     {
+      "en": "snowy",
+      "ipa": "/'snəʊɪ/",
+      "pos": "adj.",
+      "zh": "下雪的"
+     },
+     {
+      "en": "rainy",
+      "ipa": "/'reɪnɪ/",
+      "pos": "adj.",
+      "zh": "阴雨的"
+     },
+     {
+      "en": "outside",
+      "ipa": "/aʊt'saɪd; 'aʊtsaɪd/",
+      "pos": "adj.",
+      "zh": "在户外"
+     },
+     {
+      "en": "be careful",
+      "ipa": "",
+      "pos": "",
+      "zh": "小心"
+     },
+     {
+      "en": "weather",
+      "ipa": "/'weðə/",
+      "pos": "n.",
+      "zh": "天气"
+     },
+     {
+      "en": "New York",
+      "ipa": "",
+      "pos": "",
+      "zh": "纽约"
+     },
+     {
+      "en": "how about...",
+      "ipa": "",
+      "pos": "",
+      "zh": "怎么样？"
+     },
+     {
+      "en": "degree",
+      "ipa": "/dɪ'griː/",
+      "pos": "n.",
+      "zh": "度"
+     },
+     {
+      "en": "world",
+      "ipa": "/wɜːld/",
+      "pos": "n.",
+      "zh": "世界"
+     },
+     {
+      "en": "London",
+      "ipa": "/ˈlʌndən/",
+      "pos": "",
+      "zh": "伦敦"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "Moscow",
+      "ipa": "/'mɔskəʊ/",
+      "pos": "",
+      "zh": "莫斯科"
+     },
+     {
+      "en": "Singapore",
+      "ipa": "/ˌsɪŋgə'pɔ:/",
+      "pos": "",
+      "zh": "新加坡城"
+     },
+     {
+      "en": "Sydney",
+      "ipa": "/ˈsɪdnɪ/",
+      "pos": "",
+      "zh": "悉尼"
+     },
+     {
+      "en": "fly",
+      "ipa": "/flaɪ/",
+      "pos": "vi.",
+      "zh": "放（风筝）"
+     },
+     {
+      "en": "love",
+      "ipa": "/lʌv/",
+      "pos": "n.",
+      "zh": "爱你的"
+     },
+     {
+      "en": "tomato",
+      "ipa": "/tə'mɑːtəʊ/",
+      "pos": "n.",
+      "zh": "西红柿"
+     },
+     {
+      "en": "potato",
+      "ipa": "/pə'teɪtəʊ/",
+      "pos": "n.",
+      "zh": "马铃薯"
+     },
+     {
+      "en": "green beans",
+      "ipa": "",
+      "pos": "n.",
+      "zh": "豆角"
+     },
+     {
+      "en": "carrot",
+      "ipa": "/'kærət/",
+      "pos": "n.",
+      "zh": "胡萝卜"
+     },
+     {
+      "en": "horse",
+      "ipa": "/hɔːs/",
+      "pos": "n.",
+      "zh": "马"
+     },
+     {
+      "en": "cow",
+      "ipa": "/kaʊ/",
+      "pos": "n.",
+      "zh": "牛"
+     },
+     {
+      "en": "sheep",
+      "ipa": "/ʃiːp/",
+      "pos": "n.",
+      "zh": "绵羊"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "hen",
+      "ipa": "/hen/",
+      "pos": "n.",
+      "zh": "母鸡"
+     },
+     {
+      "en": "these",
+      "ipa": "/ðiːz/",
+      "pos": "",
+      "zh": "这些"
+     },
+     {
+      "en": "yum",
+      "ipa": "/jʌm/",
+      "pos": "",
+      "zh": "味道好"
+     },
+     {
+      "en": "animal",
+      "ipa": "/'ænɪm(ə)l/",
+      "pos": "n.",
+      "zh": "动物"
+     },
+     {
+      "en": "those",
+      "ipa": "/ðəʊz/",
+      "pos": "",
+      "zh": "那些"
+     },
+     {
+      "en": "garden",
+      "ipa": "/'gɑːd(ə)n/",
+      "pos": "n.",
+      "zh": "花园"
+     },
+     {
+      "en": "farm",
+      "ipa": "/fɑːm/",
+      "pos": "vi.",
+      "zh": "农场"
+     },
+     {
+      "en": "goat",
+      "ipa": "/gəʊt/",
+      "pos": "n.",
+      "zh": "山羊"
+     },
+     {
+      "en": "eat",
+      "ipa": "/iːt/",
+      "pos": "vt.",
+      "zh": "吃"
+     },
+     {
+      "en": "clothes",
+      "ipa": "/kləʊ(ð)z/",
+      "pos": "n.",
+      "zh": "服装"
+     },
+     {
+      "en": "pants",
+      "ipa": "/pæn(t)s/",
+      "pos": "n.",
+      "zh": "裤子"
+     },
+     {
+      "en": "hat",
+      "ipa": "/hæt/",
+      "pos": "n.",
+      "zh": "帽子"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p7",
+    "title": "Part 7",
+    "en": "词汇 73-84",
+    "vocab": [
+     {
+      "en": "dress",
+      "ipa": "/dres/",
+      "pos": "vt.",
+      "zh": "连衣裙"
+     },
+     {
+      "en": "skirt",
+      "ipa": "/skɜːt/",
+      "pos": "n.",
+      "zh": "女裙"
+     },
+     {
+      "en": "coat",
+      "ipa": "/kəʊt/",
+      "pos": "n.",
+      "zh": "大衣"
+     },
+     {
+      "en": "sweater",
+      "ipa": "/'swetə/",
+      "pos": "n.",
+      "zh": "毛衣"
+     },
+     {
+      "en": "sock",
+      "ipa": "/sɒk/",
+      "pos": "n.",
+      "zh": "短袜"
+     },
+     {
+      "en": "shorts",
+      "ipa": "/ʃɔːts/",
+      "pos": "n.",
+      "zh": "短裤"
+     },
+     {
+      "en": "jacket",
+      "ipa": "/'dʒækɪt/",
+      "pos": "n.",
+      "zh": "夹克衫"
+     },
+     {
+      "en": "shirt",
+      "ipa": "/ʃɜːt/",
+      "pos": "n.",
+      "zh": "衬衫"
+     },
+     {
+      "en": "yours",
+      "ipa": "/jɔːz; jʊəz/",
+      "pos": "",
+      "zh": "你的"
+     },
+     {
+      "en": "whose",
+      "ipa": "/huːz/",
+      "pos": "",
+      "zh": "谁的"
+     },
+     {
+      "en": "mine",
+      "ipa": "/maɪn/",
+      "pos": "n.",
+      "zh": "我的"
+     },
+     {
+      "en": "pack",
+      "ipa": "/pæk/",
+      "pos": "n.",
+      "zh": "收拾"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p8",
+    "title": "Part 8",
+    "en": "词汇 85-96",
+    "vocab": [
+     {
+      "en": "wait",
+      "ipa": "/weɪt/",
+      "pos": "vt.",
+      "zh": "等待"
+     },
+     {
+      "en": "glove",
+      "ipa": "/glʌv/",
+      "pos": "n.",
+      "zh": "手套"
+     },
+     {
+      "en": "scarf",
+      "ipa": "/skɑːf/",
+      "pos": "n.",
+      "zh": "围巾"
+     },
+     {
+      "en": "umbrella",
+      "ipa": "/ʌm'brelə/",
+      "pos": "n.",
+      "zh": "伞"
+     },
+     {
+      "en": "sunglasses",
+      "ipa": "/'sʌnglɑːsɪz/",
+      "pos": "",
+      "zh": "太阳镜"
+     },
+     {
+      "en": "pretty",
+      "ipa": "/'prɪtɪ/",
+      "pos": "adj.",
+      "zh": "美丽的"
+     },
+     {
+      "en": "expensive",
+      "ipa": "/ɪkˈspensɪv/",
+      "pos": "adj.",
+      "zh": "贵的"
+     },
+     {
+      "en": "cheap",
+      "ipa": "/tʃiːp/",
+      "pos": "adj.",
+      "zh": "便宜的"
+     },
+     {
+      "en": "nice",
+      "ipa": "/naɪs/",
+      "pos": "adj.",
+      "zh": "好的"
+     },
+     {
+      "en": "try on",
+      "ipa": "",
+      "pos": "",
+      "zh": "试穿"
+     },
+     {
+      "en": "size",
+      "ipa": "/saɪz/",
+      "pos": "n.",
+      "zh": "尺码"
+     },
+     {
+      "en": "of course",
+      "ipa": "",
+      "pos": "",
+      "zh": "当然"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p9",
+    "title": "Part 9",
+    "en": "词汇 97-104",
+    "vocab": [
+     {
+      "en": "too",
+      "ipa": "/tuː/",
+      "pos": "adv.",
+      "zh": "太"
+     },
+     {
+      "en": "just",
+      "ipa": "/dʒʌst/",
+      "pos": "adv.",
+      "zh": "正好"
+     },
+     {
+      "en": "how much",
+      "ipa": "/haʊ mʌtʃ/",
+      "pos": "",
+      "zh": "多少钱"
+     },
+     {
+      "en": "eighty",
+      "ipa": "/'eɪtɪ/",
+      "pos": "n.",
+      "zh": "八十"
+     },
+     {
+      "en": "dollar",
+      "ipa": "/'dɒlə/",
+      "pos": "n.",
+      "zh": "元"
+     },
+     {
+      "en": "sale",
+      "ipa": "/seɪl/",
+      "pos": "n.",
+      "zh": "特价销售"
+     },
+     {
+      "en": "more",
+      "ipa": "/mɔː/",
+      "pos": "adv.",
+      "zh": "更多的"
+     },
+     {
+      "en": "us",
+      "ipa": "/əs; ʌs/",
+      "pos": "",
+      "zh": "我们"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep5a",
+  "name": "人教版 PEP 五年级上册",
+  "stage": "primary",
+  "grade": "五年级",
+  "volume": "上册",
+  "desc": "人教版 PEP 五年级上册 全册词汇（131 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "old",
+      "ipa": "/əʊld/",
+      "pos": "adj.",
+      "zh": "老的"
+     },
+     {
+      "en": "young",
+      "ipa": "/jʌŋ/",
+      "pos": "adj.",
+      "zh": "年轻的"
+     },
+     {
+      "en": "funny",
+      "ipa": "/'fʌnɪ/",
+      "pos": "adj.",
+      "zh": "滑稽的"
+     },
+     {
+      "en": "kind",
+      "ipa": "/kaɪnd/",
+      "pos": "n.",
+      "zh": "体贴的"
+     },
+     {
+      "en": "strict",
+      "ipa": "/strɪkt/",
+      "pos": "adj.",
+      "zh": "严厉的"
+     },
+     {
+      "en": "polite",
+      "ipa": "/pə'laɪt/",
+      "pos": "adj.",
+      "zh": "有礼貌的"
+     },
+     {
+      "en": "hard-working",
+      "ipa": "/ˈhɑːdˈwɜːkɪŋ/",
+      "pos": "adj.",
+      "zh": "努力的"
+     },
+     {
+      "en": "helpful",
+      "ipa": "/'helpfʊl; -f(ə)l/",
+      "pos": "adj.",
+      "zh": "有用的"
+     },
+     {
+      "en": "clever",
+      "ipa": "/'klevə/",
+      "pos": "adj.",
+      "zh": "聪明的"
+     },
+     {
+      "en": "shy",
+      "ipa": "/ʃaɪ/",
+      "pos": "adj.",
+      "zh": "羞怯的"
+     },
+     {
+      "en": "know",
+      "ipa": "/nəʊ/",
+      "pos": "vt.",
+      "zh": "知道"
+     },
+     {
+      "en": "our",
+      "ipa": "/aʊə/",
+      "pos": "",
+      "zh": "我们的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "Ms",
+      "ipa": "",
+      "pos": "",
+      "zh": "女士"
+     },
+     {
+      "en": "will",
+      "ipa": "/wɪl/",
+      "pos": "n.",
+      "zh": "将要"
+     },
+     {
+      "en": "sometimes",
+      "ipa": "/'sʌmtaɪmz/",
+      "pos": "adv.",
+      "zh": "有时"
+     },
+     {
+      "en": "robot",
+      "ipa": "/'rəʊbɒt/",
+      "pos": "n.",
+      "zh": "机器人"
+     },
+     {
+      "en": "him",
+      "ipa": "/hɪm/",
+      "pos": "",
+      "zh": "他"
+     },
+     {
+      "en": "speak",
+      "ipa": "/spiːk/",
+      "pos": "vi.",
+      "zh": "会说"
+     },
+     {
+      "en": "finish",
+      "ipa": "/'fɪnɪʃ/",
+      "pos": "vt.",
+      "zh": "完成"
+     },
+     {
+      "en": "Monday",
+      "ipa": "/ˈmʌndeɪ; ˈmʌndi/",
+      "pos": "",
+      "zh": "星期一"
+     },
+     {
+      "en": "Tuesday",
+      "ipa": "/'tjuːzdeɪ; -dɪ/",
+      "pos": "",
+      "zh": "星期二"
+     },
+     {
+      "en": "Wednesday",
+      "ipa": "/ˈwenzdɪ/",
+      "pos": "",
+      "zh": "星期三"
+     },
+     {
+      "en": "Thursday",
+      "ipa": "/'θɜːzdeɪ; -dɪ/",
+      "pos": "",
+      "zh": "星期四"
+     },
+     {
+      "en": "Friday",
+      "ipa": "/ˈfraɪdeɪ/",
+      "pos": "",
+      "zh": "星期五"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "Saturday",
+      "ipa": "/ˈsætədɪ; -deɪ/",
+      "pos": "",
+      "zh": "星期六"
+     },
+     {
+      "en": "Sunday",
+      "ipa": "/ˈsʌndeɪ; ˈsʌndi/",
+      "pos": "",
+      "zh": "星期日"
+     },
+     {
+      "en": "weekend",
+      "ipa": "/wiːkˈɛnd/",
+      "pos": "n.",
+      "zh": "周末"
+     },
+     {
+      "en": "wash",
+      "ipa": "/wɒʃ/",
+      "pos": "n.",
+      "zh": "洗"
+     },
+     {
+      "en": "wash my clothes",
+      "ipa": "",
+      "pos": "",
+      "zh": "洗我的衣服"
+     },
+     {
+      "en": "watch",
+      "ipa": "/wɒtʃ/",
+      "pos": "vt.",
+      "zh": "看"
+     },
+     {
+      "en": "watch TV",
+      "ipa": "",
+      "pos": "",
+      "zh": "看电视"
+     },
+     {
+      "en": "do",
+      "ipa": "/duː/",
+      "pos": "n.",
+      "zh": "做"
+     },
+     {
+      "en": "do homework",
+      "ipa": "",
+      "pos": "",
+      "zh": "做作业"
+     },
+     {
+      "en": "read",
+      "ipa": "/ri:d;red/",
+      "pos": "vt.",
+      "zh": "看"
+     },
+     {
+      "en": "read books",
+      "ipa": "",
+      "pos": "",
+      "zh": "看书"
+     },
+     {
+      "en": "play",
+      "ipa": "/pleɪ/",
+      "pos": "vt.",
+      "zh": "玩"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "play football",
+      "ipa": "",
+      "pos": "",
+      "zh": "踢足球"
+     },
+     {
+      "en": "cooking",
+      "ipa": "/'kʊkɪŋ/",
+      "pos": "n.",
+      "zh": "烹饪"
+     },
+     {
+      "en": "often",
+      "ipa": "/'ɒf(tə)n/",
+      "pos": "adv.",
+      "zh": "时常"
+     },
+     {
+      "en": "park",
+      "ipa": "/pɑːk/",
+      "pos": "n.",
+      "zh": "公园"
+     },
+     {
+      "en": "tired",
+      "ipa": "/taɪəd/",
+      "pos": "adj.",
+      "zh": "疲倦的"
+     },
+     {
+      "en": "sport",
+      "ipa": "/spɔːt/",
+      "pos": "n.",
+      "zh": "体育运动"
+     },
+     {
+      "en": "play sports",
+      "ipa": "",
+      "pos": "",
+      "zh": "做体育运动"
+     },
+     {
+      "en": "should",
+      "ipa": "/ʃəd; strong form ʃʊd/",
+      "pos": "aux.",
+      "zh": "应该"
+     },
+     {
+      "en": "every",
+      "ipa": "/'evrɪ/",
+      "pos": "",
+      "zh": "每一个"
+     },
+     {
+      "en": "day",
+      "ipa": "/deɪ/",
+      "pos": "n.",
+      "zh": "一天"
+     },
+     {
+      "en": "schedule",
+      "ipa": "/ˈʃedju:l/",
+      "pos": "vt.",
+      "zh": "工作计划"
+     },
+     {
+      "en": "sandwich",
+      "ipa": "/'sæn(d)wɪdʒ; -wɪtʃ/",
+      "pos": "vt.",
+      "zh": "三明治"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "salad",
+      "ipa": "/'sæləd/",
+      "pos": "",
+      "zh": "沙拉"
+     },
+     {
+      "en": "hamburger",
+      "ipa": "/ˈhæmbɜ:gə/",
+      "pos": "n.",
+      "zh": "汉堡包"
+     },
+     {
+      "en": "ice cream",
+      "ipa": "/aɪs kri:m/",
+      "pos": "",
+      "zh": "冰淇淋"
+     },
+     {
+      "en": "tea",
+      "ipa": "/tiː/",
+      "pos": "n.",
+      "zh": "茶"
+     },
+     {
+      "en": "fresh",
+      "ipa": "/freʃ/",
+      "pos": "adj.",
+      "zh": "新鲜的"
+     },
+     {
+      "en": "healthy",
+      "ipa": "/'helθɪ/",
+      "pos": "adj.",
+      "zh": "健康的"
+     },
+     {
+      "en": "delicious",
+      "ipa": "/dɪ'lɪʃəs/",
+      "pos": "adj.",
+      "zh": "美味的"
+     },
+     {
+      "en": "hot",
+      "ipa": "/hɒt/",
+      "pos": "adj.",
+      "zh": "辣的"
+     },
+     {
+      "en": "sweet",
+      "ipa": "/swiːt/",
+      "pos": "adj.",
+      "zh": "甜的"
+     },
+     {
+      "en": "drink",
+      "ipa": "/drɪŋk/",
+      "pos": "vt.",
+      "zh": "喝"
+     },
+     {
+      "en": "thirsty",
+      "ipa": "/'θɜːstɪ/",
+      "pos": "adj.",
+      "zh": "渴的"
+     },
+     {
+      "en": "favourite",
+      "ipa": "/'feɪv(ə)rɪt/",
+      "pos": "",
+      "zh": "特别喜欢的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "food",
+      "ipa": "/fuːd/",
+      "pos": "n.",
+      "zh": "食物"
+     },
+     {
+      "en": "Dear",
+      "ipa": "/dɪə/",
+      "pos": "adj.",
+      "zh": "亲爱的"
+     },
+     {
+      "en": "onion",
+      "ipa": "/'ʌnjən/",
+      "pos": "",
+      "zh": "洋葱"
+     },
+     {
+      "en": "sing",
+      "ipa": "/sɪŋ/",
+      "pos": "vi.",
+      "zh": "唱"
+     },
+     {
+      "en": "song",
+      "ipa": "/sɒŋ/",
+      "pos": "n.",
+      "zh": "歌曲"
+     },
+     {
+      "en": "sing English songs",
+      "ipa": "",
+      "pos": "",
+      "zh": "唱英文歌曲"
+     },
+     {
+      "en": "play the pipa",
+      "ipa": "",
+      "pos": "",
+      "zh": "弹琵琶"
+     },
+     {
+      "en": "kung fu",
+      "ipa": "/,kʌŋ'fu:/",
+      "pos": "n.",
+      "zh": "功夫"
+     },
+     {
+      "en": "do kung fu",
+      "ipa": "",
+      "pos": "",
+      "zh": "练武术"
+     },
+     {
+      "en": "dance",
+      "ipa": "/dɑːns/",
+      "pos": "n.",
+      "zh": "跳舞"
+     },
+     {
+      "en": "draw",
+      "ipa": "/drɔː/",
+      "pos": "vt.",
+      "zh": "画"
+     },
+     {
+      "en": "cartoon",
+      "ipa": "/kɑː'tuːn/",
+      "pos": "n.",
+      "zh": "漫画"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p7",
+    "title": "Part 7",
+    "en": "词汇 73-84",
+    "vocab": [
+     {
+      "en": "draw cartoons",
+      "ipa": "",
+      "pos": "",
+      "zh": "画漫画"
+     },
+     {
+      "en": "cook",
+      "ipa": "/kʊk/",
+      "pos": "n.",
+      "zh": "烹饪"
+     },
+     {
+      "en": "swim",
+      "ipa": "/swɪm/",
+      "pos": "vi.",
+      "zh": "游泳"
+     },
+     {
+      "en": "play basketball",
+      "ipa": "",
+      "pos": "",
+      "zh": "打篮球"
+     },
+     {
+      "en": "ping-pong",
+      "ipa": "",
+      "pos": "n.",
+      "zh": "乒乓球"
+     },
+     {
+      "en": "play ping-pong",
+      "ipa": "",
+      "pos": "",
+      "zh": "打乒乓球"
+     },
+     {
+      "en": "speak English",
+      "ipa": "",
+      "pos": "",
+      "zh": "说英语"
+     },
+     {
+      "en": "we'll",
+      "ipa": "/wel/",
+      "pos": "",
+      "zh": "我们将……（=we will）"
+     },
+     {
+      "en": "party",
+      "ipa": "/'pɑːtɪ/",
+      "pos": "n.",
+      "zh": "聚会"
+     },
+     {
+      "en": "next",
+      "ipa": "/nekst/",
+      "pos": "adv.",
+      "zh": "下一个的"
+     },
+     {
+      "en": "wonderful",
+      "ipa": "/ˈwʌndə(r)fl/",
+      "pos": "adj.",
+      "zh": "极好的"
+     },
+     {
+      "en": "learn",
+      "ipa": "/lɜːn/",
+      "pos": "vt.",
+      "zh": "学习"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p8",
+    "title": "Part 8",
+    "en": "词汇 85-96",
+    "vocab": [
+     {
+      "en": "any",
+      "ipa": "/'enɪ/",
+      "pos": "adj.",
+      "zh": "任何的"
+     },
+     {
+      "en": "problem",
+      "ipa": "/'prɒbləm/",
+      "pos": "n.",
+      "zh": "没问题"
+     },
+     {
+      "en": "no problem",
+      "ipa": "",
+      "pos": "",
+      "zh": "没问题"
+     },
+     {
+      "en": "want",
+      "ipa": "/wɒnt/",
+      "pos": "vt.",
+      "zh": "要"
+     },
+     {
+      "en": "send",
+      "ipa": "/send/",
+      "pos": "vt.",
+      "zh": "邮寄"
+     },
+     {
+      "en": "email",
+      "ipa": "/'iːmeɪl/",
+      "pos": "",
+      "zh": "电子邮件"
+     },
+     {
+      "en": "at",
+      "ipa": "/æt; ət/",
+      "pos": "prep.",
+      "zh": "（接邮件地址）"
+     },
+     {
+      "en": "clock",
+      "ipa": "/klɒk/",
+      "pos": "n.",
+      "zh": "时钟"
+     },
+     {
+      "en": "plant",
+      "ipa": "/plɑːnt/",
+      "pos": "n.",
+      "zh": "植物"
+     },
+     {
+      "en": "bottle",
+      "ipa": "/'bɒt(ə)l/",
+      "pos": "vt.",
+      "zh": "瓶子"
+     },
+     {
+      "en": "water bottle",
+      "ipa": "",
+      "pos": "",
+      "zh": "水瓶"
+     },
+     {
+      "en": "bike",
+      "ipa": "/baɪk/",
+      "pos": "n.",
+      "zh": "自行车"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p9",
+    "title": "Part 9",
+    "en": "词汇 97-108",
+    "vocab": [
+     {
+      "en": "photo",
+      "ipa": "/'fəʊtəʊ/",
+      "pos": "n.",
+      "zh": "照片"
+     },
+     {
+      "en": "front",
+      "ipa": "/frʌnt/",
+      "pos": "n.",
+      "zh": "正面"
+     },
+     {
+      "en": "in front of",
+      "ipa": "/ɪn frʌnt əv/",
+      "pos": "",
+      "zh": "在⋯⋯前面"
+     },
+     {
+      "en": "between",
+      "ipa": "/bɪ'twiːn/",
+      "pos": "prep.",
+      "zh": "在⋯⋯中间"
+     },
+     {
+      "en": "above",
+      "ipa": "/ə'bʌv/",
+      "pos": "prep.",
+      "zh": "在⋯⋯上面"
+     },
+     {
+      "en": "beside",
+      "ipa": "/bɪ'saɪd/",
+      "pos": "prep.",
+      "zh": "在旁边"
+     },
+     {
+      "en": "behind",
+      "ipa": "/bɪ'haɪnd/",
+      "pos": "prep.",
+      "zh": "在⋯⋯后面"
+     },
+     {
+      "en": "there",
+      "ipa": "/ðeə; ðə/",
+      "pos": "adv.",
+      "zh": "（存在或发生）"
+     },
+     {
+      "en": "grandparent",
+      "ipa": "/'græn(d)peər(ə)nt/",
+      "pos": "",
+      "zh": "（外）祖父母"
+     },
+     {
+      "en": "their",
+      "ipa": "/ðeə/",
+      "pos": "",
+      "zh": "他们的"
+     },
+     {
+      "en": "house",
+      "ipa": "/haʊs/",
+      "pos": "n.",
+      "zh": "房子"
+     },
+     {
+      "en": "lot",
+      "ipa": "/lɒt/",
+      "pos": "n.",
+      "zh": "大量"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p10",
+    "title": "Part 10",
+    "en": "词汇 109-120",
+    "vocab": [
+     {
+      "en": "lots of",
+      "ipa": "",
+      "pos": "",
+      "zh": "大量"
+     },
+     {
+      "en": "flower",
+      "ipa": "/'flaʊə/",
+      "pos": "n.",
+      "zh": "花"
+     },
+     {
+      "en": "move",
+      "ipa": "/muːv/",
+      "pos": "n.",
+      "zh": "搬家"
+     },
+     {
+      "en": "dirty",
+      "ipa": "/'dɜːtɪ/",
+      "pos": "adj.",
+      "zh": "肮脏的"
+     },
+     {
+      "en": "everywhere",
+      "ipa": "/'evrɪweə/",
+      "pos": "adv.",
+      "zh": "处处"
+     },
+     {
+      "en": "mouse",
+      "ipa": "/maʊs/",
+      "pos": "n.",
+      "zh": "老鼠"
+     },
+     {
+      "en": "live",
+      "ipa": "/laɪv；lɪv/",
+      "pos": "adj.",
+      "zh": "住"
+     },
+     {
+      "en": "nature",
+      "ipa": "/'neɪtʃə/",
+      "pos": "n.",
+      "zh": "自然界"
+     },
+     {
+      "en": "forest",
+      "ipa": "/'fɒrɪst/",
+      "pos": "n.",
+      "zh": "森林"
+     },
+     {
+      "en": "river",
+      "ipa": "/'rɪvə/",
+      "pos": "n.",
+      "zh": "河"
+     },
+     {
+      "en": "lake",
+      "ipa": "/leɪk/",
+      "pos": "n.",
+      "zh": "湖"
+     },
+     {
+      "en": "mountain",
+      "ipa": "/ˈmaʊntən/",
+      "pos": "n.",
+      "zh": "山"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p11",
+    "title": "Part 11",
+    "en": "词汇 121-131",
+    "vocab": [
+     {
+      "en": "hill",
+      "ipa": "/hɪl/",
+      "pos": "n.",
+      "zh": "小山"
+     },
+     {
+      "en": "tree",
+      "ipa": "/triː/",
+      "pos": "n.",
+      "zh": "树"
+     },
+     {
+      "en": "bridge",
+      "ipa": "/brɪdʒ/",
+      "pos": "n.",
+      "zh": "桥"
+     },
+     {
+      "en": "building",
+      "ipa": "/'bɪldɪŋ/",
+      "pos": "n.",
+      "zh": "建筑"
+     },
+     {
+      "en": "village",
+      "ipa": "/'vɪlɪdʒ/",
+      "pos": "n.",
+      "zh": "村庄"
+     },
+     {
+      "en": "house.",
+      "ipa": "/haʊs/",
+      "pos": "n.",
+      "zh": "房屋"
+     },
+     {
+      "en": "boating",
+      "ipa": "/'bəʊtɪŋ/",
+      "pos": "n.",
+      "zh": "划船"
+     },
+     {
+      "en": "go boating",
+      "ipa": "",
+      "pos": "",
+      "zh": "去划船"
+     },
+     {
+      "en": "aren't",
+      "ipa": "/ɑ:nt/",
+      "pos": "",
+      "zh": "不是（= are not）"
+     },
+     {
+      "en": "rabbit",
+      "ipa": "/'ræbɪt/",
+      "pos": "n.",
+      "zh": "兔"
+     },
+     {
+      "en": "high",
+      "ipa": "/haɪ/",
+      "pos": "adj.",
+      "zh": "高的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep5b",
+  "name": "人教版 PEP 五年级下册",
+  "stage": "primary",
+  "grade": "五年级",
+  "volume": "下册",
+  "desc": "人教版 PEP 五年级下册 全册词汇（156 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "eat breakfast",
+      "ipa": "/it brɛkfəst/",
+      "pos": "",
+      "zh": "吃早饭"
+     },
+     {
+      "en": "have...class",
+      "ipa": "",
+      "pos": "",
+      "zh": "上⋯⋯课"
+     },
+     {
+      "en": "play sports",
+      "ipa": "",
+      "pos": "",
+      "zh": "进行体育运动"
+     },
+     {
+      "en": "exercise",
+      "ipa": "/'eksəsaɪz/",
+      "pos": "n.",
+      "zh": "活动"
+     },
+     {
+      "en": "do morning exercise",
+      "ipa": "",
+      "pos": "",
+      "zh": "做早操"
+     },
+     {
+      "en": "eat dinner",
+      "ipa": "",
+      "pos": "",
+      "zh": "吃晚饭"
+     },
+     {
+      "en": "clean my room",
+      "ipa": "",
+      "pos": "",
+      "zh": "打扫我的房间"
+     },
+     {
+      "en": "go for a walk",
+      "ipa": "",
+      "pos": "v.",
+      "zh": "散步"
+     },
+     {
+      "en": "go shopping",
+      "ipa": "",
+      "pos": "",
+      "zh": "购物"
+     },
+     {
+      "en": "take",
+      "ipa": "/teɪk/",
+      "pos": "vt.",
+      "zh": "上（课）"
+     },
+     {
+      "en": "dancing",
+      "ipa": "/'dɑːnsɪŋ/",
+      "pos": "n.",
+      "zh": "跳舞"
+     },
+     {
+      "en": "take a dancing class",
+      "ipa": "",
+      "pos": "",
+      "zh": "上舞蹈课"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "when",
+      "ipa": "/wen/",
+      "pos": "conj.",
+      "zh": "什么时候"
+     },
+     {
+      "en": "after",
+      "ipa": "/'ɑːftə/",
+      "pos": "adv.",
+      "zh": "在⋯⋯之后"
+     },
+     {
+      "en": "start",
+      "ipa": "/stɑːt/",
+      "pos": "vt.",
+      "zh": "开始"
+     },
+     {
+      "en": "usually",
+      "ipa": "/ˈjuːʒʊəlɪ/",
+      "pos": "adv.",
+      "zh": "通常地"
+     },
+     {
+      "en": "Spain",
+      "ipa": "/spein/",
+      "pos": "",
+      "zh": "西班牙"
+     },
+     {
+      "en": "late",
+      "ipa": "/leɪt/",
+      "pos": "adj.",
+      "zh": "晚"
+     },
+     {
+      "en": "a.m.",
+      "ipa": "",
+      "pos": "",
+      "zh": "上午"
+     },
+     {
+      "en": "p.m.",
+      "ipa": "",
+      "pos": "",
+      "zh": "下午"
+     },
+     {
+      "en": "why",
+      "ipa": "/waɪ/",
+      "pos": "adv.",
+      "zh": "为什么"
+     },
+     {
+      "en": "shop",
+      "ipa": "/ʃɒp/",
+      "pos": "n.",
+      "zh": "购物"
+     },
+     {
+      "en": "work",
+      "ipa": "/wɜːk/",
+      "pos": "n.",
+      "zh": "工作"
+     },
+     {
+      "en": "last",
+      "ipa": "/lɑːst/",
+      "pos": "n.",
+      "zh": "上一个的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "sound",
+      "ipa": "/saʊnd/",
+      "pos": "vt.",
+      "zh": "听起来好像"
+     },
+     {
+      "en": "also",
+      "ipa": "/'ɔːlsəʊ/",
+      "pos": "adv.",
+      "zh": "还"
+     },
+     {
+      "en": "busy",
+      "ipa": "/'bɪzɪ/",
+      "pos": "adj.",
+      "zh": "忙的"
+     },
+     {
+      "en": "need",
+      "ipa": "/niːd/",
+      "pos": "n.",
+      "zh": "需要"
+     },
+     {
+      "en": "play",
+      "ipa": "/pleɪ/",
+      "pos": "vt.",
+      "zh": "戏剧"
+     },
+     {
+      "en": "letter",
+      "ipa": "/'letə/",
+      "pos": "n.",
+      "zh": "信"
+     },
+     {
+      "en": "live",
+      "ipa": "/laɪv；lɪv/",
+      "pos": "adj.",
+      "zh": "居住"
+     },
+     {
+      "en": "island",
+      "ipa": "/'aɪlənd/",
+      "pos": "n.",
+      "zh": "岛"
+     },
+     {
+      "en": "always",
+      "ipa": "/ˈɔ:lweɪz/",
+      "pos": "adv.",
+      "zh": "总是"
+     },
+     {
+      "en": "cave",
+      "ipa": "/keɪv/",
+      "pos": "vi.",
+      "zh": "山洞"
+     },
+     {
+      "en": "go swimming",
+      "ipa": "",
+      "pos": "",
+      "zh": "去游泳"
+     },
+     {
+      "en": "win",
+      "ipa": "/wɪn/",
+      "pos": "vt.",
+      "zh": "获胜"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "spring",
+      "ipa": "/sprɪŋ/",
+      "pos": "n.",
+      "zh": "春天"
+     },
+     {
+      "en": "summer",
+      "ipa": "/'sʌmə/",
+      "pos": "n.",
+      "zh": "夏天"
+     },
+     {
+      "en": "autumn",
+      "ipa": "/'ɔːtəm/",
+      "pos": "n.",
+      "zh": "秋天"
+     },
+     {
+      "en": "winter",
+      "ipa": "/'wɪntə/",
+      "pos": "n.",
+      "zh": "冬天"
+     },
+     {
+      "en": "season",
+      "ipa": "/'siːz(ə)n/",
+      "pos": "n.",
+      "zh": "季节"
+     },
+     {
+      "en": "picnic",
+      "ipa": "/'pɪknɪk/",
+      "pos": "n.",
+      "zh": "野餐"
+     },
+     {
+      "en": "go on a picnic",
+      "ipa": "",
+      "pos": "",
+      "zh": "去野餐"
+     },
+     {
+      "en": "pick",
+      "ipa": "/pɪk/",
+      "pos": "vi.",
+      "zh": "摘"
+     },
+     {
+      "en": "pick apples",
+      "ipa": "",
+      "pos": "",
+      "zh": "摘苹果"
+     },
+     {
+      "en": "snowman",
+      "ipa": "/'snəʊmæn/",
+      "pos": "n.",
+      "zh": "雪人"
+     },
+     {
+      "en": "make a snowman",
+      "ipa": "",
+      "pos": "",
+      "zh": "堆雪人"
+     },
+     {
+      "en": "go swimming.",
+      "ipa": "",
+      "pos": "",
+      "zh": "去游泳"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "which",
+      "ipa": "/wɪtʃ/",
+      "pos": "",
+      "zh": "哪一个"
+     },
+     {
+      "en": "best",
+      "ipa": "/best/",
+      "pos": "n.",
+      "zh": "最"
+     },
+     {
+      "en": "snow",
+      "ipa": "/snəʊ/",
+      "pos": "n.",
+      "zh": "雪"
+     },
+     {
+      "en": "good job",
+      "ipa": "",
+      "pos": "",
+      "zh": "做得好"
+     },
+     {
+      "en": "because",
+      "ipa": "/bɪ'kɒz/",
+      "pos": "conj.",
+      "zh": "因为"
+     },
+     {
+      "en": "vacation",
+      "ipa": "/vəˈkeɪʃn/",
+      "pos": "n.",
+      "zh": "假期"
+     },
+     {
+      "en": "all",
+      "ipa": "/ɔːl/",
+      "pos": "adj.",
+      "zh": "完全"
+     },
+     {
+      "en": "pink",
+      "ipa": "/pɪŋk/",
+      "pos": "n.",
+      "zh": "粉色"
+     },
+     {
+      "en": "lovely",
+      "ipa": "/'lʌvlɪ/",
+      "pos": "adj.",
+      "zh": "可爱的"
+     },
+     {
+      "en": "leaf",
+      "ipa": "/liːf/",
+      "pos": "n.",
+      "zh": "叶子"
+     },
+     {
+      "en": "fall",
+      "ipa": "/fɔːl/",
+      "pos": "vi.",
+      "zh": "落下"
+     },
+     {
+      "en": "paint",
+      "ipa": "/peɪnt/",
+      "pos": "vt.",
+      "zh": "绘画"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "January",
+      "ipa": "/'dʒænjʊ(ə)rɪ/",
+      "pos": "",
+      "zh": "一月"
+     },
+     {
+      "en": "February",
+      "ipa": "/ˈfebrʊərɪ/",
+      "pos": "",
+      "zh": "二月"
+     },
+     {
+      "en": "March",
+      "ipa": "/mɑːtʃ/",
+      "pos": "n.",
+      "zh": "三月"
+     },
+     {
+      "en": "April",
+      "ipa": "/'eɪprəl/",
+      "pos": "",
+      "zh": "四月"
+     },
+     {
+      "en": "May",
+      "ipa": "/meɪ/",
+      "pos": "aux.",
+      "zh": "五月"
+     },
+     {
+      "en": "June",
+      "ipa": "/dʒu:n/",
+      "pos": "",
+      "zh": "六月"
+     },
+     {
+      "en": "July",
+      "ipa": "/dʒʊˈlaɪ/",
+      "pos": "",
+      "zh": "七月"
+     },
+     {
+      "en": "August",
+      "ipa": "/ɔ:ˈgʌst/",
+      "pos": "adj.",
+      "zh": "八月"
+     },
+     {
+      "en": "September",
+      "ipa": "/sep'tembə/",
+      "pos": "",
+      "zh": "九月"
+     },
+     {
+      "en": "October",
+      "ipa": "/ɒk'təʊbə/",
+      "pos": "",
+      "zh": "十月"
+     },
+     {
+      "en": "November",
+      "ipa": "/nə(ʊ)'vembə/",
+      "pos": "",
+      "zh": "十一月"
+     },
+     {
+      "en": "December",
+      "ipa": "/dɪ'sembə/",
+      "pos": "",
+      "zh": "十二月"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p7",
+    "title": "Part 7",
+    "en": "词汇 73-84",
+    "vocab": [
+     {
+      "en": "few",
+      "ipa": "/fjuː/",
+      "pos": "adj.",
+      "zh": "不多"
+     },
+     {
+      "en": "a few",
+      "ipa": "",
+      "pos": "",
+      "zh": "一些"
+     },
+     {
+      "en": "thing",
+      "ipa": "/θɪŋ/",
+      "pos": "n.",
+      "zh": "事情"
+     },
+     {
+      "en": "meet",
+      "ipa": "/miːt/",
+      "pos": "vt.",
+      "zh": "集会"
+     },
+     {
+      "en": "sports meet",
+      "ipa": "",
+      "pos": "",
+      "zh": "运动会"
+     },
+     {
+      "en": "Easter",
+      "ipa": "/'i:stə/",
+      "pos": "",
+      "zh": "复活节"
+     },
+     {
+      "en": "trip",
+      "ipa": "/trɪp/",
+      "pos": "vi.",
+      "zh": "旅行"
+     },
+     {
+      "en": "year",
+      "ipa": "/jɪə; jɜː/",
+      "pos": "n.",
+      "zh": "年"
+     },
+     {
+      "en": "plant",
+      "ipa": "/plɑːnt/",
+      "pos": "n.",
+      "zh": "种植"
+     },
+     {
+      "en": "contest",
+      "ipa": "/'kɒntest/",
+      "pos": "vt.",
+      "zh": "比赛"
+     },
+     {
+      "en": "the Great Wall",
+      "ipa": "",
+      "pos": "",
+      "zh": "长城"
+     },
+     {
+      "en": "national",
+      "ipa": "/'næʃ(ə)n(ə)l/",
+      "pos": "adj.",
+      "zh": "国家的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p8",
+    "title": "Part 8",
+    "en": "词汇 85-96",
+    "vocab": [
+     {
+      "en": "National Day",
+      "ipa": "/ˈnæʃənəl de/",
+      "pos": "",
+      "zh": "国庆日"
+     },
+     {
+      "en": "American",
+      "ipa": "/əˈmerɪkən/",
+      "pos": "",
+      "zh": "美国的"
+     },
+     {
+      "en": "Thanksgiving",
+      "ipa": "",
+      "pos": "",
+      "zh": "感恩节"
+     },
+     {
+      "en": "Christmas",
+      "ipa": "/ˈkrɪsməs/",
+      "pos": "",
+      "zh": "圣诞节"
+     },
+     {
+      "en": "holiday",
+      "ipa": "/'hɒlɪdeɪ; -dɪ/",
+      "pos": "n.",
+      "zh": "节日"
+     },
+     {
+      "en": "game",
+      "ipa": "/geɪm/",
+      "pos": "n.",
+      "zh": "游戏"
+     },
+     {
+      "en": "roll",
+      "ipa": "/rəʊl/",
+      "pos": "vt.",
+      "zh": "滚动"
+     },
+     {
+      "en": "look for",
+      "ipa": "",
+      "pos": "",
+      "zh": "寻找"
+     },
+     {
+      "en": "chocolate",
+      "ipa": "/'tʃɒk(ə)lət/",
+      "pos": "",
+      "zh": "巧克力"
+     },
+     {
+      "en": "bunny",
+      "ipa": "/'bʌnɪ/",
+      "pos": "n.",
+      "zh": "兔子"
+     },
+     {
+      "en": "RSVP",
+      "ipa": "",
+      "pos": "",
+      "zh": "请赐复"
+     },
+     {
+      "en": "by",
+      "ipa": "/baɪ/",
+      "pos": "prep.",
+      "zh": "在⋯⋯之前"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p9",
+    "title": "Part 9",
+    "en": "词汇 97-108",
+    "vocab": [
+     {
+      "en": "first",
+      "ipa": "/fɜːst/",
+      "pos": "adv.",
+      "zh": "第一"
+     },
+     {
+      "en": "second",
+      "ipa": "/'sek(ə)nd/",
+      "pos": "n.",
+      "zh": "第二"
+     },
+     {
+      "en": "third",
+      "ipa": "/θɜːd/",
+      "pos": "adj.",
+      "zh": "第三"
+     },
+     {
+      "en": "fourth",
+      "ipa": "/fɔːθ/",
+      "pos": "adj.",
+      "zh": "第四"
+     },
+     {
+      "en": "fifth",
+      "ipa": "/fɪfθ/",
+      "pos": "n.",
+      "zh": "第五"
+     },
+     {
+      "en": "twelfth",
+      "ipa": "/twelfθ/",
+      "pos": "adj.",
+      "zh": "第十二"
+     },
+     {
+      "en": "twentieth",
+      "ipa": "/ˈtwentɪəθ/",
+      "pos": "adj.",
+      "zh": "第二十"
+     },
+     {
+      "en": "twenty-first",
+      "ipa": "/'twenti'fə:st/",
+      "pos": "",
+      "zh": "第二十一"
+     },
+     {
+      "en": "twenty-third",
+      "ipa": "",
+      "pos": "",
+      "zh": "第二十三"
+     },
+     {
+      "en": "thirtieth",
+      "ipa": "/'θɜːtɪɪθ/",
+      "pos": "",
+      "zh": "第三十"
+     },
+     {
+      "en": "special",
+      "ipa": "/'speʃ(ə)l/",
+      "pos": "n.",
+      "zh": "特殊的"
+     },
+     {
+      "en": "fool",
+      "ipa": "/fuːl/",
+      "pos": "vi.",
+      "zh": "蠢人"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p10",
+    "title": "Part 10",
+    "en": "词汇 109-120",
+    "vocab": [
+     {
+      "en": "kitten",
+      "ipa": "/'kɪt(ə)n/",
+      "pos": "n.",
+      "zh": "小猫"
+     },
+     {
+      "en": "diary",
+      "ipa": "/'daɪərɪ/",
+      "pos": "n.",
+      "zh": "日记"
+     },
+     {
+      "en": "still",
+      "ipa": "/stɪl/",
+      "pos": "adv.",
+      "zh": "仍然"
+     },
+     {
+      "en": "noise",
+      "ipa": "/nɔɪz/",
+      "pos": "n.",
+      "zh": "噪音"
+     },
+     {
+      "en": "fur",
+      "ipa": "/fɜː/",
+      "pos": "n.",
+      "zh": "动物皮毛"
+     },
+     {
+      "en": "open",
+      "ipa": "/'əʊp(ə)n/",
+      "pos": "adj.",
+      "zh": "开着的"
+     },
+     {
+      "en": "walk",
+      "ipa": "/wɔːk/",
+      "pos": "n.",
+      "zh": "行走"
+     },
+     {
+      "en": "mine",
+      "ipa": "/maɪn/",
+      "pos": "n.",
+      "zh": "我的"
+     },
+     {
+      "en": "yours",
+      "ipa": "/jɔːz; jʊəz/",
+      "pos": "",
+      "zh": "你的"
+     },
+     {
+      "en": "his",
+      "ipa": "/hɪz/",
+      "pos": "",
+      "zh": "他的"
+     },
+     {
+      "en": "hers",
+      "ipa": "/hɜːz/",
+      "pos": "",
+      "zh": "她的"
+     },
+     {
+      "en": "theirs",
+      "ipa": "/ðeəz/",
+      "pos": "",
+      "zh": "他们的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p11",
+    "title": "Part 11",
+    "en": "词汇 121-132",
+    "vocab": [
+     {
+      "en": "ours",
+      "ipa": "/aʊəz/",
+      "pos": "",
+      "zh": "我们的"
+     },
+     {
+      "en": "climbing",
+      "ipa": "/'klaɪmɪŋ/",
+      "pos": "adj.",
+      "zh": "攀登"
+     },
+     {
+      "en": "eating",
+      "ipa": "/'iːtɪŋ/",
+      "pos": "adj.",
+      "zh": "吃"
+     },
+     {
+      "en": "playing",
+      "ipa": "/'pleɪŋ/",
+      "pos": "n.",
+      "zh": "玩"
+     },
+     {
+      "en": "jumping",
+      "ipa": "/'dʒʌmpɪŋ/",
+      "pos": "adj.",
+      "zh": "跳"
+     },
+     {
+      "en": "drinking",
+      "ipa": "/'drɪŋkɪŋ/",
+      "pos": "n.",
+      "zh": "喝"
+     },
+     {
+      "en": "sleeping",
+      "ipa": "/'sliːpɪŋ/",
+      "pos": "adj.",
+      "zh": "睡觉"
+     },
+     {
+      "en": "each",
+      "ipa": "/iːtʃ/",
+      "pos": "adj.",
+      "zh": "每个"
+     },
+     {
+      "en": "other",
+      "ipa": "/'ʌðə/",
+      "pos": "adj.",
+      "zh": "其他"
+     },
+     {
+      "en": "each other",
+      "ipa": "",
+      "pos": "",
+      "zh": "相互"
+     },
+     {
+      "en": "excited",
+      "ipa": "/ɪk'saɪtɪd/",
+      "pos": "adj.",
+      "zh": "兴奋地"
+     },
+     {
+      "en": "like",
+      "ipa": "/laɪk/",
+      "pos": "vt.",
+      "zh": "像⋯⋯那样"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p12",
+    "title": "Part 12",
+    "en": "词汇 133-144",
+    "vocab": [
+     {
+      "en": "doing morning exercises",
+      "ipa": "",
+      "pos": "",
+      "zh": "做早操"
+     },
+     {
+      "en": "having...class",
+      "ipa": "",
+      "pos": "",
+      "zh": "上⋯⋯课"
+     },
+     {
+      "en": "eating lunch",
+      "ipa": "",
+      "pos": "",
+      "zh": "吃午饭"
+     },
+     {
+      "en": "reading a book",
+      "ipa": "",
+      "pos": "",
+      "zh": "看书"
+     },
+     {
+      "en": "listening to music",
+      "ipa": "",
+      "pos": "",
+      "zh": "听音乐"
+     },
+     {
+      "en": "keep",
+      "ipa": "/kiːp/",
+      "pos": "vt.",
+      "zh": "保持"
+     },
+     {
+      "en": "keep to the right",
+      "ipa": "",
+      "pos": "",
+      "zh": "靠右"
+     },
+     {
+      "en": "keep your desk clean",
+      "ipa": "",
+      "pos": "",
+      "zh": "保持课桌干净"
+     },
+     {
+      "en": "talk quietly",
+      "ipa": "",
+      "pos": "",
+      "zh": "小声讲话"
+     },
+     {
+      "en": "turn",
+      "ipa": "/tɜːn/",
+      "pos": "vt.",
+      "zh": "顺序"
+     },
+     {
+      "en": "take turns",
+      "ipa": "",
+      "pos": "",
+      "zh": "按顺序来"
+     },
+     {
+      "en": "bamboo",
+      "ipa": "/bæm'buː/",
+      "pos": "adj.",
+      "zh": "竹子"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p13",
+    "title": "Part 13",
+    "en": "词汇 145-156",
+    "vocab": [
+     {
+      "en": "its",
+      "ipa": "/ɪts/",
+      "pos": "",
+      "zh": "它的"
+     },
+     {
+      "en": "show",
+      "ipa": "/ʃəʊ/",
+      "pos": "vt.",
+      "zh": "指导，引导"
+     },
+     {
+      "en": "anything",
+      "ipa": "/'enɪθɪŋ/",
+      "pos": "",
+      "zh": "任何事物"
+     },
+     {
+      "en": "else",
+      "ipa": "/els/",
+      "pos": "adv.",
+      "zh": "另外"
+     },
+     {
+      "en": "exhibition",
+      "ipa": "/ˌeksɪˈbɪʃn/",
+      "pos": "n.",
+      "zh": "展览"
+     },
+     {
+      "en": "say",
+      "ipa": "/seɪ/",
+      "pos": "vt.",
+      "zh": "说；讲"
+     },
+     {
+      "en": "have a look",
+      "ipa": "",
+      "pos": "",
+      "zh": "看一看"
+     },
+     {
+      "en": "sushi",
+      "ipa": "/'suːʃɪ/",
+      "pos": "",
+      "zh": "寿司"
+     },
+     {
+      "en": "teach",
+      "ipa": "/tiːtʃ/",
+      "pos": "vt.",
+      "zh": "教"
+     },
+     {
+      "en": "sure",
+      "ipa": "/ʃɔ:(r)/",
+      "pos": "adj.",
+      "zh": "当然"
+     },
+     {
+      "en": "Canadian",
+      "ipa": "/kə'neɪdɪən/",
+      "pos": "",
+      "zh": "加拿大的"
+     },
+     {
+      "en": "Spanish",
+      "ipa": "/'spænɪʃ/",
+      "pos": "adj.",
+      "zh": "西班牙的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep6a",
+  "name": "人教版 PEP 六年级上册",
+  "stage": "primary",
+  "grade": "六年级",
+  "volume": "上册",
+  "desc": "人教版 PEP 六年级上册 全册词汇（130 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "science",
+      "ipa": "/'saɪəns/",
+      "pos": "n.",
+      "zh": "科学"
+     },
+     {
+      "en": "museum",
+      "ipa": "/mjuː'zɪəm/",
+      "pos": "",
+      "zh": "博物馆"
+     },
+     {
+      "en": "post office",
+      "ipa": "/ˈpəust ɔfis/",
+      "pos": "n.",
+      "zh": "邮局"
+     },
+     {
+      "en": "bookstore",
+      "ipa": "/'bʊkstɔː/",
+      "pos": "n.",
+      "zh": "书店"
+     },
+     {
+      "en": "cinema",
+      "ipa": "/ˈsɪnəmɑ:ˈsɪnəmə/",
+      "pos": "n.",
+      "zh": "电影院"
+     },
+     {
+      "en": "hospital",
+      "ipa": "/'hɒspɪt(ə)l/",
+      "pos": "n.",
+      "zh": "医院"
+     },
+     {
+      "en": "crossing",
+      "ipa": "/'krɒsɪŋ/",
+      "pos": "n.",
+      "zh": "十字路口"
+     },
+     {
+      "en": "turn",
+      "ipa": "/tɜːn/",
+      "pos": "vt.",
+      "zh": "转弯"
+     },
+     {
+      "en": "left",
+      "ipa": "/left/",
+      "pos": "",
+      "zh": "左"
+     },
+     {
+      "en": "on foot",
+      "ipa": "",
+      "pos": "",
+      "zh": "步行"
+     },
+     {
+      "en": "by",
+      "ipa": "/baɪ/",
+      "pos": "prep.",
+      "zh": "乘"
+     },
+     {
+      "en": "bus",
+      "ipa": "/bʌs/",
+      "pos": "n.",
+      "zh": "公共汽车"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "plane",
+      "ipa": "/pleɪn/",
+      "pos": "n.",
+      "zh": "飞机"
+     },
+     {
+      "en": "taxi",
+      "ipa": "/'tæksɪ/",
+      "pos": "vi.",
+      "zh": "出租汽车"
+     },
+     {
+      "en": "ship",
+      "ipa": "/ʃɪp/",
+      "pos": "vt.",
+      "zh": "船"
+     },
+     {
+      "en": "subway",
+      "ipa": "/'sʌbweɪ/",
+      "pos": "n.",
+      "zh": "地铁"
+     },
+     {
+      "en": "train",
+      "ipa": "/treɪn/",
+      "pos": "n.",
+      "zh": "火车"
+     },
+     {
+      "en": "slow",
+      "ipa": "/sləʊ/",
+      "pos": "adj.",
+      "zh": "慢的"
+     },
+     {
+      "en": "down",
+      "ipa": "/daʊn/",
+      "pos": "adv.",
+      "zh": "减少"
+     },
+     {
+      "en": "slow down",
+      "ipa": "",
+      "pos": "",
+      "zh": "慢下来"
+     },
+     {
+      "en": "stop",
+      "ipa": "/stɒp/",
+      "pos": "vt.",
+      "zh": "停下"
+     },
+     {
+      "en": "Mrs",
+      "ipa": "/ˈmɪsɪz/",
+      "pos": "",
+      "zh": "夫人"
+     },
+     {
+      "en": "early",
+      "ipa": "/'ɜːlɪ/",
+      "pos": "adj.",
+      "zh": "早到的"
+     },
+     {
+      "en": "helmet",
+      "ipa": "/'helmɪt/",
+      "pos": "n.",
+      "zh": "头盔"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "must",
+      "ipa": "/mʌst/",
+      "pos": "aux.",
+      "zh": "必须"
+     },
+     {
+      "en": "wear",
+      "ipa": "/weə/",
+      "pos": "vt.",
+      "zh": "戴"
+     },
+     {
+      "en": "attention",
+      "ipa": "/ə'tenʃ(ə)n/",
+      "pos": "n.",
+      "zh": "注意"
+     },
+     {
+      "en": "pay attention to",
+      "ipa": "",
+      "pos": "",
+      "zh": "注意"
+     },
+     {
+      "en": "traffic",
+      "ipa": "/'træfɪk/",
+      "pos": "n.",
+      "zh": "交通"
+     },
+     {
+      "en": "traffic lights",
+      "ipa": "",
+      "pos": "",
+      "zh": "交通信号灯"
+     },
+     {
+      "en": "Munich",
+      "ipa": "/'mju:nik/",
+      "pos": "",
+      "zh": "慕尼黑"
+     },
+     {
+      "en": "Germany",
+      "ipa": "/'dʒɜːmənɪ/",
+      "pos": "",
+      "zh": "德国"
+     },
+     {
+      "en": "Alaska",
+      "ipa": "/ə'læskə/",
+      "pos": "",
+      "zh": "阿拉斯加州"
+     },
+     {
+      "en": "sled",
+      "ipa": "/sled/",
+      "pos": "n.",
+      "zh": "雪橇"
+     },
+     {
+      "en": "fast",
+      "ipa": "/fɑːst/",
+      "pos": "adj.",
+      "zh": "快的"
+     },
+     {
+      "en": "ferry",
+      "ipa": "/'ferɪ/",
+      "pos": "vt.",
+      "zh": "轮渡"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "Papa Westray",
+      "ipa": "",
+      "pos": "",
+      "zh": "帕帕韦斯特雷岛"
+     },
+     {
+      "en": "Scotland",
+      "ipa": "/'skɔtlənd/",
+      "pos": "",
+      "zh": "苏格兰"
+     },
+     {
+      "en": "visit",
+      "ipa": "/'vɪzɪt/",
+      "pos": "n.",
+      "zh": "拜访"
+     },
+     {
+      "en": "film",
+      "ipa": "/fɪlm/",
+      "pos": "n.",
+      "zh": "电影"
+     },
+     {
+      "en": "see a film",
+      "ipa": "",
+      "pos": "",
+      "zh": "看电影"
+     },
+     {
+      "en": "trip",
+      "ipa": "/trɪp/",
+      "pos": "vi.",
+      "zh": "旅行"
+     },
+     {
+      "en": "take a trip",
+      "ipa": "",
+      "pos": "",
+      "zh": "去旅行"
+     },
+     {
+      "en": "supermarket",
+      "ipa": "/'suːpəmɑːkɪt; 'sjuː-/",
+      "pos": "",
+      "zh": "超市"
+     },
+     {
+      "en": "evening",
+      "ipa": "/'iːv(ə)nɪŋ/",
+      "pos": "n.",
+      "zh": "晚上"
+     },
+     {
+      "en": "tonight",
+      "ipa": "/tə'naɪt/",
+      "pos": "",
+      "zh": "今晚"
+     },
+     {
+      "en": "tomorrow",
+      "ipa": "/tə'mɒrəʊ/",
+      "pos": "n.",
+      "zh": "明天"
+     },
+     {
+      "en": "next week",
+      "ipa": "/nekst wi:k/",
+      "pos": "",
+      "zh": "下周"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "dictionary",
+      "ipa": "/'dɪkʃ(ə)n(ə)rɪ/",
+      "pos": "n.",
+      "zh": "词典"
+     },
+     {
+      "en": "comic",
+      "ipa": "/'kɒmɪk/",
+      "pos": "adj.",
+      "zh": "滑稽的"
+     },
+     {
+      "en": "comic book",
+      "ipa": "",
+      "pos": "",
+      "zh": "连环画"
+     },
+     {
+      "en": "word",
+      "ipa": "/wɜːd/",
+      "pos": "n.",
+      "zh": "单词"
+     },
+     {
+      "en": "word book",
+      "ipa": "/'wɜːdbʊk/",
+      "pos": "",
+      "zh": "单词书"
+     },
+     {
+      "en": "post card",
+      "ipa": "",
+      "pos": "n.",
+      "zh": "明信片"
+     },
+     {
+      "en": "lesson",
+      "ipa": "/'les(ə)n/",
+      "pos": "n.",
+      "zh": "课"
+     },
+     {
+      "en": "space",
+      "ipa": "/speɪs/",
+      "pos": "n.",
+      "zh": "太空"
+     },
+     {
+      "en": "travel",
+      "ipa": "/'træv(ə)l/",
+      "pos": "vi.",
+      "zh": "旅行"
+     },
+     {
+      "en": "half",
+      "ipa": "/hɑːf/",
+      "pos": "n.",
+      "zh": "一半"
+     },
+     {
+      "en": "price",
+      "ipa": "/praɪs/",
+      "pos": "n.",
+      "zh": "价格"
+     },
+     {
+      "en": "Mid-Autumn Festival",
+      "ipa": "",
+      "pos": "",
+      "zh": "中秋节"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "together",
+      "ipa": "/tə'geðə/",
+      "pos": "adv.",
+      "zh": "一起"
+     },
+     {
+      "en": "get together",
+      "ipa": "",
+      "pos": "",
+      "zh": "聚会"
+     },
+     {
+      "en": "mooncake",
+      "ipa": "/'mu:nkeɪk/",
+      "pos": "",
+      "zh": "月饼"
+     },
+     {
+      "en": "poem",
+      "ipa": "/'pəʊɪm/",
+      "pos": "n.",
+      "zh": "诗"
+     },
+     {
+      "en": "moon",
+      "ipa": "/muːn/",
+      "pos": "n.",
+      "zh": "月亮"
+     },
+     {
+      "en": "studies",
+      "ipa": "/'stʌdiz/",
+      "pos": "",
+      "zh": "学习"
+     },
+     {
+      "en": "puzzle",
+      "ipa": "/'pʌz(ə)l/",
+      "pos": "vt.",
+      "zh": "谜"
+     },
+     {
+      "en": "hiking",
+      "ipa": "/'haɪkɪŋ/",
+      "pos": "n.",
+      "zh": "远足"
+     },
+     {
+      "en": "pen pal",
+      "ipa": "",
+      "pos": "",
+      "zh": "笔友"
+     },
+     {
+      "en": "hobby",
+      "ipa": "/'hɒbɪ/",
+      "pos": "n.",
+      "zh": "业余爱好"
+     },
+     {
+      "en": "jasmine",
+      "ipa": "/'dʒæzmɪn; 'dʒæs-/",
+      "pos": "n.",
+      "zh": "茉莉"
+     },
+     {
+      "en": "idea",
+      "ipa": "/aɪ'dɪə/",
+      "pos": "n.",
+      "zh": "主意"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p7",
+    "title": "Part 7",
+    "en": "词汇 73-84",
+    "vocab": [
+     {
+      "en": "Canberra",
+      "ipa": "/'kænbərə/",
+      "pos": "",
+      "zh": "堪培拉"
+     },
+     {
+      "en": "amazing",
+      "ipa": "/ə'meɪzɪŋ/",
+      "pos": "adj.",
+      "zh": "令人惊奇的"
+     },
+     {
+      "en": "shall",
+      "ipa": "/ʃæl; ʃ(ə)l/",
+      "pos": "aux.",
+      "zh": "表示征求意见"
+     },
+     {
+      "en": "goal",
+      "ipa": "/gəʊl/",
+      "pos": "n.",
+      "zh": "射门"
+     },
+     {
+      "en": "join",
+      "ipa": "/dʒɒɪn/",
+      "pos": "vt.",
+      "zh": "加入"
+     },
+     {
+      "en": "club",
+      "ipa": "/klʌb/",
+      "pos": "n.",
+      "zh": "俱乐部"
+     },
+     {
+      "en": "share",
+      "ipa": "/ʃeə/",
+      "pos": "vt.",
+      "zh": "分享"
+     },
+     {
+      "en": "factory",
+      "ipa": "/'fækt(ə)rɪ/",
+      "pos": "n.",
+      "zh": "工厂"
+     },
+     {
+      "en": "worker",
+      "ipa": "/'wɜːkə/",
+      "pos": "n.",
+      "zh": "工人"
+     },
+     {
+      "en": "postman",
+      "ipa": "/'pəʊs(t)mən/",
+      "pos": "n.",
+      "zh": "邮递员"
+     },
+     {
+      "en": "businessman",
+      "ipa": "/'bɪznɪsmən/",
+      "pos": "n.",
+      "zh": "商人"
+     },
+     {
+      "en": "police officer",
+      "ipa": "/pəˈlis ˈɔfɪsɚ/",
+      "pos": "n.",
+      "zh": "警察"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p8",
+    "title": "Part 8",
+    "en": "词汇 85-96",
+    "vocab": [
+     {
+      "en": "fisherman",
+      "ipa": "/'fɪʃəmən/",
+      "pos": "n.",
+      "zh": "渔民"
+     },
+     {
+      "en": "scientist",
+      "ipa": "/'saɪəntɪst/",
+      "pos": "",
+      "zh": "科学家"
+     },
+     {
+      "en": "pilot",
+      "ipa": "/'paɪlət/",
+      "pos": "n.",
+      "zh": "飞行员"
+     },
+     {
+      "en": "coach",
+      "ipa": "/kəʊtʃ/",
+      "pos": "n.",
+      "zh": "教练"
+     },
+     {
+      "en": "country",
+      "ipa": "/'kʌntrɪ/",
+      "pos": "n.",
+      "zh": "国家"
+     },
+     {
+      "en": "head teacher",
+      "ipa": "",
+      "pos": "",
+      "zh": "校长"
+     },
+     {
+      "en": "sea",
+      "ipa": "/siː/",
+      "pos": "n.",
+      "zh": "大海"
+     },
+     {
+      "en": "stay",
+      "ipa": "/steɪ/",
+      "pos": "vi.",
+      "zh": "保持"
+     },
+     {
+      "en": "university",
+      "ipa": "/juːnɪ'vɜːsɪtɪ/",
+      "pos": "n.",
+      "zh": "大学"
+     },
+     {
+      "en": "gym",
+      "ipa": "/dʒɪm/",
+      "pos": "n.",
+      "zh": "体育馆"
+     },
+     {
+      "en": "if",
+      "ipa": "/ɪf/",
+      "pos": "conj.",
+      "zh": "如果"
+     },
+     {
+      "en": "reporter",
+      "ipa": "/rɪ'pɔːtə/",
+      "pos": "n.",
+      "zh": "记者"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p9",
+    "title": "Part 9",
+    "en": "词汇 97-108",
+    "vocab": [
+     {
+      "en": "use",
+      "ipa": "/juːz/",
+      "pos": "n.",
+      "zh": "使用"
+     },
+     {
+      "en": "type",
+      "ipa": "/taɪp/",
+      "pos": "n.",
+      "zh": "打字"
+     },
+     {
+      "en": "quickly",
+      "ipa": "/'kwɪklɪ/",
+      "pos": "adv.",
+      "zh": "迅速地"
+     },
+     {
+      "en": "secretary",
+      "ipa": "/ˈsekrətrɪ/",
+      "pos": "n.",
+      "zh": "秘书"
+     },
+     {
+      "en": "angry",
+      "ipa": "/'æŋgrɪ/",
+      "pos": "adj.",
+      "zh": "生气的"
+     },
+     {
+      "en": "afraid",
+      "ipa": "/ə'freɪd/",
+      "pos": "adj.",
+      "zh": "害怕"
+     },
+     {
+      "en": "sad",
+      "ipa": "/sæd/",
+      "pos": "adj.",
+      "zh": "难过的"
+     },
+     {
+      "en": "worried",
+      "ipa": "/'wʌrɪd/",
+      "pos": "adj.",
+      "zh": "担心的"
+     },
+     {
+      "en": "happy",
+      "ipa": "/'hæpɪ/",
+      "pos": "adj.",
+      "zh": "高兴的"
+     },
+     {
+      "en": "see a doctor",
+      "ipa": "",
+      "pos": "",
+      "zh": "看病"
+     },
+     {
+      "en": "wear.",
+      "ipa": "/weə/",
+      "pos": "vt.",
+      "zh": "穿"
+     },
+     {
+      "en": "more",
+      "ipa": "/mɔː/",
+      "pos": "adv.",
+      "zh": "更多的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p10",
+    "title": "Part 10",
+    "en": "词汇 109-120",
+    "vocab": [
+     {
+      "en": "deep",
+      "ipa": "/diːp/",
+      "pos": "n.",
+      "zh": "深的"
+     },
+     {
+      "en": "breath",
+      "ipa": "/breθ/",
+      "pos": "n.",
+      "zh": "呼吸"
+     },
+     {
+      "en": "take a deep breath",
+      "ipa": "",
+      "pos": "",
+      "zh": "深呼吸"
+     },
+     {
+      "en": "count",
+      "ipa": "/kaʊnt/",
+      "pos": "vt.",
+      "zh": "数数"
+     },
+     {
+      "en": "count to ten",
+      "ipa": "",
+      "pos": "",
+      "zh": "数到十"
+     },
+     {
+      "en": "chase",
+      "ipa": "/tʃeɪs/",
+      "pos": "vt.",
+      "zh": "追赶"
+     },
+     {
+      "en": "mice",
+      "ipa": "/maɪs/",
+      "pos": "",
+      "zh": "老鼠"
+     },
+     {
+      "en": "bad",
+      "ipa": "/bæd/",
+      "pos": "adj.",
+      "zh": "邪恶的"
+     },
+     {
+      "en": "hurt",
+      "ipa": "/hɜːt/",
+      "pos": "vt.",
+      "zh": "受伤"
+     },
+     {
+      "en": "ill",
+      "ipa": "/ɪl/",
+      "pos": "adj.",
+      "zh": "有病"
+     },
+     {
+      "en": "wrong",
+      "ipa": "/rɒŋ/",
+      "pos": "adv.",
+      "zh": "有毛病"
+     },
+     {
+      "en": "should",
+      "ipa": "/ʃəd; strong form ʃʊd/",
+      "pos": "aux.",
+      "zh": "应该"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p11",
+    "title": "Part 11",
+    "en": "词汇 121-130",
+    "vocab": [
+     {
+      "en": "feel",
+      "ipa": "/fiːl/",
+      "pos": "vt.",
+      "zh": "觉得"
+     },
+     {
+      "en": "well",
+      "ipa": "/wel/",
+      "pos": "adv.",
+      "zh": "健康"
+     },
+     {
+      "en": "sit",
+      "ipa": "/sɪt/",
+      "pos": "vi.",
+      "zh": "坐"
+     },
+     {
+      "en": "grass",
+      "ipa": "/grɑːs/",
+      "pos": "n.",
+      "zh": "草坪"
+     },
+     {
+      "en": "ant",
+      "ipa": "/ænt/",
+      "pos": "n.",
+      "zh": "蚂蚁"
+     },
+     {
+      "en": "worry",
+      "ipa": "/'wʌrɪ/",
+      "pos": "n.",
+      "zh": "担心"
+     },
+     {
+      "en": "stuck",
+      "ipa": "/stʌk/",
+      "pos": "v.",
+      "zh": "陷住"
+     },
+     {
+      "en": "mud",
+      "ipa": "/mʌd/",
+      "pos": "vt.",
+      "zh": "泥"
+     },
+     {
+      "en": "pull",
+      "ipa": "/pʊl/",
+      "pos": "vt.",
+      "zh": "拉"
+     },
+     {
+      "en": "everyone",
+      "ipa": "/'evrɪwʌn/",
+      "pos": "n.",
+      "zh": "每人"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ },
+ {
+  "id": "pep6b",
+  "name": "人教版 PEP 六年级下册",
+  "stage": "primary",
+  "grade": "六年级",
+  "volume": "下册",
+  "desc": "人教版 PEP 六年级下册 全册词汇（108 词），数据源：有道词书公开快照 kajweb/dict",
+  "units": [
+   {
+    "id": "p1",
+    "title": "Part 1",
+    "en": "词汇 1-12",
+    "vocab": [
+     {
+      "en": "younger",
+      "ipa": "/'jʌŋɡə/",
+      "pos": "",
+      "zh": "更年轻的"
+     },
+     {
+      "en": "older",
+      "ipa": "/'əʊldə/",
+      "pos": "adj.",
+      "zh": "更年长的"
+     },
+     {
+      "en": "taller",
+      "ipa": "/'tɔ:lə(r)/",
+      "pos": "adj.",
+      "zh": "更高的"
+     },
+     {
+      "en": "shorter",
+      "ipa": "",
+      "pos": "",
+      "zh": "更矮的"
+     },
+     {
+      "en": "longer",
+      "ipa": "/'lɒŋɡə/",
+      "pos": "",
+      "zh": "更长的"
+     },
+     {
+      "en": "thinner",
+      "ipa": "/'θɪnə/",
+      "pos": "n.",
+      "zh": "更瘦的"
+     },
+     {
+      "en": "heavier",
+      "ipa": "/'hevɪə/",
+      "pos": "adj.",
+      "zh": "更重的"
+     },
+     {
+      "en": "bigger",
+      "ipa": "/bɪgə(r)/",
+      "pos": "",
+      "zh": "更大的"
+     },
+     {
+      "en": "smaller",
+      "ipa": "/smɔ:lə(r)/",
+      "pos": "adj.",
+      "zh": "更小的"
+     },
+     {
+      "en": "stronger",
+      "ipa": "/strɒŋgə(r)/",
+      "pos": "",
+      "zh": "更强壮的"
+     },
+     {
+      "en": "dinosaur",
+      "ipa": "/'daɪnəsɔː/",
+      "pos": "",
+      "zh": "恐龙"
+     },
+     {
+      "en": "hall",
+      "ipa": "/hɔːl/",
+      "pos": "n.",
+      "zh": "大厅"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p2",
+    "title": "Part 2",
+    "en": "词汇 13-24",
+    "vocab": [
+     {
+      "en": "metre",
+      "ipa": "/'mi:tə(r)/",
+      "pos": "n.",
+      "zh": "米"
+     },
+     {
+      "en": "meter",
+      "ipa": "/ˈmi:tə(r)/",
+      "pos": "n.",
+      "zh": "米"
+     },
+     {
+      "en": "than",
+      "ipa": "/ðæn; ð(ə)n/",
+      "pos": "conj.",
+      "zh": "比"
+     },
+     {
+      "en": "both",
+      "ipa": "/bəʊθ/",
+      "pos": "adj.",
+      "zh": "两个都"
+     },
+     {
+      "en": "kilogram",
+      "ipa": "/ˈkɪləɡræm/",
+      "pos": "n.",
+      "zh": "千克"
+     },
+     {
+      "en": "countryside",
+      "ipa": "/'kʌntrɪsaɪd/",
+      "pos": "n.",
+      "zh": "乡村"
+     },
+     {
+      "en": "lower",
+      "ipa": "/'ləʊə/",
+      "pos": "vt.",
+      "zh": "更低地"
+     },
+     {
+      "en": "shadow",
+      "ipa": "/'ʃædəʊ/",
+      "pos": "n.",
+      "zh": "影子"
+     },
+     {
+      "en": "smarter",
+      "ipa": "/'smɑ:tə/",
+      "pos": "adj.",
+      "zh": "更聪明的"
+     },
+     {
+      "en": "become",
+      "ipa": "/bɪ'kʌm/",
+      "pos": "vi.",
+      "zh": "变成"
+     },
+     {
+      "en": "cleaned",
+      "ipa": "/kliːnd/",
+      "pos": "adj.",
+      "zh": "打扫"
+     },
+     {
+      "en": "stayed",
+      "ipa": "",
+      "pos": "v.",
+      "zh": "待"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p3",
+    "title": "Part 3",
+    "en": "词汇 25-36",
+    "vocab": [
+     {
+      "en": "washed",
+      "ipa": "/wɔʃt/",
+      "pos": "",
+      "zh": "洗"
+     },
+     {
+      "en": "watched",
+      "ipa": "/wɒtʃ/",
+      "pos": "",
+      "zh": "看"
+     },
+     {
+      "en": "had",
+      "ipa": "/hæd/",
+      "pos": "v.",
+      "zh": "得病（例如 had a cold 得了感冒）"
+     },
+     {
+      "en": "had a cold",
+      "ipa": "",
+      "pos": "",
+      "zh": "感冒"
+     },
+     {
+      "en": "slept",
+      "ipa": "/slept/",
+      "pos": "",
+      "zh": "睡觉"
+     },
+     {
+      "en": "read",
+      "ipa": "/ri:d;red/",
+      "pos": "vt.",
+      "zh": "读"
+     },
+     {
+      "en": "saw",
+      "ipa": "/sɔː/",
+      "pos": "vt.",
+      "zh": "看"
+     },
+     {
+      "en": "last",
+      "ipa": "/lɑːst/",
+      "pos": "n.",
+      "zh": "最近"
+     },
+     {
+      "en": "yesterday",
+      "ipa": "/ˈjestədɪ;-deɪ/",
+      "pos": "n.",
+      "zh": "昨天"
+     },
+     {
+      "en": "before",
+      "ipa": "/bɪ'fɔː/",
+      "pos": "prep.",
+      "zh": "在⋯⋯之前"
+     },
+     {
+      "en": "drank",
+      "ipa": "/dræŋk/",
+      "pos": "",
+      "zh": "喝"
+     },
+     {
+      "en": "show",
+      "ipa": "/ʃəʊ/",
+      "pos": "vt.",
+      "zh": "演出"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p4",
+    "title": "Part 4",
+    "en": "词汇 37-48",
+    "vocab": [
+     {
+      "en": "magazine",
+      "ipa": "/mægə'ziːn/",
+      "pos": "n.",
+      "zh": "杂志"
+     },
+     {
+      "en": "better",
+      "ipa": "/'betə/",
+      "pos": "n.",
+      "zh": "更好的"
+     },
+     {
+      "en": "faster",
+      "ipa": "/fɑ:stə(r)/",
+      "pos": "",
+      "zh": "更快的"
+     },
+     {
+      "en": "hotel",
+      "ipa": "/həʊˈtel/",
+      "pos": "n.",
+      "zh": "旅馆"
+     },
+     {
+      "en": "fixed",
+      "ipa": "/fɪkst/",
+      "pos": "adj.",
+      "zh": "修理"
+     },
+     {
+      "en": "broken",
+      "ipa": "/'brəʊk(ə)n/",
+      "pos": "adj.",
+      "zh": "破损的"
+     },
+     {
+      "en": "lamp",
+      "ipa": "/læmp/",
+      "pos": "n.",
+      "zh": "台灯"
+     },
+     {
+      "en": "loud",
+      "ipa": "/laʊd/",
+      "pos": "adj.",
+      "zh": "大声的"
+     },
+     {
+      "en": "enjoy",
+      "ipa": "/ɪnˈdʒɔɪ/",
+      "pos": "vt.",
+      "zh": "享受⋯⋯的乐趣"
+     },
+     {
+      "en": "stay",
+      "ipa": "/steɪ/",
+      "pos": "vi.",
+      "zh": "暂住"
+     },
+     {
+      "en": "went",
+      "ipa": "/went/",
+      "pos": "",
+      "zh": "去"
+     },
+     {
+      "en": "camp",
+      "ipa": "/kæmp/",
+      "pos": "vi.",
+      "zh": "野营"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p5",
+    "title": "Part 5",
+    "en": "词汇 49-60",
+    "vocab": [
+     {
+      "en": "went camping",
+      "ipa": "",
+      "pos": "",
+      "zh": "去野营"
+     },
+     {
+      "en": "fish",
+      "ipa": "/fɪʃ/",
+      "pos": "vi.",
+      "zh": "钓鱼"
+     },
+     {
+      "en": "went fishing",
+      "ipa": "",
+      "pos": "",
+      "zh": "去钓鱼"
+     },
+     {
+      "en": "rode",
+      "ipa": "/rəʊd/",
+      "pos": "",
+      "zh": "骑"
+     },
+     {
+      "en": "hurt",
+      "ipa": "/hɜːt/",
+      "pos": "vt.",
+      "zh": "受伤"
+     },
+     {
+      "en": "ate",
+      "ipa": "/et; eit/",
+      "pos": "",
+      "zh": "吃"
+     },
+     {
+      "en": "took",
+      "ipa": "/tʊk/",
+      "pos": "v.",
+      "zh": "拍照"
+     },
+     {
+      "en": "took pictures",
+      "ipa": "",
+      "pos": "",
+      "zh": "照相"
+     },
+     {
+      "en": "bought",
+      "ipa": "/bɔːt/",
+      "pos": "",
+      "zh": "买"
+     },
+     {
+      "en": "gift",
+      "ipa": "/gɪft/",
+      "pos": "n.",
+      "zh": "礼物"
+     },
+     {
+      "en": "fell",
+      "ipa": "/fel/",
+      "pos": "adj.",
+      "zh": "摔倒"
+     },
+     {
+      "en": "off",
+      "ipa": "/ɒf/",
+      "pos": "adj.",
+      "zh": "落下"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p6",
+    "title": "Part 6",
+    "en": "词汇 61-72",
+    "vocab": [
+     {
+      "en": "Labour Day",
+      "ipa": "",
+      "pos": "",
+      "zh": "劳动节"
+     },
+     {
+      "en": "mule",
+      "ipa": "/mjuːl/",
+      "pos": "n.",
+      "zh": "骡子"
+     },
+     {
+      "en": "Turpan",
+      "ipa": "",
+      "pos": "",
+      "zh": "吐鲁番"
+     },
+     {
+      "en": "could",
+      "ipa": "/kəd; kʊd/",
+      "pos": "",
+      "zh": "能"
+     },
+     {
+      "en": "till",
+      "ipa": "/tɪl/",
+      "pos": "n.",
+      "zh": "直到"
+     },
+     {
+      "en": "beach",
+      "ipa": "/biːtʃ/",
+      "pos": "n.",
+      "zh": "沙滩"
+     },
+     {
+      "en": "basket",
+      "ipa": "/'bɑːskɪt/",
+      "pos": "",
+      "zh": "篮子"
+     },
+     {
+      "en": "part",
+      "ipa": "/pɑːt/",
+      "pos": "n.",
+      "zh": "角色"
+     },
+     {
+      "en": "licked",
+      "ipa": "/lɪk/",
+      "pos": "",
+      "zh": "舔"
+     },
+     {
+      "en": "laughed",
+      "ipa": "",
+      "pos": "",
+      "zh": "笑"
+     },
+     {
+      "en": "dining hall",
+      "ipa": "",
+      "pos": "",
+      "zh": "饭厅"
+     },
+     {
+      "en": "grass",
+      "ipa": "/grɑːs/",
+      "pos": "n.",
+      "zh": "草坪"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p7",
+    "title": "Part 7",
+    "en": "词汇 73-84",
+    "vocab": [
+     {
+      "en": "gym",
+      "ipa": "/dʒɪm/",
+      "pos": "n.",
+      "zh": "体育馆"
+     },
+     {
+      "en": "ago",
+      "ipa": "/ə'gəʊ/",
+      "pos": "adv.",
+      "zh": "以前"
+     },
+     {
+      "en": "cycling",
+      "ipa": "/'saɪklɪŋ/",
+      "pos": "",
+      "zh": "骑自行车运动"
+     },
+     {
+      "en": "go cycling",
+      "ipa": "",
+      "pos": "",
+      "zh": "去骑自行车"
+     },
+     {
+      "en": "ice-skate",
+      "ipa": "/'aisskeit/",
+      "pos": "vi.",
+      "zh": "滑冰"
+     },
+     {
+      "en": "badminton",
+      "ipa": "/'bædmɪnt(ə)n/",
+      "pos": "n.",
+      "zh": "羽毛球运动"
+     },
+     {
+      "en": "star",
+      "ipa": "/stɑː/",
+      "pos": "n.",
+      "zh": "星"
+     },
+     {
+      "en": "easy",
+      "ipa": "/'iːzɪ/",
+      "pos": "adj.",
+      "zh": "容易的"
+     },
+     {
+      "en": "look up",
+      "ipa": "",
+      "pos": "",
+      "zh": "查阅"
+     },
+     {
+      "en": "Internet",
+      "ipa": "/'ɪntənet/",
+      "pos": "",
+      "zh": "互联网"
+     },
+     {
+      "en": "different",
+      "ipa": "/ˈdɪfrənt/",
+      "pos": "adj.",
+      "zh": "不同的"
+     },
+     {
+      "en": "active",
+      "ipa": "/'æktɪv/",
+      "pos": "adj.",
+      "zh": "活跃的"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p8",
+    "title": "Part 8",
+    "en": "词汇 85-96",
+    "vocab": [
+     {
+      "en": "race",
+      "ipa": "/reɪs/",
+      "pos": "n.",
+      "zh": "赛跑"
+     },
+     {
+      "en": "nothing",
+      "ipa": "/'nʌθɪŋ/",
+      "pos": "n.",
+      "zh": "没有什么"
+     },
+     {
+      "en": "thought",
+      "ipa": "/θɔːt/",
+      "pos": "n.",
+      "zh": "想"
+     },
+     {
+      "en": "felt",
+      "ipa": "/felt/",
+      "pos": "n.",
+      "zh": "感觉"
+     },
+     {
+      "en": "cheetah",
+      "ipa": "/'tʃiːtə/",
+      "pos": "",
+      "zh": "猎豹"
+     },
+     {
+      "en": "trip",
+      "ipa": "/trɪp/",
+      "pos": "vi.",
+      "zh": "绊倒"
+     },
+     {
+      "en": "woke",
+      "ipa": "/wəʊk/",
+      "pos": "v.",
+      "zh": "醒"
+     },
+     {
+      "en": "dream",
+      "ipa": "/driːm/",
+      "pos": "vi.",
+      "zh": "梦"
+     },
+     {
+      "en": "straight",
+      "ipa": "/streɪt/",
+      "pos": "adj.",
+      "zh": "笔直的"
+     },
+     {
+      "en": "right",
+      "ipa": "/raɪt/",
+      "pos": "adj.",
+      "zh": "右"
+     },
+     {
+      "en": "ask",
+      "ipa": "/ɑːsk/",
+      "pos": "vt.",
+      "zh": "问"
+     },
+     {
+      "en": "sir",
+      "ipa": "/sɜː/",
+      "pos": "n.",
+      "zh": "先生"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   },
+   {
+    "id": "p9",
+    "title": "Part 9",
+    "en": "词汇 97-108",
+    "vocab": [
+     {
+      "en": "interesting",
+      "ipa": "/ˈɪntrəstɪŋ/",
+      "pos": "",
+      "zh": "有趣的"
+     },
+     {
+      "en": "Italian",
+      "ipa": "/ɪˈtælɪən/",
+      "pos": "n.",
+      "zh": "意大利的"
+     },
+     {
+      "en": "restaurant",
+      "ipa": "/ˈrestrɒnt/",
+      "pos": "n.",
+      "zh": "餐馆"
+     },
+     {
+      "en": "pizza",
+      "ipa": "/'piːtsə; 'pɪtsə/",
+      "pos": "",
+      "zh": "比萨饼"
+     },
+     {
+      "en": "street",
+      "ipa": "/striːt/",
+      "pos": "n.",
+      "zh": "大街"
+     },
+     {
+      "en": "get",
+      "ipa": "/get/",
+      "pos": "vt.",
+      "zh": "到达"
+     },
+     {
+      "en": "GPS",
+      "ipa": "",
+      "pos": "",
+      "zh": "全球（卫星）"
+     },
+     {
+      "en": "gave",
+      "ipa": "/ɡeɪv/",
+      "pos": "v.",
+      "zh": "提供"
+     },
+     {
+      "en": "feature",
+      "ipa": "/'fiːtʃə/",
+      "pos": "n.",
+      "zh": "特点"
+     },
+     {
+      "en": "follow",
+      "ipa": "/'fɒləʊ/",
+      "pos": "vt.",
+      "zh": "跟着"
+     },
+     {
+      "en": "far",
+      "ipa": "/fɑː/",
+      "pos": "adv.",
+      "zh": "较远的"
+     },
+     {
+      "en": "tell",
+      "ipa": "/tel/",
+      "pos": "vt.",
+      "zh": "告诉"
+     }
+    ],
+    "phrases": [],
+    "grammar": [],
+    "patterns": []
+   }
+  ]
+ }
+]

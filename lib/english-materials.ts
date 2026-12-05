@@ -24,170 +24,23 @@ export type Unit = {
   patterns: PatternItem[];
 };
 
+export type Stage = "primary" | "junior" | "senior" | "exam";
+
 export type Material = {
   id: string;
   name: string;
-  group: "grade" | "exam";
+  stage: Stage;
+  /** 面向人群（如「三年级」），词表教材填写 */
+  grade?: string;
+  /** 册别（如「上册」「必修 1」），词表教材填写 */
+  volume?: string;
   desc: string;
   units: Unit[];
 };
 
-export const MATERIALS: Material[] = [
+const HANDWRITTEN: Material[] = [
   {
-    id: "pep-pri", name: "人教版 PEP 小学核心", group: "grade", desc: "人教版 PEP 小学英语（三年级起点）核心词汇与日常句型",
-    units: [
-      {
-        id: "u1", title: "Unit 1", en: "Hello! 学校与文具",
-        vocab: [
-          {en:"pen", ipa:"/pen/", pos:"n.", zh:"钢笔"},
-          {en:"pencil", ipa:"/ˈpensl/", pos:"n.", zh:"铅笔"},
-          {en:"ruler", ipa:"/ˈruːlə(r)/", pos:"n.", zh:"尺子"},
-          {en:"eraser", ipa:"/ɪˈreɪsə(r)/", pos:"n.", zh:"橡皮"},
-          {en:"crayon", ipa:"/ˈkreɪən/", pos:"n.", zh:"蜡笔"},
-          {en:"bag", ipa:"/bæɡ/", pos:"n.", zh:"书包；袋子"},
-          {en:"book", ipa:"/bʊk/", pos:"n.", zh:"书"},
-          {en:"school", ipa:"/skuːl/", pos:"n.", zh:"学校"},
-          {en:"teacher", ipa:"/ˈtiːtʃə(r)/", pos:"n.", zh:"老师"},
-          {en:"student", ipa:"/ˈstjuːdnt/", pos:"n.", zh:"学生"}
-        ],
-        phrases: [
-          {en:"good morning", zh:"早上好"},
-          {en:"good afternoon", zh:"下午好"},
-          {en:"see you", zh:"再见"},
-          {en:"open the book", zh:"打开书"},
-          {en:"thank you", zh:"谢谢你"}
-        ],
-        grammar: [
-          {title:"问候与告别", points:[
-            "Hello! / Hi! 用于打招呼，回答也用 Hello! / Hi!。",
-            "早上用 Good morning.，下午用 Good afternoon.。",
-            "告别说 Goodbye! / See you!，回答 See you!"
-          ]},
-          {title:"I'm = I am 介绍自己", points:[
-            "介绍自己：I'm + 名字，如 I'm Sarah.",
-            "询问对方名字：What's your name? 回答 I'm... / My name is..."
-          ]}
-        ],
-        patterns: [
-          {p:"Hello! I'm Wu Binbin. What's your name?", cn:"你好！我是吴彬彬。你叫什么名字？", ex:"I'm = I am，介绍自己时最常用。"},
-          {p:"This is my new bag.", cn:"这是我的新书包。", ex:"This is... 用来介绍身边的人或物。"},
-          {p:"I have a ruler and an eraser.", cn:"我有一把尺子和一块橡皮。", ex:"an 用于元音音素开头的单词，如 an eraser。"}
-        ]
-      },
-      {
-        id: "u2", title: "Unit 2", en: "Colours & Numbers 颜色与数字",
-        vocab: [
-          {en:"red", ipa:"/red/", pos:"n./adj.", zh:"红色（的）"},
-          {en:"yellow", ipa:"/ˈjeləʊ/", pos:"n./adj.", zh:"黄色（的）"},
-          {en:"green", ipa:"/ɡriːn/", pos:"n./adj.", zh:"绿色（的）"},
-          {en:"blue", ipa:"/bluː/", pos:"n./adj.", zh:"蓝色（的）"},
-          {en:"black", ipa:"/blæk/", pos:"n./adj.", zh:"黑色（的）"},
-          {en:"white", ipa:"/waɪt/", pos:"n./adj.", zh:"白色（的）"},
-          {en:"orange", ipa:"/ˈɒrɪndʒ/", pos:"n./adj.", zh:"橙色（的）；橙子"},
-          {en:"brown", ipa:"/braʊn/", pos:"n./adj.", zh:"棕色（的）"},
-          {en:"one", ipa:"/wʌn/", pos:"num.", zh:"一"},
-          {en:"ten", ipa:"/ten/", pos:"num.", zh:"十"}
-        ],
-        phrases: [
-          {en:"how many", zh:"多少；几个"},
-          {en:"how old", zh:"多大年纪；几岁"},
-          {en:"happy birthday", zh:"生日快乐"},
-          {en:"excuse me", zh:"打扰一下；劳驾"},
-          {en:"over there", zh:"在那边"}
-        ],
-        grammar: [
-          {title:"What colour is it?", points:[
-            "问颜色：What colour is it? 回答 It's + 颜色，如 It's green.",
-            "颜色词可以修饰名词：a yellow banana."
-          ]},
-          {title:"数字与 How many", points:[
-            "How many + 名词复数：How many books? — Ten books.",
-            "数量回答直接用数字，注意名词要加复数 -s。"
-          ]}
-        ],
-        patterns: [
-          {p:"What colour is your bag? — It's blue and white.", cn:"你的书包是什么颜色？——蓝白相间。", ex:"两种颜色用 and 连接。"},
-          {p:"How many crayons do you have? — I have ten.", cn:"你有多少支蜡笔？——我有十支。", ex:"How many 后接可数名词复数。"},
-          {p:"Happy birthday to you! — Thank you!", cn:"祝你生日快乐！——谢谢！", ex:"接受祝福要道谢。"}
-        ]
-      },
-      {
-        id: "u3", title: "Unit 3", en: "Animals & Body 动物与身体",
-        vocab: [
-          {en:"cat", ipa:"/kæt/", pos:"n.", zh:"猫"},
-          {en:"dog", ipa:"/dɒɡ/", pos:"n.", zh:"狗"},
-          {en:"duck", ipa:"/dʌk/", pos:"n.", zh:"鸭子"},
-          {en:"rabbit", ipa:"/ˈræbɪt/", pos:"n.", zh:"兔子"},
-          {en:"monkey", ipa:"/ˈmʌŋki/", pos:"n.", zh:"猴子"},
-          {en:"bird", ipa:"/bɜːd/", pos:"n.", zh:"鸟"},
-          {en:"eye", ipa:"/aɪ/", pos:"n.", zh:"眼睛"},
-          {en:"ear", ipa:"/ɪə(r)/", pos:"n.", zh:"耳朵"},
-          {en:"nose", ipa:"/nəʊz/", pos:"n.", zh:"鼻子"},
-          {en:"mouth", ipa:"/maʊθ/", pos:"n.", zh:"嘴"}
-        ],
-        phrases: [
-          {en:"look at", zh:"看着"},
-          {en:"act like", zh:"扮演；像……一样做动作"},
-          {en:"touch your nose", zh:"摸摸你的鼻子"},
-          {en:"big eyes", zh:"大眼睛"},
-          {en:"on the farm", zh:"在农场"}
-        ],
-        grammar: [
-          {title:"I have... / It has...", points:[
-            "表达拥有：I have a dog. 它有：It has big eyes.（第三人称单数用 has）",
-            "Look at + 名词：Look at the elephant!"
-          ]},
-          {title:"It's a / an...", points:[
-            "介绍动物：It's a cat. 元音音素开头用 an：It's an elephant."
-          ]}
-        ],
-        patterns: [
-          {p:"Look at the monkey! It's so funny.", cn:"看那只猴子！太有趣了。", ex:"so 修饰形容词表示『这么、如此』。"},
-          {p:"I like pandas. They're black and white.", cn:"我喜欢熊猫。它们是黑白相间的。", ex:"like + 名词复数表示喜欢一类事物。"},
-          {p:"Touch your nose and close your eyes.", cn:"摸摸你的鼻子，闭上眼睛。", ex:"祈使句以动词原形开头。"}
-        ]
-      },
-      {
-        id: "u4", title: "Unit 4", en: "Food 食物与用餐",
-        vocab: [
-          {en:"rice", ipa:"/raɪs/", pos:"n.", zh:"米饭"},
-          {en:"noodles", ipa:"/ˈnuːdlz/", pos:"n.", zh:"面条（常用复数）"},
-          {en:"beef", ipa:"/biːf/", pos:"n.", zh:"牛肉"},
-          {en:"fish", ipa:"/fɪʃ/", pos:"n.", zh:"鱼；鱼肉"},
-          {en:"egg", ipa:"/eɡ/", pos:"n.", zh:"鸡蛋"},
-          {en:"juice", ipa:"/dʒuːs/", pos:"n.", zh:"果汁"},
-          {en:"water", ipa:"/ˈwɔːtə(r)/", pos:"n.", zh:"水"},
-          {en:"hungry", ipa:"/ˈhʌŋɡri/", pos:"adj.", zh:"饥饿的"},
-          {en:"thirsty", ipa:"/ˈθɜːsti/", pos:"adj.", zh:"口渴的"},
-          {en:"dinner", ipa:"/ˈdɪnə(r)/", pos:"n.", zh:"晚餐；正餐"}
-        ],
-        phrases: [
-          {en:"would like", zh:"想要"},
-          {en:"help yourself", zh:"请随便吃；请自便"},
-          {en:"a glass of milk", zh:"一杯牛奶"},
-          {en:"have dinner", zh:"吃晚饭"},
-          {en:"good idea", zh:"好主意"}
-        ],
-        grammar: [
-          {title:"Would you like...?", points:[
-            "Would you like some rice? 用于礼貌询问，肯定回答 Yes, please.，否定回答 No, thanks.",
-            "some 用于疑问句表示希望得到肯定回答。"
-          ]},
-          {title:"I'm hungry / thirsty", points:[
-            "be + 形容词表达状态：I'm hungry. / I'm thirsty.",
-            "想要吃喝：I'd like some water.（I'd like = I would like）"
-          ]}
-        ],
-        patterns: [
-          {p:"What would you like for dinner? — I'd like some fish and rice.", cn:"晚饭你想吃什么？——我想吃些鱼和米饭。", ex:"What would you like...? 是点餐核心句型。"},
-          {p:"Would you like some juice? — Yes, please.", cn:"你想喝点果汁吗？——好的，麻烦了。", ex:"接受用 Yes, please，拒绝用 No, thanks。"},
-          {p:"Let's have dinner together. — Good idea!", cn:"我们一起吃晚饭吧。——好主意！", ex:"Let's + 动词原形表示建议。"}
-        ]
-      }
-    ]
-  },
-  {
-    id: "pep7a", name: "人教版 七年级上册", group: "grade", desc: "人教版初中英语（Go for it!）七年级上册重点单元",
+    id: "pep7a", name: "人教版 七年级上册（精讲）", stage: "junior", desc: "人教版初中英语（Go for it!）七年级上册重点单元",
     units: [
       {
         id: "u1", title: "Unit 1", en: "My name's Gina.",
@@ -306,7 +159,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "pep7b", name: "人教版 七年级下册", group: "grade", desc: "人教版初中英语（Go for it!）七年级下册重点单元",
+    id: "pep7b", name: "人教版 七年级下册（精讲）", stage: "junior", desc: "人教版初中英语（Go for it!）七年级下册重点单元",
     units: [
       {
         id: "u1", title: "Unit 1", en: "Can you play the guitar?",
@@ -459,7 +312,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "pep8a", name: "人教版 八年级上册", group: "grade", desc: "人教版初中英语（Go for it!）八年级上册重点单元",
+    id: "pep8a", name: "人教版 八年级上册（精讲）", stage: "junior", desc: "人教版初中英语（Go for it!）八年级上册重点单元",
     units: [
       {
         id: "u1", title: "Unit 1", en: "Where did you go on vacation?",
@@ -537,7 +390,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "pep8b", name: "人教版 八年级下册", group: "grade", desc: "人教版初中英语（Go for it!）八年级下册重点单元",
+    id: "pep8b", name: "人教版 八年级下册（精讲）", stage: "junior", desc: "人教版初中英语（Go for it!）八年级下册重点单元",
     units: [
       {
         id: "u1", title: "Unit 1", en: "What's the matter?",
@@ -616,7 +469,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "pep9", name: "人教版 九年级全册", group: "grade", desc: "人教版初中英语（Go for it!）九年级全一册重点单元（中考核心）",
+    id: "pep9", name: "人教版 九年级全册（精讲）", stage: "junior", desc: "人教版初中英语（Go for it!）九年级全一册重点单元（中考核心）",
     units: [
       {
         id: "u1", title: "Unit 1", en: "How can we become good learners?",
@@ -767,7 +620,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "pep-hs", name: "高中英语必修核心（人教版）", group: "grade", desc: "人教版高中英语必修教材核心单元：词汇、语法与写作句型",
+    id: "pep-hs", name: "高中英语必修核心（精讲）", stage: "senior", desc: "人教版高中英语必修教材核心单元：词汇、语法与写作句型",
     units: [
       {
         id: "u1", title: "必修一 Unit 1", en: "Teenage Life 青少年生活",
@@ -880,7 +733,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "cet4", name: "大学英语四级 (CET-4)", group: "exam", desc: "四级高频词汇·短语·写作句型，按主题单元组织",
+    id: "cet4", name: "大学英语四级 (CET-4)", stage: "exam", desc: "四级高频词汇·短语·写作句型，按主题单元组织",
     units: [
       {
         id: "campus", title: "主题单元 1", en: "Campus & Study 校园与学习",
@@ -1031,7 +884,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "cet6", name: "大学英语六级 (CET-6)", group: "exam", desc: "六级高阶词汇·复杂句式，冲刺 550+",
+    id: "cet6", name: "大学英语六级 (CET-6)", stage: "exam", desc: "六级高阶词汇·复杂句式，冲刺 550+",
     units: [
       {
         id: "tech", title: "主题单元 1", en: "Technology & Innovation 科技与创新",
@@ -1111,7 +964,7 @@ export const MATERIALS: Material[] = [
     ]
   },
   {
-    id: "kaoyan", name: "考研英语 (一/二)", group: "exam", desc: "考研阅读核心词·长难句·写作句型",
+    id: "kaoyan", name: "考研英语 (一/二)", stage: "exam", desc: "考研阅读核心词·长难句·写作句型",
     units: [
       {
         id: "reading", title: "主题单元 1", en: "Reading Core 阅读核心词",
@@ -1190,4 +1043,22 @@ export const MATERIALS: Material[] = [
       }
     ]
   }
+];
+
+/* ==================== 分册词表（数据源见 scripts/import_wordbooks.py） ==================== */
+import primaryWB from "../data/wordbooks/pep-primary.json";
+import juniorWB from "../data/wordbooks/pep-junior.json";
+import seniorWB from "../data/wordbooks/pep-senior.json";
+
+const WORDBOOKS = [...primaryWB, ...juniorWB, ...seniorWB] as unknown as Material[];
+const byStage = (stage: Stage, src: Material[]) => src.filter((m) => m.stage === stage);
+
+/** 全部教材：词表教材在前，精讲教材随后，按 小学 → 初中 → 高中 → 大学·考证 编排 */
+export const MATERIALS: Material[] = [
+  ...byStage("primary", WORDBOOKS),
+  ...byStage("junior", WORDBOOKS),
+  ...byStage("junior", HANDWRITTEN),
+  ...byStage("senior", WORDBOOKS),
+  ...byStage("senior", HANDWRITTEN),
+  ...byStage("exam", HANDWRITTEN),
 ];

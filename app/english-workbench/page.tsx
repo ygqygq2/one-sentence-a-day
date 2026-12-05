@@ -54,6 +54,24 @@ const TEST_META: Record<TestMode, { title: string; sub: string }> = {
   fill: { title: "✍️ 句型填空", sub: "看句型，填出空缺词" },
 };
 
+/* 学段分组（侧栏顺序即展示顺序） */
+const STAGE_GROUPS: { key: Material["stage"]; label: string }[] = [
+  { key: "primary", label: "🏫 小学" },
+  { key: "junior", label: "🏫 初中" },
+  { key: "senior", label: "🏫 高中" },
+  { key: "exam", label: "🎓 大学·考证" },
+];
+const STAGE_LABEL: Record<Material["stage"], string> = {
+  primary: "小学",
+  junior: "初中",
+  senior: "高中",
+  exam: "大学·考证",
+};
+/* 教材卡片的副标题：词表教材显示「年级 · 册别」 */
+function materialSubtitle(m: Material) {
+  return m.grade ? [m.grade, m.volume].filter(Boolean).join(" · ") : STAGE_LABEL[m.stage];
+}
+
 function loadJSON<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
@@ -527,12 +545,14 @@ export default function EnglishWorkbenchPage() {
         py={4}
       >
         <Heading size="sm" px={1}>📚 英语复习工作台</Heading>
-        <Text fontSize="11px" color={muted} px={1} mt={1} mb={4}>单元总览 · 过关打卡 · 进度保存</Text>
+        <Text fontSize="11px" color={muted} px={1} mt={1} mb={4}>分册词表 · 过关打卡 · 云端同步</Text>
 
-        <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mb={1}>📖 年级教材</Text>
-        {MATERIALS.filter((m) => m.group === "grade").map(matNavBtn)}
-        <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={4} mb={1}>🎓 考证教材</Text>
-        {MATERIALS.filter((m) => m.group === "exam").map(matNavBtn)}
+        {STAGE_GROUPS.map((g) => (
+          <Box key={g.key}>
+            <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={g.key === "primary" ? 0 : 4} mb={1}>{g.label}</Text>
+            {MATERIALS.filter((m) => m.stage === g.key).map(matNavBtn)}
+          </Box>
+        ))}
         <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={4} mb={1}>🛠️ 复习工具</Text>
         <Box>
           <Button
@@ -640,10 +660,10 @@ export default function EnglishWorkbenchPage() {
                         过关进度 <b>{pd}</b> / {it.total}（{upct}%）{upct === 100 ? " 🎉" : ""}
                       </Text>
                       <Flex gap={2} mt={2} flexWrap="wrap">
-                        <Badge colorPalette="teal" variant="outline">词汇 {it.vocab}</Badge>
-                        <Badge colorPalette="cyan" variant="outline">短语 {it.phrases}</Badge>
-                        <Badge colorPalette="purple" variant="outline">语法 {it.grammar}</Badge>
-                        <Badge colorPalette="orange" variant="outline">句型 {it.patterns}</Badge>
+                        {it.vocab > 0 && <Badge colorPalette="teal" variant="outline">词汇 {it.vocab}</Badge>}
+                        {it.phrases > 0 && <Badge colorPalette="cyan" variant="outline">短语 {it.phrases}</Badge>}
+                        {it.grammar > 0 && <Badge colorPalette="purple" variant="outline">语法 {it.grammar}</Badge>}
+                        {it.patterns > 0 && <Badge colorPalette="orange" variant="outline">句型 {it.patterns}</Badge>}
                       </Flex>
                     </Box>
                   );
@@ -677,12 +697,22 @@ export default function EnglishWorkbenchPage() {
                 {currentMat.name} ｜ 已过关 {pd} / {it.total}（{pctOf(pd, it.total)}%）
               </Text>
               <Flex gap={2} mt={3} mb={5} wrap="wrap">
-                <Button size="sm" variant="outline" onClick={() => openTest("write", u.id)}>🔤 单词默写</Button>
-                <Button size="sm" variant="outline" onClick={() => openTest("choice", u.id)}>📖 单词选择</Button>
-                <Button size="sm" variant="outline" onClick={() => openTest("dictate", u.id)}>🔊 听写模式</Button>
-                <Button size="sm" variant="outline" onClick={() => openTest("pwrite", u.id)}>🔗 短语默写</Button>
-                <Button size="sm" variant="outline" onClick={() => openTest("pchoice", u.id)}>🔗 短语选择</Button>
-                <Button size="sm" variant="outline" onClick={() => openTest("fill", u.id)}>✍️ 句型填空</Button>
+                {u.vocab.length > 0 && (
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => openTest("write", u.id)}>🔤 单词默写</Button>
+                    <Button size="sm" variant="outline" onClick={() => openTest("choice", u.id)}>📖 单词选择</Button>
+                    <Button size="sm" variant="outline" onClick={() => openTest("dictate", u.id)}>🔊 听写模式</Button>
+                  </>
+                )}
+                {u.phrases.length > 0 && (
+                  <>
+                    <Button size="sm" variant="outline" onClick={() => openTest("pwrite", u.id)}>🔗 短语默写</Button>
+                    <Button size="sm" variant="outline" onClick={() => openTest("pchoice", u.id)}>🔗 短语选择</Button>
+                  </>
+                )}
+                {u.patterns.length > 0 && (
+                  <Button size="sm" variant="outline" onClick={() => openTest("fill", u.id)}>✍️ 句型填空</Button>
+                )}
                 <Button size="sm" variant="ghost" colorPalette="red" onClick={() => resetUnit(u.id)}>🔄 重置</Button>
               </Flex>
               <VStack gap={4} align="stretch">
@@ -701,7 +731,7 @@ export default function EnglishWorkbenchPage() {
                 )), [count("v"), u.vocab.length])}
 
                 {/* 重点短语 */}
-                {section("重点短语 Phrases", "🔗", u.phrases.map((p, i) => (
+                {u.phrases.length > 0 && section("重点短语 Phrases", "🔗", u.phrases.map((p, i) => (
                   <Box key={i}>
                     {itemRow(
                       <>
@@ -715,7 +745,7 @@ export default function EnglishWorkbenchPage() {
                 )), [count("p"), u.phrases.length])}
 
                 {/* 语法专题 */}
-                {section("语法专题 Grammar", "📌", u.grammar.map((g, i) => (
+                {u.grammar.length > 0 && section("语法专题 Grammar", "📌", u.grammar.map((g, i) => (
                   <Box key={i}>
                     {itemRow(
                       <>
@@ -731,7 +761,7 @@ export default function EnglishWorkbenchPage() {
                 )), [count("g"), u.grammar.length])}
 
                 {/* 重点句型 */}
-                {section("重点句型 Patterns", "✍️", u.patterns.map((s, i) => (
+                {u.patterns.length > 0 && section("重点句型 Patterns", "✍️", u.patterns.map((s, i) => (
                   <Box key={i}>
                     {itemRow(
                       <>
@@ -905,7 +935,7 @@ export default function EnglishWorkbenchPage() {
                   return (
                     <Box key={m.id} p={4} borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} shadow="sm">
                       <Heading size="sm">{m.name}</Heading>
-                      <Text fontSize="xs" color={muted} mb={2}>{m.group === "exam" ? "考证教材" : "年级教材"}</Text>
+                      <Text fontSize="xs" color={muted} mb={2}>{materialSubtitle(m)}</Text>
                       <Progress.Root value={pct} size="sm" colorPalette="teal">
                         <Progress.Track flex="1"><Progress.Range /></Progress.Track>
                       </Progress.Root>
