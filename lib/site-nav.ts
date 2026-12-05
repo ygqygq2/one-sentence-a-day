@@ -29,8 +29,11 @@ export function navHref(href: string): string {
   return /^https?:\/\//.test(href) ? href : `${BASE_PATH}${href}`;
 }
 
-/** 当前路径是否命中某个导航项（usePathname 返回的路径不含 basePath） */
+/** 当前路径是否命中某个导航项（usePathname 返回的路径不含 basePath；忽略尾部斜杠差异） */
 export function isNavActive(href: string, pathname: string): boolean {
-  if (href === "/") return pathname === "/" || pathname === "";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const norm = (p: string) => (p.length > 1 ? p.replace(/\/+$/, "") : p);
+  const h = norm(href);
+  const p = norm(pathname);
+  if (h === "/") return p === "/" || p === "";
+  return p === h || p.startsWith(`${h}/`);
 }

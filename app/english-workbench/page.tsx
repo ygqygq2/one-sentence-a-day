@@ -1,0 +1,1061 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  Badge,
+  Box,
+  Button,
+  Checkbox,
+  Dialog,
+  Flex,
+  Heading,
+  Input,
+  NativeSelect,
+  Portal,
+  Progress,
+  SimpleGrid,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
+import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
+
+/* ==================== 类型 ==================== */
+type StoreMap = Record<string, Record<string, Record<string, boolean>>>;
+type WrongInfo = { en: string; zh?: string; type: string; wrong: number; unit?: string; last?: string };
+type WrongMap = Record<string, Record<string, WrongInfo>>;
+type TestMode = "write" | "choice" | "dictate" | "pwrite" | "pchoice" | "fill";
+type View =
+  | { kind: "material"; matId: string }
+  | { kind: "unit"; matId: string; uid: string }
+  | { kind: "wrong"; matId: string }
+  | { kind: "random" }
+  | { kind: "stats" };
+type Opt = { txt: string; i: number };
+type Blank = { before: string; after: string; answer: string };
+type QuizQ = { prompt: string; answer: string; type: string };
+
+/* =================常量与纯函数================= */
+const STORE_KEY = "engwb_progress_v1";
+const WRONG_KEY = "engwb_wrong_v1";
+
+const TEST_META: Record<TestMode, { title: string; sub: string }> = {
+  write: { title: "🔤 单词默写", sub: "看中文，写英文" },
+  choice: { title: "📖 单词选择", sub: "看英文，四选一中文" },
+  dictate: { title: "🔊 听写模式", sub: "听发音，写英文" },
+  pwrite: { title: "🔗 短语默写", sub: "看中文，写英文短语" },
+  pchoice: { title: "🔗 短语选择", sub: "看英文短语，四选一中文" },
+  fill: { title: "✍️ 句型填空", sub: "看句型，填出空缺词" },
+};
+
+function loadJSON<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function normAns(s: string) {
+  return (s || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function unitItems(u: Unit) {
+  return {
+    vocab: u.vocab.length,
+    phrases: u.phrases.length,
+    grammar: u.grammar.length,
+    patterns: u.patterns.length,
+    total: u.vocab.length + u.phrases.length + u.grammar.length + u.patterns.length,
+  };
+}
+
+function unitPassed(store: StoreMap, mid: string, u: Unit) {
+  const rec = (store[mid] || {})[u.id] || {};
+  let n = 0;
+  u.vocab.forEach((_, i) => { if (rec["v" + i]) n++; });
+  u.phrases.forEach((_, i) => { if (rec["p" + i]) n++; });
+  u.grammar.forEach((_, i) => { if (rec["g" + i]) n++; });
+  u.patterns.forEach((_, i) => { if (rec["s" + i]) n++; });
+  return n;
+}
+
+function materialStats(store: StoreMap, m: Material) {
+  let total = 0, passed = 0;
+  m.units.forEach((u) => { total += unitItems(u).total; passed += unitPassed(store, m.id, u); });
+  return { total, passed };
+}
+
+function wrongCount(wrong: WrongMap, matId?: string) {
+  if (matId) return Object.keys(wrong[matId] || {}).length;
+  return Object.values(wrong).reduce((n, box) => n + Object.keys(box).length, 0);
+}
+
+function getWrongItems(wrong: WrongMap, matId: string) {
+  return Object.entries(wrong[matId] || {}).map(([key, v]) => ({ key, ...v }));
+}
+
+/* 单词四选一干扰项：正确释义 + 同单元 3 个干扰词，乱序 */
+function makeOptions(u: Unit, i: number): Opt[] {
+  const pool: Opt[] = u.vocab.map((w, j) => ({ txt: w.pos + " " + w.zh, i: j })).filter((o) => o.i !== i);
+  for (let k = pool.length - 1; k > 0; k--) {
+    const r = Math.floor(Math.random() * (k + 1));
+    [pool[k], pool[r]] = [pool[r], pool[k]];
+  }
+  const picks = pool.slice(0, 3);
+  picks.push({ txt: u.vocab[i].pos + " " + u.vocab[i].zh, i });
+  picks.sort(() => Math.random() - 0.5);
+  return picks;
+}
+
+/* 短语四选一干扰项 */
+function makePhraseOptions(u: Unit, i: number): Opt[] {
+  const pool: Opt[] = u.phrases.map((p, j) => ({ txt: p.zh, i: j })).filter((o) => o.i !== i);
+  for (let k = pool.length - 1; k > 0; k--) {
+    const r = Math.floor(Math.random() * (k + 1));
+    [pool[k], pool[r]] = [pool[r], pool[k]];
+  }
+  const picks = pool.slice(0, 3);
+  picks.push({ txt: u.phrases[i].zh, i });
+  picks.sort(() => Math.random() - 0.5);
+  return picks;
+}
+
+/* 生成句型填空：挖掉一个实词，返回 {before, after, answer} */
+const STOP_WORDS = new Set(["the","a","an","is","am","are","was","were","do","does","did","what","how","who","where","when","why","to","of","in","on","at","for","with","and","or","but","not","this","that","these","those","i","you","he","she","it","we","they","my","your","his","her","its","our","their","me","him","them","us"]);
+function makeBlank(text: string): Blank {
+  const words = text.match(/[A-Za-z][A-Za-z']*/g) || [];
+  let pick = words.filter((w) => w.length >= 4 && !STOP_WORDS.has(w.toLowerCase()))
+    .sort((a, b) => b.length - a.length)[0];
+  if (!pick) pick = words[words.length - 1] || "";
+  if (!pick) return { before: text, after: "", answer: "" };
+  const re = new RegExp("\\b" + pick.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
+  const m = re.exec(text);
+  if (!m) return { before: text, after: "", answer: pick };
+  return { before: text.slice(0, m.index), after: text.slice(m.index + m[0].length), answer: pick };
+}
+
+const pctOf = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
+
+/* ==================== 页面 ==================== */
+export default function EnglishWorkbenchPage() {
+  /* 进度与错题（localStorage 持久化，与旧静态页 key 兼容） */
+  const [store, setStore] = useState<StoreMap>({});
+  const [wrong, setWrong] = useState<WrongMap>({});
+  const [ready, setReady] = useState(false);
+  const [view, setView] = useState<View>({ kind: "material", matId: MATERIALS[0].id });
+
+  useEffect(() => {
+    setStore(loadJSON(STORE_KEY, {}));
+    setWrong(loadJSON(WRONG_KEY, {}));
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (ready) localStorage.setItem(STORE_KEY, JSON.stringify(store));
+  }, [store, ready]);
+  useEffect(() => {
+    if (ready) localStorage.setItem(WRONG_KEY, JSON.stringify(wrong));
+  }, [wrong, ready]);
+
+  const currentMat = useMemo(() => {
+    const id = "matId" in view ? view.matId : MATERIALS[0].id;
+    return MATERIALS.find((m) => m.id === id) || MATERIALS[0];
+  }, [view]);
+  const findUnit = (uid: string) => currentMat.units.find((x) => x.id === uid);
+  const currentUnit = view.kind === "unit" ? findUnit(view.uid) : undefined;
+
+  /* ---- 进度 / 错题更新 ---- */
+  const setPass = (matId: string, uid: string, key: string, ok: boolean) =>
+    setStore((prev) => {
+      const mat = { ...(prev[matId] || {}) };
+      const unit = { ...(mat[uid] || {}) };
+      if (ok) unit[key] = true;
+      else delete unit[key];
+      mat[uid] = unit;
+      return { ...prev, [matId]: mat };
+    });
+
+  const recordAnswer = (matId: string, key: string, info: Omit<WrongInfo, "wrong">, ok: boolean) =>
+    setWrong((prev) => {
+      const box = { ...(prev[matId] || {}) };
+      if (!ok) {
+        const old = box[key];
+        box[key] = { ...info, ...(old || {}), wrong: (old?.wrong || 0) + 1, last: new Date().toISOString().slice(0, 10) };
+      } else if (box[key]) {
+        const w = Math.max(0, (box[key].wrong || 1) - 1);
+        if (w === 0) delete box[key];
+        else box[key] = { ...box[key], wrong: w };
+      }
+      return { ...prev, [matId]: box };
+    });
+
+  const toggleItem = (uid: string, key: string, val: boolean) =>
+    setPass(currentMat.id, uid, key, val);
+
+  const resetUnit = (uid: string) => {
+    if (!window.confirm("确定重置本单元的所有过关记录吗？")) return;
+    setStore((prev) => {
+      const mat = { ...(prev[currentMat.id] || {}) };
+      delete mat[uid];
+      return { ...prev, [currentMat.id]: mat };
+    });
+  };
+
+  /* ---- 语音朗读（Web Speech API） ---- */
+  const speak = (text: string, btn?: HTMLElement) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      alert("当前浏览器不支持语音朗读，请使用 Edge/Chrome");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = "en-US";
+    utt.rate = 0.82;
+    if (btn) {
+      const old = btn.textContent;
+      utt.onstart = () => { btn.textContent = "🔊 播放中…"; };
+      utt.onend = () => { btn.textContent = old || "🔊 播放"; };
+    }
+    window.speechSynthesis.speak(utt);
+  };
+
+  /* ---- 测试面板（弹层） ---- */
+  const [test, setTest] = useState<{ mode: TestMode; uid: string } | null>(null);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [optionSets, setOptionSets] = useState<Record<number, Opt[]>>({});
+  const [blanks, setBlanks] = useState<Record<number, Blank>>({});
+  const [graded, setGraded] = useState<Record<number, boolean> | null>(null);
+
+  const openTest = (mode: TestMode, uid: string) => {
+    const u = findUnit(uid);
+    if (!u) return;
+    const opts: Record<number, Opt[]> = {};
+    const bl: Record<number, Blank> = {};
+    if (mode === "choice") u.vocab.forEach((_, i) => { opts[i] = makeOptions(u, i); });
+    if (mode === "pchoice") u.phrases.forEach((_, i) => { opts[i] = makePhraseOptions(u, i); });
+    if (mode === "fill") u.patterns.forEach((s, i) => { bl[i] = makeBlank(s.p); });
+    setOptionSets(opts);
+    setBlanks(bl);
+    setAnswers({});
+    setGraded(null);
+    setTest({ mode, uid });
+  };
+
+  const closeTest = () => {
+    setTest(null);
+    setGraded(null);
+    setAnswers({});
+  };
+
+  const gradeTest = () => {
+    if (!test) return;
+    const u = findUnit(test.uid);
+    if (!u) return;
+    const matId = currentMat.id;
+    const result: Record<number, boolean> = {};
+    if (test.mode === "write" || test.mode === "dictate") {
+      u.vocab.forEach((w, i) => {
+        const ok = normAns(answers[i] || "") !== "" && normAns(answers[i]) === normAns(w.en);
+        result[i] = ok;
+        setPass(matId, test.uid, "v" + i, ok);
+        recordAnswer(matId, "v:" + w.en, { en: w.en, zh: w.pos + " " + w.zh, type: "单词", unit: u.title }, ok);
+      });
+    } else if (test.mode === "choice") {
+      u.vocab.forEach((w, i) => {
+        const ok = answers[i] !== undefined && Number(answers[i]) === i;
+        result[i] = ok;
+        setPass(matId, test.uid, "v" + i, ok);
+        recordAnswer(matId, "v:" + w.en, { en: w.en, zh: w.pos + " " + w.zh, type: "单词", unit: u.title }, ok);
+      });
+    } else if (test.mode === "pwrite" || test.mode === "pchoice") {
+      u.phrases.forEach((p, i) => {
+        const ok = test.mode === "pwrite"
+          ? normAns(answers[i] || "") !== "" && normAns(answers[i]) === normAns(p.en)
+          : answers[i] !== undefined && Number(answers[i]) === i;
+        result[i] = ok;
+        setPass(matId, test.uid, "p" + i, ok);
+        recordAnswer(matId, "p:" + p.en, { en: p.en, zh: p.zh, type: "短语", unit: u.title }, ok);
+      });
+    } else if (test.mode === "fill") {
+      u.patterns.forEach((s, i) => {
+        const answer = blanks[i]?.answer || "";
+        const ok = normAns(answers[i] || "") !== "" && normAns(answers[i]) === normAns(answer);
+        result[i] = ok;
+        setPass(matId, test.uid, "s" + i, ok);
+        recordAnswer(matId, "s:" + s.p, { en: s.p, zh: s.cn + "（填：" + answer + "）", type: "句型", unit: u.title }, ok);
+      });
+    }
+    setGraded(result);
+  };
+
+  const testUnit = test ? findUnit(test.uid) : undefined;
+
+  /* ---- 随机测验 ---- */
+  const [quizCfg, setQuizCfg] = useState({ matId: MATERIALS[0].id, num: "10", kind: "mix" });
+  const [quiz, setQuiz] = useState<QuizQ[] | null>(null);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, string>>({});
+  const [quizGraded, setQuizGraded] = useState<Record<number, boolean> | null>(null);
+
+  const generateQuiz = () => {
+    const m = MATERIALS.find((x) => x.id === quizCfg.matId);
+    if (!m) return;
+    const n = parseInt(quizCfg.num, 10) || 10;
+    const kind = quizCfg.kind;
+    let pool: QuizQ[] = [];
+    if (kind === "wrong") {
+      pool = getWrongItems(wrong, m.id).map((it) => ({
+        prompt: it.type === "短语" ? (it.zh || it.en) : (it.zh || it.en),
+        answer: it.en.split("（")[0],
+        type: it.type,
+      }));
+    } else {
+      m.units.forEach((u) => {
+        if (kind !== "p") u.vocab.forEach((w) => pool.push({ prompt: w.pos + " " + w.zh, answer: w.en, type: "单词" }));
+        if (kind !== "v") u.phrases.forEach((p) => pool.push({ prompt: p.zh, answer: p.en, type: "短语" }));
+      });
+    }
+    pool.sort(() => Math.random() - 0.5);
+    const picked = pool.slice(0, n);
+    setQuiz(picked.length ? picked : null);
+    setQuizAnswers({});
+    setQuizGraded(null);
+  };
+
+  const submitQuiz = () => {
+    if (!quiz) return;
+    const result: Record<number, boolean> = {};
+    quiz.forEach((q, i) => {
+      const ok = normAns(quizAnswers[i] || "") !== "" && normAns(quizAnswers[i]) === normAns(q.answer);
+      result[i] = ok;
+      recordAnswer(quizCfg.matId, "q:" + q.answer, { en: q.answer, zh: q.prompt, type: q.type, unit: "随机测验" }, ok);
+    });
+    setQuizGraded(result);
+  };
+
+  /* ---- 错题本操作 ---- */
+  const removeWrong = (key: string) =>
+    setWrong((prev) => {
+      const box = { ...(prev[currentMat.id] || {}) };
+      delete box[key];
+      return { ...prev, [currentMat.id]: box };
+    });
+
+  const clearWrong = () => {
+    if (!window.confirm("确定清空本书全部错题吗？")) return;
+    setWrong((prev) => ({ ...prev, [currentMat.id]: {} }));
+  };
+
+  /* ---- 通用小部件 ---- */
+  const muted = { base: "gray.600", _dark: "gray.400" } as const;
+  const borderC = { base: "gray.200", _dark: "gray.700" } as const;
+  const panelBg = { base: "white", _dark: "gray.900" } as const;
+  const passedBg = { base: "green.50", _dark: "rgba(74, 222, 128, 0.08)" } as const;
+  const okColor = { base: "green.600", _dark: "green.300" } as const;
+  const badColor = { base: "red.600", _dark: "red.300" } as const;
+
+  const section = (title: string, dot: string, rows: React.ReactNode, counts: [number, number]) => (
+    <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" overflow="hidden" bg={panelBg} shadow="sm">
+      <Flex justifyContent="space-between" align="center" px={4} py={3}>
+        <Heading size="sm">
+          <Text as="span" mr={2} aria-hidden="true">{dot}</Text>
+          {title}
+        </Heading>
+        <Text fontSize="sm" color={muted}>过关 <b>{counts[0]}</b> / {counts[1]}</Text>
+      </Flex>
+      {rows}
+    </Box>
+  );
+
+  const itemRow = (main: React.ReactNode, right: React.ReactNode, passed?: boolean) => (
+    <Flex
+      justifyContent="space-between"
+      align="center"
+      gap={3}
+      px={4}
+      py={3}
+      borderTopWidth="1px"
+      borderColor={borderC}
+      bg={passed ? passedBg : "transparent"}
+    >
+      <Box flex="1" minW={0}>{main}</Box>
+      {right}
+    </Flex>
+  );
+
+  const passBadge = (ok: boolean) => (
+    <Badge colorPalette={ok ? "green" : "gray"} variant={ok ? "subtle" : "outline"} flexShrink={0}>
+      {ok ? "✅ 已过关" : "未过关"}
+    </Badge>
+  );
+
+  const passCheck = (uid: string, key: string, label: string) => (
+    <Checkbox.Root
+      size="sm"
+      colorPalette="teal"
+      checked={!!((store[currentMat.id] || {})[uid] || {})[key]}
+      onCheckedChange={(e) => toggleItem(uid, key, e.checked === true)}
+      flexShrink={0}
+    >
+      <Checkbox.HiddenInput />
+      <Checkbox.Control />
+      <Checkbox.Label>{label}</Checkbox.Label>
+    </Checkbox.Root>
+  );
+
+  const ansLine = (ok: boolean, node: React.ReactNode) => (
+    <Text mt={1} fontSize="sm" color={ok ? okColor : badColor}>{node}</Text>
+  );
+
+  const statCard = (num: React.ReactNode, lbl: string, tone?: "blue" | "green" | "red") => (
+    <Box
+      p={3}
+      borderWidth="1px"
+      borderRadius="lg"
+      borderColor={tone === "red" ? { base: "red.200", _dark: "rgba(248,113,113,.35)" } : borderC}
+      bg={tone
+        ? { base: tone === "red" ? "red.50" : tone === "green" ? "green.50" : "blue.50", _dark: "whiteAlpha.50" }
+        : panelBg}
+      shadow="sm"
+    >
+      <Text fontSize="xl" fontWeight="bold" color={tone === "red" ? badColor : { base: "gray.800", _dark: "gray.100" }}>
+        {num}
+      </Text>
+      <Text fontSize="xs" color={muted}>{lbl}</Text>
+    </Box>
+  );
+
+  /* ---- 侧栏 ---- */
+  const matNavBtn = (m: Material) => {
+    const st = materialStats(store, m);
+    const pct = pctOf(st.passed, st.total);
+    return (
+      <Box key={m.id}>
+        <Button
+          w="full"
+          size="sm"
+          justifyContent="space-between"
+          variant={view.kind !== "stats" && "matId" in view && view.matId === m.id ? "subtle" : "ghost"}
+          colorPalette={view.kind !== "stats" && "matId" in view && view.matId === m.id ? "teal" : "gray"}
+          onClick={() => setView({ kind: "material", matId: m.id })}
+        >
+          <Text as="span" textAlign="left" flex="1" truncate>{m.name}</Text>
+          <Text as="span" fontSize="11px" color={pct === 100 ? okColor : muted}>{pct}%</Text>
+        </Button>
+        <Progress.Root value={pct} size="xs" colorPalette="teal" mx={2} mb={2} w="auto">
+          <Progress.Track flex="1"><Progress.Range /></Progress.Track>
+        </Progress.Root>
+      </Box>
+    );
+  };
+
+  const toolActive = (kind: View["kind"]) => view.kind === kind;
+
+  /* ---- 移动端视图切换 ---- */
+  const mobileViewValue =
+    view.kind === "stats" ? "tool:stats"
+      : view.kind === "random" ? "tool:random"
+        : view.kind === "wrong" ? "tool:wrong"
+          : `mat:${(view as { matId?: string }).matId || MATERIALS[0].id}`;
+  const changeMobileView = (v: string) => {
+    if (v === "tool:stats") setView({ kind: "stats" });
+    else if (v === "tool:random") setView({ kind: "random" });
+    else if (v === "tool:wrong") setView({ kind: "wrong", matId: currentMat.id });
+    else if (v.startsWith("mat:")) setView({ kind: "material", matId: v.slice(4) });
+  };
+
+  /* ==================== 渲染 ==================== */
+  return (
+    <Flex h="full" minH={0} overflow="hidden">
+      {/* 侧栏（桌面端） */}
+      <Box
+        as="aside"
+        display={{ base: "none", lg: "block" }}
+        w="250px"
+        flexShrink={0}
+        borderRightWidth="1px"
+        borderColor={borderC}
+        bg={{ base: "gray.50", _dark: "gray.900" }}
+        overflowY="auto"
+        px={3}
+        py={4}
+      >
+        <Heading size="sm" px={1}>📚 英语复习工作台</Heading>
+        <Text fontSize="11px" color={muted} px={1} mt={1} mb={4}>单元总览 · 过关打卡 · 进度保存</Text>
+
+        <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mb={1}>📖 年级教材</Text>
+        {MATERIALS.filter((m) => m.group === "grade").map(matNavBtn)}
+        <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={4} mb={1}>🎓 考证教材</Text>
+        {MATERIALS.filter((m) => m.group === "exam").map(matNavBtn)}
+        <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mt={4} mb={1}>🛠️ 复习工具</Text>
+        <Box>
+          <Button
+            w="full" size="sm" justifyContent="space-between"
+            variant={toolActive("wrong") ? "subtle" : "ghost"}
+            colorPalette={toolActive("wrong") ? "red" : "gray"}
+            onClick={() => setView({ kind: "wrong", matId: currentMat.id })}
+          >
+            <Text as="span" textAlign="left" flex="1">📕 错题本</Text>
+            <Text as="span" fontSize="11px" color={wrongCount(wrong) ? badColor : muted}>{wrongCount(wrong)}</Text>
+          </Button>
+          <Button
+            w="full" size="sm" justifyContent="flex-start"
+            variant={toolActive("random") ? "subtle" : "ghost"}
+            colorPalette={toolActive("random") ? "teal" : "gray"}
+            onClick={() => setView({ kind: "random" })}
+          >
+            🎲 随机测验
+          </Button>
+          <Button
+            w="full" size="sm" justifyContent="flex-start"
+            variant={toolActive("stats") ? "subtle" : "ghost"}
+            colorPalette={toolActive("stats") ? "teal" : "gray"}
+            onClick={() => setView({ kind: "stats" })}
+          >
+            📈 学习统计
+          </Button>
+        </Box>
+      </Box>
+
+      {/* 主内容 */}
+      <Box flex="1" minW={0} overflowY="auto" px={{ base: 3, sm: 5, lg: 8 }} py={{ base: 4, sm: 5 }}>
+        {/* 移动端切换 */}
+        <Box display={{ base: "block", lg: "none" }} mb={4}>
+          <NativeSelect.Root size="sm">
+            <NativeSelect.Field value={mobileViewValue} onChange={(e) => changeMobileView(e.target.value)}>
+              {MATERIALS.map((m) => (
+                <option key={m.id} value={`mat:${m.id}`}>{m.name}</option>
+              ))}
+              <option value="tool:wrong">📕 错题本</option>
+              <option value="tool:random">🎲 随机测验</option>
+              <option value="tool:stats">📈 学习统计</option>
+            </NativeSelect.Field>
+            <NativeSelect.Indicator />
+          </NativeSelect.Root>
+        </Box>
+
+        {/* ===== 教材单元总览 ===== */}
+        {view.kind === "material" && (() => {
+          const m = currentMat;
+          const st = materialStats(store, m);
+          const pct = pctOf(st.passed, st.total);
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>{m.desc}</Text>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>{m.name}</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                点击单元卡片进入学习；勾选「过关」自动保存，随时回来继续。
+              </Text>
+              <SimpleGrid columns={{ base: 2, sm: 3, md: 5 }} gap={3} my={5}>
+                {statCard(st.total, "知识点总数", "blue")}
+                {statCard(st.passed, "已过关", "green")}
+                {statCard(st.total - st.passed, "待攻克")}
+                {statCard(`${pct}%`, "完成率")}
+                {statCard(wrongCount(wrong, m.id), "错题本", "red")}
+              </SimpleGrid>
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+                {m.units.map((u) => {
+                  const it = unitItems(u);
+                  const pd = unitPassed(store, m.id, u);
+                  const upct = pctOf(pd, it.total);
+                  return (
+                    <Box
+                      key={u.id}
+                      as="button"
+                      textAlign="left"
+                      p={4}
+                      borderWidth="1px"
+                      borderColor={borderC}
+                      borderRadius="xl"
+                      bg={panelBg}
+                      shadow="sm"
+                      transition="all .15s"
+                      _hover={{ borderColor: "teal.400", shadow: "md", transform: "translateY(-2px)" }}
+                      onClick={() => setView({ kind: "unit", matId: m.id, uid: u.id })}
+                    >
+                      <Heading size="sm">{u.title} · {u.en}</Heading>
+                      <Text fontSize="xs" color={muted} mb={2}>{m.name}</Text>
+                      <Progress.Root value={upct} size="sm" colorPalette="teal">
+                        <Progress.Track flex="1"><Progress.Range /></Progress.Track>
+                      </Progress.Root>
+                      <Text fontSize="sm" color={muted} mt={2}>
+                        过关进度 <b>{pd}</b> / {it.total}（{upct}%）{upct === 100 ? " 🎉" : ""}
+                      </Text>
+                      <Flex gap={2} mt={2} flexWrap="wrap">
+                        <Badge colorPalette="teal" variant="outline">词汇 {it.vocab}</Badge>
+                        <Badge colorPalette="cyan" variant="outline">短语 {it.phrases}</Badge>
+                        <Badge colorPalette="purple" variant="outline">语法 {it.grammar}</Badge>
+                        <Badge colorPalette="orange" variant="outline">句型 {it.patterns}</Badge>
+                      </Flex>
+                    </Box>
+                  );
+                })}
+              </SimpleGrid>
+            </>
+          );
+        })()}
+
+        {/* ===== 单元详情 ===== */}
+        {view.kind === "unit" && currentUnit && (() => {
+          const u = currentUnit;
+          const rec = (store[currentMat.id] || {})[u.id] || {};
+          const it = unitItems(u);
+          const pd = unitPassed(store, currentMat.id, u);
+          const count = (key: string) => {
+            let n = 0;
+            if (key === "v") u.vocab.forEach((_, i) => { if (rec["v" + i]) n++; });
+            if (key === "p") u.phrases.forEach((_, i) => { if (rec["p" + i]) n++; });
+            if (key === "g") u.grammar.forEach((_, i) => { if (rec["g" + i]) n++; });
+            if (key === "s") u.patterns.forEach((_, i) => { if (rec["s" + i]) n++; });
+            return n;
+          };
+          return (
+            <>
+              <Button size="sm" variant="ghost" onClick={() => setView({ kind: "material", matId: currentMat.id })}>
+                ← 返回单元总览
+              </Button>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>{u.title} · {u.en}</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                {currentMat.name} ｜ 已过关 {pd} / {it.total}（{pctOf(pd, it.total)}%）
+              </Text>
+              <Flex gap={2} mt={3} mb={5} wrap="wrap">
+                <Button size="sm" variant="outline" onClick={() => openTest("write", u.id)}>🔤 单词默写</Button>
+                <Button size="sm" variant="outline" onClick={() => openTest("choice", u.id)}>📖 单词选择</Button>
+                <Button size="sm" variant="outline" onClick={() => openTest("dictate", u.id)}>🔊 听写模式</Button>
+                <Button size="sm" variant="outline" onClick={() => openTest("pwrite", u.id)}>🔗 短语默写</Button>
+                <Button size="sm" variant="outline" onClick={() => openTest("pchoice", u.id)}>🔗 短语选择</Button>
+                <Button size="sm" variant="outline" onClick={() => openTest("fill", u.id)}>✍️ 句型填空</Button>
+                <Button size="sm" variant="ghost" colorPalette="red" onClick={() => resetUnit(u.id)}>🔄 重置</Button>
+              </Flex>
+              <VStack gap={4} align="stretch">
+                {/* 核心词汇（浏览模式，过关由测试驱动） */}
+                {section("核心词汇 Vocabulary", "💡", u.vocab.map((w, i) => (
+                  <Box key={i}>
+                    {itemRow(
+                      <>
+                        <Text fontWeight="bold">{w.en} <Text as="span" fontWeight="normal" color={muted} fontSize="sm">{w.ipa}</Text></Text>
+                        <Text fontSize="sm" color={muted}><Text as="span" mr={1} color="teal.500">{w.pos}</Text>{w.zh}</Text>
+                      </>,
+                      passBadge(!!rec["v" + i]),
+                      !!rec["v" + i],
+                    )}
+                  </Box>
+                )), [count("v"), u.vocab.length])}
+
+                {/* 重点短语 */}
+                {section("重点短语 Phrases", "🔗", u.phrases.map((p, i) => (
+                  <Box key={i}>
+                    {itemRow(
+                      <>
+                        <Text fontWeight="bold">{p.en}</Text>
+                        <Text fontSize="sm" color={muted}>{p.zh}</Text>
+                      </>,
+                      passCheck(u.id, "p" + i, "过关"),
+                      !!rec["p" + i],
+                    )}
+                  </Box>
+                )), [count("p"), u.phrases.length])}
+
+                {/* 语法专题 */}
+                {section("语法专题 Grammar", "📌", u.grammar.map((g, i) => (
+                  <Box key={i}>
+                    {itemRow(
+                      <>
+                        <Text fontWeight="bold">📌 {g.title}</Text>
+                        <Box as="ul" pl={5} mt={2} fontSize="sm" color={muted} lineHeight="1.8">
+                          {g.points.map((pt, j) => <Box as="li" key={j}>{pt}</Box>)}
+                        </Box>
+                      </>,
+                      passCheck(u.id, "g" + i, "本专题过关"),
+                      !!rec["g" + i],
+                    )}
+                  </Box>
+                )), [count("g"), u.grammar.length])}
+
+                {/* 重点句型 */}
+                {section("重点句型 Patterns", "✍️", u.patterns.map((s, i) => (
+                  <Box key={i}>
+                    {itemRow(
+                      <>
+                        <Text fontWeight="bold">{s.p}</Text>
+                        <Text fontSize="sm" color={muted}>{s.cn}</Text>
+                        <Text fontSize="xs" color={{ base: "teal.600", _dark: "cyan.300" }} mt={1}>{s.ex}</Text>
+                      </>,
+                      passCheck(u.id, "s" + i, "过关"),
+                      !!rec["s" + i],
+                    )}
+                  </Box>
+                )), [count("s"), u.patterns.length])}
+              </VStack>
+            </>
+          );
+        })()}
+
+        {/* ===== 错题本 ===== */}
+        {view.kind === "wrong" && (() => {
+          const items = getWrongItems(wrong, currentMat.id).sort((a, b) => b.wrong - a.wrong);
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 错题本</Text>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>📕 错题本</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                当前教材：{currentMat.name} ｜ 共 {items.length} 条错题。答对一次自动减 1，归零后移出。
+              </Text>
+              <Flex gap={2} my={4}>
+                <Button size="sm" variant="outline" colorPalette="red" onClick={clearWrong}>🧹 清空本教材错题</Button>
+                <Button size="sm" variant="ghost" onClick={() => setView({ kind: "material", matId: currentMat.id })}>← 返回教材</Button>
+              </Flex>
+              <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" overflow="hidden" bg={panelBg} shadow="sm">
+                {items.length === 0 ? (
+                  <Box p={8} textAlign="center" color={muted}>
+                    <Text>📭 本教材暂无错题</Text>
+                    <Text fontSize="xs" mt={2}>做测试时答错的词/短语/句型会自动收集到这里</Text>
+                  </Box>
+                ) : items.map((it) => (
+                  <Flex key={it.key} justifyContent="space-between" align="center" gap={3} px={4} py={3} borderTopWidth="1px" borderColor={borderC}>
+                    <Badge colorPalette="orange" variant="outline" flexShrink={0}>{it.type}</Badge>
+                    <Box flex="1" minW={0}>
+                      <Text fontWeight="bold" truncate>{it.en}</Text>
+                      <Text fontSize="xs" color={muted} truncate>
+                        {it.zh || ""} {it.unit ? " · " + it.unit : ""}{it.last ? " · 最近 " + it.last : ""}
+                      </Text>
+                    </Box>
+                    <Text fontSize="sm" color={badColor} flexShrink={0}>错 {it.wrong} 次</Text>
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      onClick={(e) => speak(it.en, e.currentTarget as HTMLElement)}
+                      flexShrink={0}
+                    >🔊</Button>
+                    <Button size="xs" variant="ghost" colorPalette="red" onClick={() => removeWrong(it.key)} flexShrink={0}>
+                      🗑️ 移除
+                    </Button>
+                  </Flex>
+                ))}
+              </Box>
+            </>
+          );
+        })()}
+
+        {/* ===== 随机测验 ===== */}
+        {view.kind === "random" && (
+          <>
+            <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 随机测验</Text>
+            <Heading size={{ base: "lg", sm: "xl" }} mt={1}>🎲 随机测验</Heading>
+            <Text fontSize="sm" color={muted} mt={1}>从教材全部单元随机抽题，中英混合，检验真实掌握程度。</Text>
+            <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} shadow="sm" p={4} mt={4}>
+              <Flex gap={3} wrap="wrap" align="center">
+                <Text fontSize="sm" color={muted}>教材</Text>
+                <NativeSelect.Root size="sm" w="220px">
+                  <NativeSelect.Field value={quizCfg.matId} onChange={(e) => setQuizCfg((c) => ({ ...c, matId: e.target.value }))}>
+                    {MATERIALS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+                <Text fontSize="sm" color={muted}>题数</Text>
+                <NativeSelect.Root size="sm" w="80px">
+                  <NativeSelect.Field value={quizCfg.num} onChange={(e) => setQuizCfg((c) => ({ ...c, num: e.target.value }))}>
+                    {["5", "10", "15", "20"].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+                <Text fontSize="sm" color={muted}>题型</Text>
+                <NativeSelect.Root size="sm" w="180px">
+                  <NativeSelect.Field value={quizCfg.kind} onChange={(e) => setQuizCfg((c) => ({ ...c, kind: e.target.value }))}>
+                    <option value="mix">混合（单词+短语）</option>
+                    <option value="v">仅单词</option>
+                    <option value="p">仅短语</option>
+                    <option value="wrong">仅错题（智能复习）</option>
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+                <Button size="sm" colorPalette="teal" onClick={generateQuiz}>🎲 生成测验</Button>
+              </Flex>
+
+              {quiz === null ? (
+                <Box p={6} textAlign="center" color={muted} fontSize="sm">
+                  {quizGraded ? "已提交，可点「生成测验」换一批题" : "选择教材与题型后点「生成测验」开始"}
+                </Box>
+              ) : (
+                <Box mt={4}>
+                  <Flex justifyContent="space-between" mb={2}>
+                    <Text fontWeight="bold">📝 测验进行中</Text>
+                    <Text fontSize="sm" color={muted}>共 {quiz.length} 题</Text>
+                  </Flex>
+                  {quiz.map((q, i) => (
+                    <Flex key={i} justifyContent="space-between" align="center" gap={3} px={1} py={3} borderTopWidth="1px" borderColor={borderC}>
+                      <Badge colorPalette="gray" variant="outline" flexShrink={0}>{i + 1}</Badge>
+                      <Box flex="1" minW={0}>
+                        <Text fontSize="xs" color={muted}>{q.type} · 看中文写英文</Text>
+                        <Text fontWeight="bold">{q.prompt}</Text>
+                        {quizGraded && ansLine(quizGraded[i], quizGraded[i] ? `✅ ${q.answer}` : <>❌ 正确答案：<b>{q.answer}</b></>)}
+                      </Box>
+                      <Input
+                        size="sm"
+                        w={{ base: "140px", sm: "220px" }}
+                        placeholder="英文答案"
+                        autoComplete="off"
+                        value={quizAnswers[i] || ""}
+                        disabled={!!quizGraded}
+                        onChange={(e) => setQuizAnswers((a) => ({ ...a, [i]: e.target.value }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") submitQuiz(); }}
+                        flexShrink={0}
+                      />
+                    </Flex>
+                  ))}
+                  <Flex gap={2} mt={4} wrap="wrap">
+                    <Button size="sm" colorPalette="teal" onClick={submitQuiz} disabled={!!quizGraded}>📤 提交测验</Button>
+                    <Button size="sm" variant="outline" onClick={generateQuiz}>🔄 换一批题</Button>
+                    {quizGraded && (() => {
+                      const okN = Object.values(quizGraded).filter(Boolean).length;
+                      const acc = pctOf(okN, quiz.length);
+                      return (
+                        <Text fontSize="sm" alignSelf="center">
+                          测验完成：正确率 <b>{acc}%</b>（答对 {okN} / {quiz.length}）
+                          {acc === 100 ? " 🏆 满分！" : acc >= 80 ? " 👍 优秀" : acc >= 60 ? " 🙂 及格，继续加油" : " 💪 多练几次就好"}
+                        </Text>
+                      );
+                    })()}
+                  </Flex>
+                </Box>
+              )}
+            </Box>
+          </>
+        )}
+
+        {/* ===== 学习统计 ===== */}
+        {view.kind === "stats" && (() => {
+          const totalAll = MATERIALS.reduce((n, m) => n + materialStats(store, m).total, 0);
+          const passedAll = MATERIALS.reduce((n, m) => n + materialStats(store, m).passed, 0);
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 学习统计</Text>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>📈 学习统计</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                全部教材总览：已过关 {passedAll} / {totalAll} 个知识点，累计错题 {wrongCount(wrong)} 条。
+              </Text>
+              <SimpleGrid columns={{ base: 2, sm: 4 }} gap={3} my={5}>
+                {statCard(totalAll, "全部知识点", "blue")}
+                {statCard(passedAll, "已过关", "green")}
+                {statCard(wrongCount(wrong), "错题总数", "red")}
+                {statCard(`${pctOf(passedAll, totalAll)}%`, "总完成率")}
+              </SimpleGrid>
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+                {MATERIALS.map((m) => {
+                  const st = materialStats(store, m);
+                  const pct = pctOf(st.passed, st.total);
+                  return (
+                    <Box key={m.id} p={4} borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} shadow="sm">
+                      <Heading size="sm">{m.name}</Heading>
+                      <Text fontSize="xs" color={muted} mb={2}>{m.group === "exam" ? "考证教材" : "年级教材"}</Text>
+                      <Progress.Root value={pct} size="sm" colorPalette="teal">
+                        <Progress.Track flex="1"><Progress.Range /></Progress.Track>
+                      </Progress.Root>
+                      <Text fontSize="sm" color={muted} mt={2}>
+                        过关 <b>{st.passed}</b> / {st.total}（{pct}%）　错题 {wrongCount(wrong, m.id)}
+                      </Text>
+                    </Box>
+                  );
+                })}
+              </SimpleGrid>
+            </>
+          );
+        })()}
+      </Box>
+
+      {/* ===== 测试弹层 ===== */}
+      <Dialog.Root
+        open={!!test}
+        onOpenChange={(e) => { if (!e.open) closeTest(); }}
+        size="lg"
+        placement="center"
+      >
+        <Portal>
+          <Dialog.Backdrop />
+          <Dialog.Positioner>
+            <Dialog.Content maxH="85vh" overflowY="auto">
+              <Dialog.Header>
+                <Dialog.Title>
+                  {test ? `${TEST_META[test.mode].title}` : ""}
+                  {test && testUnit ? (
+                    <Text as="span" fontSize="sm" fontWeight="normal" color={muted} ml={2}>
+                      {TEST_META[test.mode].sub} · {testUnit.title}
+                    </Text>
+                  ) : null}
+                </Dialog.Title>
+                <Dialog.CloseTrigger asChild>
+                  <Button variant="ghost" size="sm" aria-label="关闭面板">✕</Button>
+                </Dialog.CloseTrigger>
+              </Dialog.Header>
+              <Dialog.Body>
+                {test && testUnit && (test.mode === "write" || test.mode === "dictate") &&
+                  testUnit.vocab.map((w, i) => (
+                    <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
+                      <Box flex="1" minW={0}>
+                        {test.mode === "dictate" ? (
+                          <>
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={(e) => speak(w.en, e.currentTarget as HTMLElement)}
+                            >🔊 播放</Button>
+                            <Text fontSize="xs" color={muted} mt={1}>听发音，写出英文单词</Text>
+                          </>
+                        ) : (
+                          <Text fontWeight="bold"><Text as="span" mr={1} color="teal.500">{w.pos}</Text>{w.zh}</Text>
+                        )}
+                        {graded && ansLine(graded[i], graded[i]
+                          ? <>✅ {w.en} <Text as="span" color={muted} fontSize="xs">{w.ipa}</Text></>
+                          : <>❌ 正确答案：<b>{w.en}</b> <Text as="span" color={muted} fontSize="xs">{w.ipa}</Text></>)}
+                      </Box>
+                      <Input
+                        size="sm"
+                        w={{ base: "140px", sm: "220px" }}
+                        placeholder="输入英文"
+                        autoComplete="off"
+                        value={answers[i] || ""}
+                        disabled={!!graded}
+                        onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") gradeTest(); }}
+                        borderColor={graded ? (graded[i] ? "green.400" : "red.400") : undefined}
+                        flexShrink={0}
+                      />
+                    </Flex>
+                  ))}
+
+                {test && testUnit && test.mode === "choice" &&
+                  testUnit.vocab.map((w, i) => (
+                    <Box key={i} py={3} borderTopWidth="1px" borderColor={borderC}>
+                      <Text fontWeight="bold">{w.en} <Text as="span" fontWeight="normal" color={muted} fontSize="sm">{w.ipa}</Text></Text>
+                      <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2} mt={2}>
+                        {(optionSets[i] || []).map((o, j) => (
+                          <Box
+                            key={j}
+                            as="button"
+                            textAlign="left"
+                            px={3}
+                            py={1.5}
+                            borderRadius="md"
+                            borderWidth="1px"
+                            fontSize="sm"
+                            bg={answers[i] === String(o.i)
+                              ? { base: "teal.50", _dark: "teal.900" }
+                              : "transparent"}
+                            borderColor={answers[i] === String(o.i) ? "teal.400" : borderC}
+                            onClick={() => !graded && setAnswers((a) => ({ ...a, [i]: String(o.i) }))}
+                          >
+                            <b>{"ABCD"[j]}</b> {o.txt}
+                          </Box>
+                        ))}
+                      </SimpleGrid>
+                      {graded && ansLine(graded[i], graded[i] ? "✅ 回答正确" : <>❌ 正确答案：{w.pos} {w.zh}</>)}
+                    </Box>
+                  ))}
+
+                {test && testUnit && (test.mode === "pwrite" || test.mode === "pchoice") &&
+                  testUnit.phrases.map((p, i) => (
+                    <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
+                      <Box flex="1" minW={0}>
+                        {test.mode === "pwrite" ? (
+                          <Text fontWeight="bold">{p.zh}</Text>
+                        ) : (
+                          <Text fontWeight="bold">{p.en}</Text>
+                        )}
+                        {test.mode === "pchoice" && (
+                          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2} mt={2}>
+                            {(optionSets[i] || []).map((o, j) => (
+                              <Box
+                                key={j}
+                                as="button"
+                                textAlign="left"
+                                px={3}
+                                py={1.5}
+                                borderRadius="md"
+                                borderWidth="1px"
+                                fontSize="sm"
+                                bg={answers[i] === String(o.i)
+                                  ? { base: "teal.50", _dark: "teal.900" }
+                                  : "transparent"}
+                                borderColor={answers[i] === String(o.i) ? "teal.400" : borderC}
+                                onClick={() => !graded && setAnswers((a) => ({ ...a, [i]: String(o.i) }))}
+                              >
+                                <b>{"ABCD"[j]}</b> {o.txt}
+                              </Box>
+                            ))}
+                          </SimpleGrid>
+                        )}
+                        {graded && ansLine(graded[i], graded[i]
+                          ? <>✅ {p.en}</>
+                          : <>❌ 正确答案：<b>{p.en}</b> · {p.zh}</>)}
+                      </Box>
+                      {test.mode === "pwrite" && (
+                        <Input
+                          size="sm"
+                          w={{ base: "140px", sm: "220px" }}
+                          placeholder="输入英文短语"
+                          autoComplete="off"
+                          value={answers[i] || ""}
+                          disabled={!!graded}
+                          onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+                          onKeyDown={(e) => { if (e.key === "Enter") gradeTest(); }}
+                          borderColor={graded ? (graded[i] ? "green.400" : "red.400") : undefined}
+                          flexShrink={0}
+                        />
+                      )}
+                    </Flex>
+                  ))}
+
+                {test && testUnit && test.mode === "fill" &&
+                  testUnit.patterns.map((s, i) => {
+                    const b = blanks[i] || { before: s.p, after: "", answer: "" };
+                    return (
+                      <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
+                        <Box flex="1" minW={0}>
+                          <Text fontWeight="bold">
+                            {b.before}<Text as="u" color="teal.500">？</Text>{b.after}
+                          </Text>
+                          <Text fontSize="sm" color={muted}>{s.cn}</Text>
+                          {graded && ansLine(graded[i], graded[i]
+                            ? <>✅ 填对：{b.answer}</>
+                            : <>❌ 应填：<b>{b.answer}</b> · {s.cn}</>)}
+                        </Box>
+                        <Input
+                          size="sm"
+                          w={{ base: "140px", sm: "220px" }}
+                          placeholder="填入空缺词"
+                          autoComplete="off"
+                          value={answers[i] || ""}
+                          disabled={!!graded}
+                          onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+                          onKeyDown={(e) => { if (e.key === "Enter") gradeTest(); }}
+                          borderColor={graded ? (graded[i] ? "green.400" : "red.400") : undefined}
+                          flexShrink={0}
+                        />
+                      </Flex>
+                    );
+                  })}
+              </Dialog.Body>
+              <Dialog.Footer>
+                <Button size="sm" colorPalette="teal" onClick={gradeTest} disabled={!!graded}>📤 提交全部答案</Button>
+                <Button size="sm" variant="outline" onClick={closeTest}>关闭面板</Button>
+                {graded && test && testUnit && (() => {
+                  const total = test.mode === "write" || test.mode === "dictate" || test.mode === "choice"
+                    ? testUnit.vocab.length
+                    : test.mode === "fill" ? testUnit.patterns.length : testUnit.phrases.length;
+                  const okN = Object.keys(graded).filter((k) => graded[Number(k)]).length;
+                  const acc = pctOf(okN, total);
+                  return (
+                    <Text fontSize="sm" color={muted}>
+                      本次正确率 <b>{acc}%</b>（答对 {okN} / {total}）— 答对的已自动标「过关」
+                      {acc === 100 ? " 🎉 全对！" : acc >= 80 ? " 👍 不错，错的可在错题本重练" : " 💪 建议到错题本巩固"}
+                    </Text>
+                  );
+                })()}
+              </Dialog.Footer>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    </Flex>
+  );
+}
