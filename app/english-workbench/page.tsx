@@ -342,8 +342,11 @@ export default function EnglishWorkbenchPage() {
   const [test, setTest] = useState<{ mode: TestMode; uid: string } | null>(null);
   /* 打乱后的题目原始下标；答案/批改/进度仍按原始下标记录，避免错位 */
   const [testOrder, setTestOrder] = useState<number[]>([]);
-  /* 听写模式倒计时（秒），null 表示不限时 */
+  /* 听写模式：每个单词独立 30 秒（null 表示非听写或已结束） */
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [dictationStep, setDictationStep] = useState(0);
+  const [dictationResults, setDictationResults] = useState<Record<number, boolean>>({});
+  const [dictationDone, setDictationDone] = useState(false);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [optionSets, setOptionSets] = useState<Record<number, Opt[]>>({});
   const [blanks, setBlanks] = useState<Record<number, Blank>>({});
@@ -363,9 +366,17 @@ export default function EnglishWorkbenchPage() {
     setBlanks(bl);
     setAnswers({});
     setGraded(null);
-    setTestOrder(shuffle(Array.from({ length: len }, (_, i) => i)));
+    const order = shuffle(Array.from({ length: len }, (_, i) => i));
+    setTestOrder(order);
     setCountdown(mode === "dictate" ? 30 : null);
+    setDictationStep(0);
+    setDictationResults({});
+    setDictationDone(false);
     setTest({ mode, uid });
+    if (mode === "dictate" && order.length) {
+      const first = u.vocab[order[0]];
+      if (first) speak(first.en);
+    }
   };
 
   const closeTest = () => {
@@ -373,6 +384,9 @@ export default function EnglishWorkbenchPage() {
     setGraded(null);
     setAnswers({});
     setCountdown(null);
+    setDictationStep(0);
+    setDictationResults({});
+    setDictationDone(false);
   };
 
   const gradeTest = () => {
@@ -416,19 +430,41 @@ export default function EnglishWorkbenchPage() {
     setGraded(result);
   };
 
-  /* 听写模式 30 秒倒计时：每秒递减，归零后自动提交（通过 ref 调用最新 gradeTest） */
-  const gradeTestRef = useRef<() => void>(() => {});
-  useEffect(() => { gradeTestRef.current = gradeTest; });
+  /* 听写模式：每个单词独立 30 秒，时间到自动判分并播放下一词 */
+  const submitDictationOne = () => {
+    if (!test || test.mode !== "dictate" || dictationDone) return;
+    const u = findUnit(test.uid);
+    if (!u) return;
+    const i = testOrder[dictationStep];
+    const w = u.vocab[i];
+    if (!w) return;
+    const ok = normAns(answers[i] || "") !== "" && normAns(answers[i]) === normAns(w.en);
+    setPass(currentMat.id, test.uid, "v" + i, ok);
+    recordAnswer(currentMat.id, "v:" + w.en, { en: w.en, zh: w.pos + " " + w.zh, type: "单词", unit: u.title }, ok);
+    setDictationResults((r) => ({ ...r, [i]: ok }));
+    const next = dictationStep + 1;
+    if (next < testOrder.length) {
+      setDictationStep(next);
+      setCountdown(30);
+      const nw = u.vocab[testOrder[next]];
+      if (nw) speak(nw.en);
+    } else {
+      setDictationDone(true);
+      setCountdown(null);
+    }
+  };
+  const submitDictationRef = useRef<() => void>(() => {});
+  useEffect(() => { submitDictationRef.current = submitDictationOne; });
   useEffect(() => {
-    if (!test || test.mode !== "dictate" || graded !== null) return;
+    if (!test || test.mode !== "dictate" || dictationDone) return;
     const left = countdown ?? 0;
     if (left <= 0) {
-      gradeTestRef.current();
+      submitDictationRef.current();
       return;
     }
     const t = setTimeout(() => setCountdown(left - 1), 1000);
     return () => clearTimeout(t);
-  }, [countdown, test, graded]);
+  }, [countdown, test, dictationDone]);
 
   const testUnit = test ? findUnit(test.uid) : undefined;
 
@@ -1114,27 +1150,11 @@ export default function EnglishWorkbenchPage() {
                 </Dialog.CloseTrigger>
               </Dialog.Header>
               <Dialog.Body>
-                {test?.mode === "dictate" && graded === null && countdown !== null && (
-                  <Text fontSize="sm" fontWeight="semibold" color="orange.500" mb={2}>
-                    ⏱ 倒计时 {countdown}s，结束后自动提交
-                  </Text>
-                )}
-                {test && testUnit && (test.mode === "write" || test.mode === "dictate") &&
+                {test && testUnit && test.mode === "write" &&
                   ordered(testUnit.vocab).map(({ item: w, i }) => (
                     <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
                       <Box flex="1" minW={0}>
-                        {test.mode === "dictate" ? (
-                          <>
-                            <Button
-                              size="xs"
-                              variant="outline"
-                              onClick={(e) => speak(w.en, e.currentTarget as HTMLElement)}
-                            >🔊 播放</Button>
-                            <Text fontSize="xs" color={muted} mt={1}>听发音，写出英文单词</Text>
-                          </>
-                        ) : (
-                          <Text fontWeight="bold"><Text as="span" mr={1} color="teal.500">{w.pos}</Text>{w.zh}</Text>
-                        )}
+                        <Text fontWeight="bold"><Text as="span" mr={1} color="teal.500">{w.pos}</Text>{w.zh}</Text>
                         {graded && ansLine(graded[i], graded[i]
                           ? <>✅ {w.en} <Text as="span" color={muted} fontSize="xs">{w.ipa}</Text></>
                           : <>❌ 正确答案：<b>{w.en}</b> <Text as="span" color={muted} fontSize="xs">{w.ipa}</Text></>)}
@@ -1153,6 +1173,51 @@ export default function EnglishWorkbenchPage() {
                       />
                     </Flex>
                   ))}
+
+                {test && testUnit && test.mode === "dictate" && (() => {
+                  const total = testOrder.length;
+                  const i = testOrder[dictationStep];
+                  const w = testUnit.vocab[i];
+                  const okN = Object.values(dictationResults).filter(Boolean).length;
+                  return dictationDone ? (
+                    <Box>
+                      <Heading size="md" mb={2}>📊 听写完成</Heading>
+                      <Text fontSize="sm" color={muted} mb={3}>
+                        共 {total} 词 · 答对 {okN} / {total}（{pctOf(okN, total)}%）— 答对的已自动标「过关」
+                      </Text>
+                      {testOrder.map((orig) => {
+                        const v = testUnit.vocab[orig];
+                        const ok = !!dictationResults[orig];
+                        return (
+                          <Box key={orig} py={2} borderTopWidth="1px" borderColor={borderC}>
+                            {ansLine(ok, <>{ok ? "✅ " : "❌ "}<b>{v.en}</b> <Text as="span" color={muted} fontSize="xs">{v.ipa}</Text> · {v.pos} {v.zh}</>)}
+                          </Box>
+                        );
+                      })}
+                    </Box>
+                  ) : (
+                    <Box>
+                      <Flex justifyContent="space-between" align="center" gap={3} mb={3}>
+                        <Text fontSize="sm" color={muted}>第 {dictationStep + 1} / {total} 词</Text>
+                        <Text fontSize="sm" fontWeight="bold" color="orange.500">⏱ 剩余 {countdown ?? 0}s，时间到自动提交</Text>
+                      </Flex>
+                      <Text fontSize="sm" color={muted} mb={2}>听发音，写出英文单词；可重复播放，提交后自动进入下一词。</Text>
+                      {w && (
+                        <Button size="sm" variant="outline" onClick={(e) => speak(w.en, e.currentTarget as HTMLElement)}>🔊 播放发音</Button>
+                      )}
+                      <Input
+                        mt={3}
+                        size="sm"
+                        placeholder="输入英文"
+                        autoComplete="off"
+                        value={answers[i] || ""}
+                        onChange={(e) => setAnswers((a) => ({ ...a, [i]: e.target.value }))}
+                        onKeyDown={(e) => { if (e.key === "Enter") submitDictationOne(); }}
+                      />
+                      <Button size="sm" colorPalette="teal" mt={3} onClick={submitDictationOne}>提交并下一词</Button>
+                    </Box>
+                  );
+                })()}
 
                 {test && testUnit && test.mode === "choice" &&
                   ordered(testUnit.vocab).map(({ item: w, i }) => (
@@ -1267,7 +1332,9 @@ export default function EnglishWorkbenchPage() {
                   })}
               </Dialog.Body>
               <Dialog.Footer>
-                <Button size="sm" colorPalette="teal" onClick={gradeTest} disabled={!!graded}>📤 提交全部答案</Button>
+                {test && test.mode !== "dictate" && (
+                  <Button size="sm" colorPalette="teal" onClick={gradeTest} disabled={!!graded}>📤 提交全部答案</Button>
+                )}
                 <Button size="sm" variant="outline" onClick={closeTest}>关闭面板</Button>
                 {graded && test && testUnit && (() => {
                   const total = test.mode === "write" || test.mode === "dictate" || test.mode === "choice"
