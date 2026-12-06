@@ -342,6 +342,8 @@ export default function EnglishWorkbenchPage() {
   const [test, setTest] = useState<{ mode: TestMode; uid: string } | null>(null);
   /* 打乱后的题目原始下标；答案/批改/进度仍按原始下标记录，避免错位 */
   const [testOrder, setTestOrder] = useState<number[]>([]);
+  /* 听写模式倒计时（秒），null 表示不限时 */
+  const [countdown, setCountdown] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [optionSets, setOptionSets] = useState<Record<number, Opt[]>>({});
   const [blanks, setBlanks] = useState<Record<number, Blank>>({});
@@ -362,6 +364,7 @@ export default function EnglishWorkbenchPage() {
     setAnswers({});
     setGraded(null);
     setTestOrder(shuffle(Array.from({ length: len }, (_, i) => i)));
+    setCountdown(mode === "dictate" ? 30 : null);
     setTest({ mode, uid });
   };
 
@@ -369,6 +372,7 @@ export default function EnglishWorkbenchPage() {
     setTest(null);
     setGraded(null);
     setAnswers({});
+    setCountdown(null);
   };
 
   const gradeTest = () => {
@@ -411,6 +415,20 @@ export default function EnglishWorkbenchPage() {
     }
     setGraded(result);
   };
+
+  /* 听写模式 30 秒倒计时：每秒递减，归零后自动提交（通过 ref 调用最新 gradeTest） */
+  const gradeTestRef = useRef<() => void>(() => {});
+  useEffect(() => { gradeTestRef.current = gradeTest; });
+  useEffect(() => {
+    if (!test || test.mode !== "dictate" || graded !== null) return;
+    const left = countdown ?? 0;
+    if (left <= 0) {
+      gradeTestRef.current();
+      return;
+    }
+    const t = setTimeout(() => setCountdown(left - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown, test, graded]);
 
   const testUnit = test ? findUnit(test.uid) : undefined;
 
@@ -1079,6 +1097,11 @@ export default function EnglishWorkbenchPage() {
                 </Dialog.CloseTrigger>
               </Dialog.Header>
               <Dialog.Body>
+                {test?.mode === "dictate" && graded === null && countdown !== null && (
+                  <Text fontSize="sm" fontWeight="semibold" color="orange.500" mb={2}>
+                    ⏱ 倒计时 {countdown}s，结束后自动提交
+                  </Text>
+                )}
                 {test && testUnit && (test.mode === "write" || test.mode === "dictate") &&
                   ordered(testUnit.vocab).map(({ item: w, i }) => (
                     <Flex key={i} justifyContent="space-between" align="center" gap={3} py={3} borderTopWidth="1px" borderColor={borderC}>
