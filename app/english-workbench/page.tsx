@@ -459,7 +459,11 @@ export default function EnglishWorkbenchPage() {
       }));
     } else {
       m.units.forEach((u) => {
-        if (kind !== "p") u.vocab.forEach((w) => pool.push({ prompt: w.pos + " " + w.zh, answer: w.en, type: "单词" }));
+        if (kind === "listen") {
+          u.vocab.forEach((w) => pool.push({ prompt: "🔊 听发音，写出英文单词", answer: w.en, type: "听力" }));
+          return;
+        }
+        if (kind !== "p") u.vocab.forEach((w) => pool.push({ prompt: w.pos + " " + w.zh, answer: w.en, type: kind === "mix" && Math.random() < 0.5 ? "听力" : "单词" }));
         if (kind !== "v") u.phrases.forEach((p) => pool.push({ prompt: p.zh, answer: p.en, type: "短语" }));
       });
     }
@@ -971,9 +975,10 @@ export default function EnglishWorkbenchPage() {
                 <Text fontSize="sm" color={muted}>题型</Text>
                 <NativeSelect.Root size="sm" w="180px">
                   <NativeSelect.Field value={quizCfg.kind} onChange={(e) => setQuizCfg((c) => ({ ...c, kind: e.target.value }))}>
-                    <option value="mix">混合（单词+短语）</option>
+                    <option value="mix">混合（单词+短语+听力）</option>
                     <option value="v">仅单词</option>
                     <option value="p">仅短语</option>
+                    <option value="listen">🎧 仅听力（听发音写单词）</option>
                     <option value="wrong">仅错题（智能复习）</option>
                   </NativeSelect.Field>
                   <NativeSelect.Indicator />
@@ -995,8 +1000,20 @@ export default function EnglishWorkbenchPage() {
                     <Flex key={i} justifyContent="space-between" align="center" gap={3} px={1} py={3} borderTopWidth="1px" borderColor={borderC}>
                       <Badge colorPalette="gray" variant="outline" flexShrink={0}>{i + 1}</Badge>
                       <Box flex="1" minW={0}>
-                        <Text fontSize="xs" color={muted}>{q.type} · 看中文写英文</Text>
-                        <Text fontWeight="bold">{q.prompt}</Text>
+                        <Text fontSize="xs" color={muted}>{q.type} · {q.type === "听力" ? "听发音写英文" : "看中文写英文"}</Text>
+                        {q.type === "听力" ? (
+                          <>
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              mt={1}
+                              onClick={(e) => speak(q.answer, e.currentTarget as HTMLElement)}
+                            >🔊 播放发音</Button>
+                            <Text fontWeight="bold" fontSize="sm" color={muted}>听发音，写出英文单词</Text>
+                          </>
+                        ) : (
+                          <Text fontWeight="bold">{q.prompt}</Text>
+                        )}
                         {quizGraded && ansLine(quizGraded[i], quizGraded[i] ? `✅ ${q.answer}` : <>❌ 正确答案：<b>{q.answer}</b></>)}
                       </Box>
                       <Input
