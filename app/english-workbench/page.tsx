@@ -1133,7 +1133,7 @@ export default function EnglishWorkbenchPage() {
         placement="center"
       >
         <Portal>
-          <Dialog.Backdrop />
+          <Dialog.Backdrop bg="blackAlpha.600" backdropFilter="blur(10px)" />
           <Dialog.Positioner>
             <Dialog.Content maxH="85vh" overflowY="auto">
               <Dialog.Header>
