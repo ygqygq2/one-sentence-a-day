@@ -1,10 +1,57 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Box, Flex, HStack, IconButton, Link, Menu, Portal, Text } from "@chakra-ui/react";
 import { LuMenu } from "react-icons/lu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BASE_PATH, isNavActive, navHref, siteNav } from "@/lib/site-nav";
+
+/** 顶部积分徽章：右上角常驻显示英语闯关/小游戏累计积分 */
+function PointsBadge() {
+  const [points, setPoints] = useState<number | null>(null);
+
+  useEffect(() => {
+    const read = () => {
+      try {
+        const raw = localStorage.getItem("engwb_stats_v1");
+        setPoints(raw ? (JSON.parse(raw) as { points?: number }).points || 0 : 0);
+      } catch {
+        setPoints(0);
+      }
+    };
+    const onPoints = (e: Event) => setPoints((e as CustomEvent<number>).detail || 0);
+    read();
+    window.addEventListener("engwb:points", onPoints);
+    window.addEventListener("storage", read);
+    return () => {
+      window.removeEventListener("engwb:points", onPoints);
+      window.removeEventListener("storage", read);
+    };
+  }, []);
+
+  if (points === null) return null;
+  return (
+    <Box
+      display="inline-flex"
+      alignItems="center"
+      gap={1}
+      px={2}
+      py={1}
+      borderRadius="full"
+      fontSize="xs"
+      fontWeight="bold"
+      whiteSpace="nowrap"
+      bg={{ base: "orange.50", _dark: "rgba(251,146,60,.15)" }}
+      color={{ base: "orange.700", _dark: "orange.200" }}
+      title="英语闯关累计积分"
+    >
+      <Text as="span" aria-hidden="true">⭐</Text>
+      <Text as="span">{points}</Text>
+      <Text as="span" display={{ base: "none", sm: "inline" }}>积分</Text>
+    </Box>
+  );
+}
 
 /**
  * 全站顶部导航。
@@ -141,6 +188,10 @@ export default function SiteNav() {
             </Portal>
           </Menu.Root>
         </Box>
+
+        {rel.startsWith("/english-workbench") && (
+          <Box flexShrink={0}><PointsBadge /></Box>
+        )}
 
         <Box flexShrink={0}>
           <ThemeToggle />

@@ -315,6 +315,9 @@ export default function EnglishWorkbenchPage() {
   }, [wrong, ready]);
   useEffect(() => { if (ready) saveLevels(levels); }, [levels, ready]);
   useEffect(() => { if (ready) saveStats(game); }, [game, ready]);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("engwb:points", { detail: game.points }));
+  }, [game.points]);
 
   /* 学习数据变化后防抖推送到云端 */
   useEffect(() => {
