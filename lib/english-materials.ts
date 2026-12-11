@@ -1049,6 +1049,7 @@ const HANDWRITTEN: Material[] = [
 import primaryWB from "../data/wordbooks/pep-primary.json";
 import juniorWB from "../data/wordbooks/pep-junior.json";
 import seniorWB from "../data/wordbooks/pep-senior.json";
+import { ADVENTURE_MATERIALS } from "./adventure-materials";
 
 const WORDBOOKS = [...primaryWB, ...juniorWB, ...seniorWB] as unknown as Material[];
 const byStage = (stage: Stage, src: Material[]) => src.filter((m) => m.stage === stage);
@@ -1056,6 +1057,7 @@ const byStage = (stage: Stage, src: Material[]) => src.filter((m) => m.stage ===
 /** 全部教材：词表教材在前，精讲教材随后，按 小学 → 初中 → 高中 → 大学·考证 编排 */
 export const MATERIALS: Material[] = [
   ...byStage("primary", WORDBOOKS),
+  ...byStage("primary", ADVENTURE_MATERIALS),
   ...byStage("junior", WORDBOOKS),
   ...byStage("junior", HANDWRITTEN),
   ...byStage("senior", WORDBOOKS),
