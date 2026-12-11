@@ -34,6 +34,7 @@ type TestMode = "write" | "choice" | "dictate" | "pwrite" | "pchoice" | "fill";
 type View =
   | { kind: "material"; matId: string }
   | { kind: "unit"; matId: string; uid: string }
+  | { kind: "coach"; matId: string; uid: string }
   | { kind: "wrong"; matId: string }
   | { kind: "random" }
   | { kind: "stats" };
@@ -148,6 +149,24 @@ function shuffle<T>(list: T[]): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/* 单元封面：纯 CSS 渐变 + 装饰图标，按单元 id 稳定取色，无需图片资源 */
+const COVERS = [
+  { bg: "linear-gradient(135deg,#1e40af 0%,#3b82f6 62%,#93c5fd 100%)", icon: "🌉" },
+  { bg: "linear-gradient(135deg,#065f46 0%,#16a34a 62%,#86efac 100%)", icon: "🏯" },
+  { bg: "linear-gradient(135deg,#9a3412 0%,#f97316 62%,#fed7aa 100%)", icon: "📅" },
+  { bg: "linear-gradient(135deg,#155e75 0%,#0ea5e9 62%,#a5f3fc 100%)", icon: "🔢" },
+  { bg: "linear-gradient(135deg,#4c1d95 0%,#8b5cf6 62%,#c4b5fd 100%)", icon: "🚀" },
+  { bg: "linear-gradient(135deg,#831843 0%,#ec4899 62%,#fbcfe8 100%)", icon: "🎨" },
+  { bg: "linear-gradient(135deg,#92400e 0%,#f59e0b 62%,#fde68a 100%)", icon: "📚" },
+  { bg: "linear-gradient(135deg,#134e4a 0%,#14b8a6 62%,#99f6e4 100%)", icon: "🌍" },
+] as const;
+
+function coverOf(seed: string) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return COVERS[h % COVERS.length];
 }
 
 /* 单元内测试模式（渲染时打乱顺序） */
@@ -318,6 +337,49 @@ export default function EnglishWorkbenchPage() {
       delete mat[uid];
       return { ...prev, [currentMat.id]: mat };
     });
+  };
+
+  /* ---- AI 老师带练：逐个出词、自动朗读，认识/再看看，末尾再练不熟的 ---- */
+  const [coach, setCoach] = useState<{ uid: string; queue: number[]; i: number; known: number; again: number[]; done: boolean } | null>(null);
+
+  const openCoach = (uid: string) => {
+    const u = currentMat.units.find((x) => x.id === uid);
+    if (!u || !u.vocab.length) return;
+    const queue = shuffle(Array.from({ length: u.vocab.length }, (_, i) => i));
+    setCoach({ uid, queue, i: 0, known: 0, again: [], done: false });
+    setView({ kind: "coach", matId: currentMat.id, uid });
+    speak(u.vocab[queue[0]].en);
+  };
+
+  const coachAdvance = (known: boolean) => {
+    if (!coach) return;
+    const u = currentMat.units.find((x) => x.id === coach.uid);
+    if (!u) return;
+    const wi = coach.queue[coach.i];
+    if (known) setPass(currentMat.id, coach.uid, "v" + wi, true);
+    const next = {
+      ...coach,
+      known: coach.known + (known ? 1 : 0),
+      again: known ? coach.again : [...coach.again, wi],
+      i: coach.i + 1,
+    };
+    if (next.i >= next.queue.length) {
+      setCoach({ ...next, done: true });
+      return;
+    }
+    setCoach(next);
+    const w = u.vocab[next.queue[next.i]];
+    if (w) speak(w.en);
+  };
+
+  const coachRestart = (list: number[]) => {
+    if (!coach) return;
+    const u = currentMat.units.find((x) => x.id === coach.uid);
+    if (!u) return;
+    const queue = shuffle(list);
+    setCoach({ ...coach, queue, i: 0, known: 0, again: [], done: false });
+    const w = u.vocab[queue[0]];
+    if (w) speak(w.en);
   };
 
   /* ---- 语音朗读（Web Speech API） ---- */
@@ -794,7 +856,7 @@ export default function EnglishWorkbenchPage() {
               <Text fontSize="sm" color={muted}>{m.desc}</Text>
               <Heading size={{ base: "lg", sm: "xl" }} mt={1}>{m.name}</Heading>
               <Text fontSize="sm" color={muted} mt={1}>
-                点击单元卡片进入学习；勾选「过关」自动保存，随时回来继续。
+                点击单元封面进入学习；勾选「过关」自动保存，随时回来继续。
               </Text>
               <SimpleGrid columns={{ base: 2, sm: 3, md: 5 }} gap={3} my={5}>
                 {statCard(st.total, "知识点总数", "blue")}
@@ -803,40 +865,69 @@ export default function EnglishWorkbenchPage() {
                 {statCard(`${pct}%`, "完成率")}
                 {statCard(wrongCount(wrong, m.id), "错题本", "red")}
               </SimpleGrid>
-              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+              <SimpleGrid columns={{ base: 2, md: 3, xl: 4 }} gap={4}>
                 {m.units.map((u) => {
                   const it = unitItems(u);
                   const pd = unitPassed(store, m.id, u);
                   const upct = pctOf(pd, it.total);
+                  const cv = coverOf(m.id + u.id);
+                  const badge = upct >= 100
+                    ? { txt: "词汇通关", bg: "whiteAlpha.900", color: "green.700" }
+                    : upct > 0
+                      ? { txt: `进行中 ${upct}%`, bg: "whiteAlpha.900", color: "orange.600" }
+                      : { txt: "未开始", bg: "whiteAlpha.800", color: "gray.700" };
                   return (
                     <Box
                       key={u.id}
                       as="button"
+                      p={0}
+                      overflow="hidden"
                       textAlign="left"
-                      p={4}
                       borderWidth="1px"
                       borderColor={borderC}
                       borderRadius="xl"
                       bg={panelBg}
                       shadow="sm"
                       transition="all .15s"
-                      _hover={{ borderColor: "teal.400", shadow: "md", transform: "translateY(-2px)" }}
+                      _hover={{ borderColor: "teal.400", shadow: "lg", transform: "translateY(-2px)" }}
                       onClick={() => setView({ kind: "unit", matId: m.id, uid: u.id })}
                     >
-                      <Heading size="sm">{u.title} · {u.en}</Heading>
-                      <Text fontSize="xs" color={muted} mb={2}>{m.name}</Text>
-                      <Progress.Root value={upct} size="sm" colorPalette="teal">
-                        <Progress.Track flex="1"><Progress.Range /></Progress.Track>
-                      </Progress.Root>
-                      <Text fontSize="sm" color={muted} mt={2}>
-                        过关进度 <b>{pd}</b> / {it.total}（{upct}%）{upct === 100 ? " 🎉" : ""}
-                      </Text>
-                      <Flex gap={2} mt={2} flexWrap="wrap">
-                        {it.vocab > 0 && <Badge colorPalette="teal" variant="outline">词汇 {it.vocab}</Badge>}
-                        {it.phrases > 0 && <Badge colorPalette="cyan" variant="outline">短语 {it.phrases}</Badge>}
-                        {it.grammar > 0 && <Badge colorPalette="purple" variant="outline">语法 {it.grammar}</Badge>}
-                        {it.patterns > 0 && <Badge colorPalette="orange" variant="outline">句型 {it.patterns}</Badge>}
-                      </Flex>
+                      {/* 封面：渐变底 + 装饰圆 + 词数角标，封面内显示单元名与总词数 */}
+                      <Box position="relative" aspectRatio="16/10" bg={cv.bg} overflow="hidden">
+                        <Box position="absolute" top="-45%" right="-25%" w="85%" h="150%" borderRadius="full" bg="whiteAlpha.200" />
+                        <Box position="absolute" bottom="-55%" left="-20%" w="60%" h="100%" borderRadius="full" bg="whiteAlpha.100" />
+                        <Text position="absolute" right={2} bottom="-10px" fontSize="58px" lineHeight="1" opacity={0.4} aria-hidden="true">
+                          {cv.icon}
+                        </Text>
+                        <Badge position="absolute" top={2} left={2} px={2} borderRadius="full" fontSize="10px" bg={badge.bg} color={badge.color}>
+                          {badge.txt}
+                        </Badge>
+                        <Box position="absolute" left={3} right={3} top="34%">
+                          <Text
+                            color="white"
+                            fontWeight="bold"
+                            fontSize={{ base: "13px", sm: "15px" }}
+                            lineHeight="1.3"
+                            lineClamp={2}
+                            textShadow="0 1px 8px rgba(0,0,0,.35)"
+                          >
+                            {u.title} · {u.en}
+                          </Text>
+                          <Text color="whiteAlpha.900" fontSize="11px" mt={2} fontWeight="medium" textShadow="0 1px 4px rgba(0,0,0,.45)">
+                            总计 {it.vocab || it.total} 词
+                          </Text>
+                        </Box>
+                      </Box>
+                      <Box px={3} py={2.5}>
+                        <Text fontSize="sm" fontWeight="medium" lineClamp={1}>{u.title} · {u.en}</Text>
+                        <Flex justifyContent="space-between" alignItems="center" gap={2} mt={1}>
+                          <Text fontSize="11px" color={muted} truncate>{m.grade || STAGE_LABEL[m.stage]}</Text>
+                          <Text fontSize="11px" color={upct === 100 ? okColor : muted} flexShrink={0}>{pd}/{it.total} · {upct}%</Text>
+                        </Flex>
+                        <Progress.Root value={upct} size="xs" colorPalette="teal" mt={1.5}>
+                          <Progress.Track flex="1"><Progress.Range /></Progress.Track>
+                        </Progress.Root>
+                      </Box>
                     </Box>
                   );
                 })}
@@ -869,6 +960,7 @@ export default function EnglishWorkbenchPage() {
                 {currentMat.name} ｜ 已过关 {pd} / {it.total}（{pctOf(pd, it.total)}%）
               </Text>
               <Flex gap={2} mt={3} mb={5} wrap="wrap">
+                <Button size="sm" colorPalette="teal" onClick={() => openCoach(u.id)}>🤖 AI 老师带练</Button>
                 {shuffledModes.map((mode) => modeAvailable(mode, u) ? (
                   <Button key={mode} size="sm" variant="outline" onClick={() => openTest(mode, u.id)}>
                     {TEST_META[mode].title}
@@ -936,6 +1028,88 @@ export default function EnglishWorkbenchPage() {
                   </Box>
                 )), [count("s"), u.patterns.length])}
               </VStack>
+            </>
+          );
+        })()}
+
+        {/* ===== AI 老师带练 ===== */}
+        {view.kind === "coach" && (() => {
+          const u = currentMat.units.find((x) => x.id === view.uid);
+          if (!u) return null;
+          const total = u.vocab.length;
+          const cur = coach && !coach.done ? u.vocab[coach.queue[coach.i]] : undefined;
+          const backToUnit = () => { setCoach(null); setView({ kind: "unit", matId: currentMat.id, uid: u.id }); };
+          return (
+            <>
+              <Button size="sm" variant="ghost" onClick={backToUnit}>← 返回 {u.title}</Button>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>🤖 AI 老师带练 · {u.title}</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                逐个出词并自动朗读：记住了点「认识了」，没记住点「再看看」，结束时再过一遍不熟的词。
+              </Text>
+
+              {coach && coach.done ? (
+                <>
+                  <SimpleGrid columns={{ base: 2, sm: 3 }} gap={3} my={5}>
+                    {statCard(total, "本单元词数", "blue")}
+                    {statCard(coach.known, "本轮认识", "green")}
+                    {statCard(coach.again.length, "待巩固", "red")}
+                  </SimpleGrid>
+                  <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} p={6} shadow="sm" textAlign="center">
+                    <Text fontSize={{ base: "lg", sm: "xl" }} fontWeight="bold">
+                      {coach.again.length === 0 ? "🎉 全部认识，这一轮通关！" : `完成一轮，还有 ${coach.again.length} 个词要巩固`}
+                    </Text>
+                    <Flex gap={3} mt={5} justifyContent="center" wrap="wrap">
+                      {coach.again.length > 0 && (
+                        <Button colorPalette="teal" onClick={() => coachRestart(coach.again)}>
+                          🔁 再过一遍不熟的 {coach.again.length} 词
+                        </Button>
+                      )}
+                      <Button variant="outline" onClick={() => coachRestart(Array.from({ length: total }, (_, i) => i))}>
+                        🎲 整单元重来
+                      </Button>
+                      <Button variant="ghost" onClick={backToUnit}>返回单元</Button>
+                    </Flex>
+                  </Box>
+                </>
+              ) : cur && coach ? (
+                <>
+                  <Progress.Root value={(coach.i / Math.max(1, coach.queue.length)) * 100} size="sm" colorPalette="teal" mt={5}>
+                    <Progress.Track flex="1"><Progress.Range /></Progress.Track>
+                  </Progress.Root>
+                  <Text fontSize="xs" color={muted} mt={1.5}>
+                    第 {coach.i + 1} / {coach.queue.length} 词 ｜ 已认识 {coach.known} ｜ 待巩固 {coach.again.length}
+                  </Text>
+                  <Box
+                    mt={4}
+                    px={{ base: 4, sm: 8 }}
+                    py={{ base: 7, sm: 10 }}
+                    borderWidth="1px"
+                    borderColor={borderC}
+                    borderRadius="2xl"
+                    bg={panelBg}
+                    shadow="sm"
+                    textAlign="center"
+                  >
+                    <Text fontSize={{ base: "2xl", sm: "4xl" }} fontWeight="bold" letterSpacing="tight" lineHeight="1.2">
+                      {cur.en}
+                    </Text>
+                    <Text fontSize="sm" color={muted} mt={2}>{cur.ipa}</Text>
+                    <Text fontSize="md" mt={3}>
+                      <Text as="span" color={{ base: "teal.600", _dark: "teal.300" }} mr={2}>{cur.pos}</Text>
+                      {cur.zh}
+                    </Text>
+                    <Button size="sm" variant="outline" mt={6} onClick={() => speak(cur.en)}>🔊 再听一遍</Button>
+                  </Box>
+                  <Flex gap={3} mt={4}>
+                    <Button size="md" flex="1" variant="surface" colorPalette="orange" onClick={() => coachAdvance(false)}>
+                      🤔 再看看
+                    </Button>
+                    <Button size="md" flex="1" colorPalette="teal" onClick={() => coachAdvance(true)}>
+                      ✅ 认识了
+                    </Button>
+                  </Flex>
+                </>
+              ) : null}
             </>
           );
         })()}
