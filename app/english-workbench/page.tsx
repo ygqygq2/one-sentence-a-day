@@ -17,7 +17,21 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import EnglishLevels from "@/components/EnglishLevels";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
+import {
+  LEVELS,
+  applyLevelResult,
+  clearedInUnit,
+  loadLevels,
+  loadStats,
+  saveLevels,
+  saveStats,
+  starsInUnit,
+  type GameStats,
+  type LevelStore,
+  type Question,
+} from "@/lib/english-levels";
 import {
   STUDY_SYNC_URL,
   getDeviceId,
@@ -35,6 +49,8 @@ type View =
   | { kind: "material"; matId: string }
   | { kind: "unit"; matId: string; uid: string }
   | { kind: "coach"; matId: string; uid: string }
+  | { kind: "levels"; matId: string; uid: string }
+  | { kind: "levelPlay"; matId: string; uid: string; level: number }
   | { kind: "wrong"; matId: string }
   | { kind: "random" }
   | { kind: "stats" };
@@ -216,6 +232,9 @@ export default function EnglishWorkbenchPage() {
   const [wrong, setWrong] = useState<WrongMap>({});
   const [ready, setReady] = useState(false);
   const [view, setView] = useState<View>({ kind: "material", matId: MATERIALS[0].id });
+  /* 英语闯关：关卡星级、积分与连续打卡（本地持久化） */
+  const [levels, setLevels] = useState<LevelStore>({});
+  const [game, setGame] = useState<GameStats>({ points: 0, days: [], bestStreak: 0, last: "" });
 
   /* 侧栏折叠：默认只展开当前教材所在的「学段 → 年级」链路，其余收缩 */
   const [openStage, setOpenStage] = useState<Material["stage"] | null>(MATERIALS[0].stage);
@@ -254,6 +273,8 @@ export default function EnglishWorkbenchPage() {
     const wrong = loadJSON<WrongMap>(WRONG_KEY, {});
     setStore(store);
     setWrong(wrong);
+    setLevels(loadLevels());
+    setGame(loadStats());
     setReady(true);
     if (STUDY_SYNC_URL) {
       setSyncState("syncing");
@@ -282,6 +303,8 @@ export default function EnglishWorkbenchPage() {
   useEffect(() => {
     if (ready) localStorage.setItem(WRONG_KEY, JSON.stringify(wrong));
   }, [wrong, ready]);
+  useEffect(() => { if (ready) saveLevels(levels); }, [levels, ready]);
+  useEffect(() => { if (ready) saveStats(game); }, [game, ready]);
 
   /* 学习数据变化后防抖推送到云端 */
   useEffect(() => {
@@ -380,6 +403,18 @@ export default function EnglishWorkbenchPage() {
     setCoach({ ...coach, queue, i: 0, known: 0, again: [], done: false });
     const w = u.vocab[queue[0]];
     if (w) speak(w.en);
+  };
+
+  /* ---- 闯关结算：写星级/积分，答对的词与句型自动记过关 ---- */
+  const finishLevel = (id: number, correct: number, total: number, questions: Question[], results: boolean[]) => {
+    if (view.kind !== "levelPlay") return;
+    const { matId, uid } = view;
+    const res = applyLevelResult(levels, game, matId, uid, id, correct, total);
+    setLevels(res.levels);
+    setGame(res.stats);
+    questions.forEach((q, i) => {
+      if (results[i] && (q.key.startsWith("v") || q.key.startsWith("s"))) setPass(matId, uid, q.key, true);
+    });
   };
 
   /* ---- 语音朗读（Web Speech API） ---- */
@@ -927,6 +962,11 @@ export default function EnglishWorkbenchPage() {
                         <Progress.Root value={upct} size="xs" colorPalette="teal" mt={1.5}>
                           <Progress.Track flex="1"><Progress.Range /></Progress.Track>
                         </Progress.Root>
+                        {starsInUnit(levels, m.id, u.id) > 0 && (
+                          <Text fontSize="10px" color="orange.500" mt={1.5} truncate>
+                            🎮 闯关 {clearedInUnit(levels, m.id, u.id)}/{LEVELS.length} 关 · ⭐ {starsInUnit(levels, m.id, u.id)}/{LEVELS.length * 3}
+                          </Text>
+                        )}
                       </Box>
                     </Box>
                   );
@@ -960,6 +1000,9 @@ export default function EnglishWorkbenchPage() {
                 {currentMat.name} ｜ 已过关 {pd} / {it.total}（{pctOf(pd, it.total)}%）
               </Text>
               <Flex gap={2} mt={3} mb={5} wrap="wrap">
+                <Button size="sm" colorPalette="orange" onClick={() => setView({ kind: "levels", matId: currentMat.id, uid: u.id })}>
+                  🎮 英语闯关
+                </Button>
                 <Button size="sm" colorPalette="teal" onClick={() => openCoach(u.id)}>🤖 AI 老师带练</Button>
                 {shuffledModes.map((mode) => modeAvailable(mode, u) ? (
                   <Button key={mode} size="sm" variant="outline" onClick={() => openTest(mode, u.id)}>
@@ -1114,6 +1157,25 @@ export default function EnglishWorkbenchPage() {
           );
         })()}
 
+        {/* ===== 英语闯关：关卡地图 / 答题 ===== */}
+        {(view.kind === "levels" || view.kind === "levelPlay") && (() => {
+          const u = currentMat.units.find((x) => x.id === view.uid);
+          if (!u) return null;
+          return (
+            <EnglishLevels
+              material={currentMat}
+              unit={u}
+              levels={levels}
+              activeLevel={view.kind === "levelPlay" ? view.level : null}
+              onStart={(level) => setView({ kind: "levelPlay", matId: currentMat.id, uid: u.id, level })}
+              onBackToMap={() => setView({ kind: "levels", matId: currentMat.id, uid: u.id })}
+              onExit={() => setView({ kind: "unit", matId: currentMat.id, uid: u.id })}
+              onFinish={finishLevel}
+              speak={speak}
+            />
+          );
+        })()}
+
         {/* ===== 错题本 ===== */}
         {view.kind === "wrong" && (() => {
           const items = getWrongItems(wrong, currentMat.id).sort((a, b) => b.wrong - a.wrong);
@@ -1263,6 +1325,16 @@ export default function EnglishWorkbenchPage() {
         {view.kind === "stats" && (() => {
           const totalAll = MATERIALS.reduce((n, m) => n + materialStats(store, m).total, 0);
           const passedAll = MATERIALS.reduce((n, m) => n + materialStats(store, m).passed, 0);
+          const starsAll = MATERIALS.reduce(
+            (n, m) => n + m.units.reduce((s, u) => s + starsInUnit(levels, m.id, u.id), 0),
+            0,
+          );
+          const badges = [
+            { label: "🥉 初出茅庐", got: starsAll >= 1 },
+            { label: "🥈 闯关达人", got: starsAll >= 10 },
+            { label: "🥇 词汇高手", got: starsAll >= 30 },
+            { label: "🔥 七日坚持", got: game.bestStreak >= 7 },
+          ];
           return (
             <>
               <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 学习统计</Text>
@@ -1276,7 +1348,24 @@ export default function EnglishWorkbenchPage() {
                 {statCard(wrongCount(wrong), "错题总数", "red")}
                 {statCard(`${pctOf(passedAll, totalAll)}%`, "总完成率")}
               </SimpleGrid>
-              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4}>
+
+              <Heading size="md" mt={6}>🎮 英语闯关战绩</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>通关得星、答对得分，每天来闯一关即可累积连续打卡。</Text>
+              <SimpleGrid columns={{ base: 2, sm: 4 }} gap={3} my={4}>
+                {statCard(game.points, "累计积分", "blue")}
+                {statCard(starsAll, "获得星星", "green")}
+                {statCard(game.bestStreak, "最高连续天数", "green")}
+                {statCard(game.days.length, "打卡天数")}
+              </SimpleGrid>
+              <Flex gap={2} wrap="wrap">
+                {badges.map((b) => (
+                  <Badge key={b.label} colorPalette={b.got ? "orange" : "gray"} variant={b.got ? "solid" : "outline"}>
+                    {b.got ? b.label : b.label + "（未解锁）"}
+                  </Badge>
+                ))}
+              </Flex>
+
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4} mt={6}>
                 {MATERIALS.map((m) => {
                   const st = materialStats(store, m);
                   const pct = pctOf(st.passed, st.total);
