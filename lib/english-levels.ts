@@ -120,6 +120,7 @@ export function pointsOf(correct: number, stars: number) {
 export type LevelRec = { stars: number; best: number; last: string };
 export type LevelStore = Record<string, Record<string, Record<string, LevelRec>>>;
 export type GameStats = { points: number; days: string[]; bestStreak: number; last: string };
+export const EMPTY_STATS: GameStats = { points: 0, days: [], bestStreak: 0, last: "" };
 
 const LEVEL_KEY = "engwb_levels_v1";
 const STATS_KEY = "engwb_stats_v1";
@@ -191,6 +192,18 @@ export function applyLevelResult(
     last: day,
   };
   return { levels: nextLevels, stats: nextStats, stars, earned, streak };
+}
+
+/** 小游戏得分并入同一份积分/打卡数据 */
+export function addGamePoints(stats: GameStats, points: number, now = new Date()): GameStats {
+  const day = localDay(now);
+  const days = stats.days.includes(day) ? stats.days : [...stats.days, day].slice(-365);
+  return {
+    points: stats.points + points,
+    days,
+    bestStreak: Math.max(stats.bestStreak, streakOf(days, now)),
+    last: day,
+  };
 }
 
 export function starsInUnit(levels: LevelStore, matId: string, uid: string) {

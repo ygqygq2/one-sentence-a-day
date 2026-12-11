@@ -18,9 +18,11 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import EnglishLevels from "@/components/EnglishLevels";
+import WordGames, { GAME_INFO, type GameKind } from "@/components/WordGames";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
 import {
   LEVELS,
+  addGamePoints,
   applyLevelResult,
   clearedInUnit,
   loadLevels,
@@ -51,6 +53,8 @@ type View =
   | { kind: "coach"; matId: string; uid: string }
   | { kind: "levels"; matId: string; uid: string }
   | { kind: "levelPlay"; matId: string; uid: string; level: number }
+  | { kind: "games" }
+  | { kind: "gamePlay"; matId: string; uid: string; game: GameKind }
   | { kind: "wrong"; matId: string }
   | { kind: "random" }
   | { kind: "stats" };
@@ -235,6 +239,7 @@ export default function EnglishWorkbenchPage() {
   /* 英语闯关：关卡星级、积分与连续打卡（本地持久化） */
   const [levels, setLevels] = useState<LevelStore>({});
   const [game, setGame] = useState<GameStats>({ points: 0, days: [], bestStreak: 0, last: "" });
+  const [gameCfg, setGameCfg] = useState({ matId: MATERIALS[0].id, uid: "all" });
 
   /* 侧栏折叠：默认只展开当前教材所在的「学段 → 年级」链路，其余收缩 */
   const [openStage, setOpenStage] = useState<Material["stage"] | null>(MATERIALS[0].stage);
@@ -271,23 +276,28 @@ export default function EnglishWorkbenchPage() {
   useEffect(() => {
     const store = loadJSON<StoreMap>(STORE_KEY, {});
     const wrong = loadJSON<WrongMap>(WRONG_KEY, {});
+    const localLevels = loadLevels();
+    const localGame = loadStats();
     setStore(store);
     setWrong(wrong);
-    setLevels(loadLevels());
-    setGame(loadStats());
+    setLevels(localLevels);
+    setGame(localGame);
     setReady(true);
     if (STUDY_SYNC_URL) {
       setSyncState("syncing");
       deviceIdRef.current = getDeviceId();
       pullStudy(deviceIdRef.current)
         .then((remote) => {
-          if (remote) {
-            const merged = mergeStudy({ store, wrong }, remote);
-            setStore(merged.store);
-            setWrong(merged.wrong);
-          }
+          const local = { store, wrong, levels: localLevels, game: localGame };
+          const merged = remote ? mergeStudy(local, remote) : local;
+          setStore(merged.store);
+          setWrong(merged.wrong);
+          setLevels(merged.levels);
+          setGame(merged.game);
           syncedRef.current = true;
           setSyncState("ok");
+          // 首次同步：本地已有数据也要推上去，否则要等到下次学习变化才会上传
+          pushStudy(deviceIdRef.current, merged).catch(() => setSyncState("error"));
         })
         .catch(() => {
           syncedRef.current = true;
@@ -311,12 +321,12 @@ export default function EnglishWorkbenchPage() {
     if (!ready || !STUDY_SYNC_URL || !syncedRef.current) return;
     setSyncState("syncing");
     const timer = setTimeout(() => {
-      pushStudy(deviceIdRef.current, { store, wrong })
+      pushStudy(deviceIdRef.current, { store, wrong, levels, game })
         .then(() => setSyncState("ok"))
         .catch(() => setSyncState("error"));
     }, 1500);
     return () => clearTimeout(timer);
-  }, [store, wrong, ready]);
+  }, [store, wrong, levels, game, ready]);
 
   const currentMat = useMemo(() => {
     const id = "matId" in view ? view.matId : MATERIALS[0].id;
@@ -324,6 +334,20 @@ export default function EnglishWorkbenchPage() {
   }, [view]);
   const findUnit = (uid: string) => currentMat.units.find((x) => x.id === uid);
   const currentUnit = view.kind === "unit" ? findUnit(view.uid) : undefined;
+
+  /* 小游戏词库：按当前教材/单元去重，避免同一单词重复翻牌 */
+  const gameWords = useMemo(() => {
+    if (view.kind !== "gamePlay") return [];
+    const m = MATERIALS.find((x) => x.id === view.matId);
+    if (!m) return [];
+    const units = view.uid === "all" ? m.units : m.units.filter((u) => u.id === view.uid);
+    const seen = new Set<string>();
+    return units.flatMap((u) => u.vocab).filter((w) => {
+      if (seen.has(w.en)) return false;
+      seen.add(w.en);
+      return true;
+    });
+  }, [view]);
 
   /* ---- 进度 / 错题更新 ---- */
   const setPass = (matId: string, uid: string, key: string, ok: boolean) =>
@@ -761,11 +785,13 @@ export default function EnglishWorkbenchPage() {
   /* ---- 移动端视图切换 ---- */
   const mobileViewValue =
     view.kind === "stats" ? "tool:stats"
-      : view.kind === "random" ? "tool:random"
+      : view.kind === "games" || view.kind === "gamePlay" ? "tool:games"
+        : view.kind === "random" ? "tool:random"
         : view.kind === "wrong" ? "tool:wrong"
           : `mat:${(view as { matId?: string }).matId || MATERIALS[0].id}`;
   const changeMobileView = (v: string) => {
     if (v === "tool:stats") setView({ kind: "stats" });
+    else if (v === "tool:games") setView({ kind: "games" });
     else if (v === "tool:random") setView({ kind: "random" });
     else if (v === "tool:wrong") setView({ kind: "wrong", matId: currentMat.id });
     else if (v.startsWith("mat:")) setView({ kind: "material", matId: v.slice(4) });
@@ -830,6 +856,14 @@ export default function EnglishWorkbenchPage() {
             </Button>
             <Button
               w="full" size="sm" justifyContent="flex-start"
+              variant={view.kind === "games" || view.kind === "gamePlay" ? "subtle" : "ghost"}
+              colorPalette={view.kind === "games" || view.kind === "gamePlay" ? "teal" : "gray"}
+              onClick={() => setView({ kind: "games" })}
+            >
+              🎯 单词游戏
+            </Button>
+            <Button
+              w="full" size="sm" justifyContent="flex-start"
               variant={toolActive("random") ? "subtle" : "ghost"}
               colorPalette={toolActive("random") ? "teal" : "gray"}
               onClick={() => setView({ kind: "random" })}
@@ -874,6 +908,7 @@ export default function EnglishWorkbenchPage() {
                 </optgroup>
               ))}
               <option value="tool:wrong">📕 错题本</option>
+              <option value="tool:games">🎯 单词游戏</option>
               <option value="tool:random">🎲 随机测验</option>
               <option value="tool:stats">📈 学习统计</option>
             </NativeSelect.Field>
@@ -889,7 +924,17 @@ export default function EnglishWorkbenchPage() {
           return (
             <>
               <Text fontSize="sm" color={muted}>{m.desc}</Text>
-              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>{m.name}</Heading>
+              <Flex justifyContent="space-between" alignItems="center" gap={3} mt={1} wrap="wrap">
+                <Heading size={{ base: "lg", sm: "xl" }}>{m.name}</Heading>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  colorPalette="teal"
+                  onClick={() => { setGameCfg({ matId: m.id, uid: "all" }); setView({ kind: "games" }); }}
+                >
+                  🎯 用本书玩单词游戏
+                </Button>
+              </Flex>
               <Text fontSize="sm" color={muted} mt={1}>
                 点击单元封面进入学习；勾选「过关」自动保存，随时回来继续。
               </Text>
@@ -1175,6 +1220,83 @@ export default function EnglishWorkbenchPage() {
             />
           );
         })()}
+
+        {/* ===== 单词游戏中心 ===== */}
+        {view.kind === "games" && (() => {
+          const m = MATERIALS.find((x) => x.id === gameCfg.matId) || MATERIALS[0];
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 单词游戏</Text>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>🎯 单词游戏</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                用现有词表玩消消乐、接龙和抢答；得分自动计入闯关积分与打卡。
+              </Text>
+              <Flex gap={3} wrap="wrap" alignItems="center" mt={4}>
+                <Text fontSize="sm" color={muted}>教材</Text>
+                <NativeSelect.Root size="sm" w="260px">
+                  <NativeSelect.Field value={m.id} onChange={(e) => setGameCfg({ matId: e.target.value, uid: "all" })}>
+                    {MATERIALS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+                <Text fontSize="sm" color={muted}>范围</Text>
+                <NativeSelect.Root size="sm" w="200px">
+                  <NativeSelect.Field value={gameCfg.uid} onChange={(e) => setGameCfg((c) => ({ ...c, uid: e.target.value }))}>
+                    <option value="all">全部单元（{m.units.reduce((n, u) => n + u.vocab.length, 0)} 词）</option>
+                    {m.units.map((u) => <option key={u.id} value={u.id}>{u.title}（{u.vocab.length} 词）</option>)}
+                  </NativeSelect.Field>
+                  <NativeSelect.Indicator />
+                </NativeSelect.Root>
+              </Flex>
+              <SimpleGrid columns={{ base: 1, md: 3 }} gap={4} mt={5}>
+                {(Object.keys(GAME_INFO) as GameKind[]).map((kind) => (
+                  <Box
+                    key={kind}
+                    as="button"
+                    textAlign="left"
+                    p={5}
+                    borderWidth="1px"
+                    borderColor={borderC}
+                    borderRadius="2xl"
+                    bg={panelBg}
+                    shadow="sm"
+                    transition="all .15s"
+                    _hover={{ borderColor: "teal.400", shadow: "md", transform: "translateY(-2px)" }}
+                    onClick={() => setView({ kind: "gamePlay", matId: m.id, uid: gameCfg.uid, game: kind })}
+                  >
+                    <Text fontSize="3xl" lineHeight="1">{GAME_INFO[kind].icon}</Text>
+                    <Heading size="md" mt={2}>{GAME_INFO[kind].name}</Heading>
+                    <Text fontSize="sm" color={muted} mt={2}>{GAME_INFO[kind].desc}</Text>
+                    <Text fontSize="xs" color="teal.500" mt={4}>开始游戏 →</Text>
+                  </Box>
+                ))}
+              </SimpleGrid>
+              <Button size="sm" variant="ghost" mt={5} onClick={() => setView({ kind: "stats" })}>📈 查看积分与打卡</Button>
+            </>
+          );
+        })()}
+
+        {view.kind === "gamePlay" && (gameWords.length ? (
+          <>
+            <Button size="sm" variant="ghost" onClick={() => setView({ kind: "games" })}>← 返回游戏中心</Button>
+            <Heading size={{ base: "lg", sm: "xl" }} mt={1}>
+              {GAME_INFO[view.game].icon} {GAME_INFO[view.game].name}
+            </Heading>
+            <WordGames
+              key={`${view.matId}-${view.uid}-${view.game}`}
+              kind={view.game}
+              words={gameWords}
+              speak={speak}
+              onFinish={(points) => setGame((g) => addGamePoints(g, points))}
+              onExit={() => setView({ kind: "games" })}
+            />
+          </>
+        ) : (
+          <>
+            <Button size="sm" variant="ghost" onClick={() => setView({ kind: "games" })}>← 返回游戏中心</Button>
+            <Text mt={5} color={muted}>这个范围还没有单词，换一本教材或单元试试。</Text>
+          </>
+        ))}
 
         {/* ===== 错题本 ===== */}
         {view.kind === "wrong" && (() => {

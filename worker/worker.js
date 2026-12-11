@@ -3,7 +3,7 @@
  *
  * 接口：
  *   GET  /study?deviceId=xxx  → 返回该设备的学习记录 JSON，不存在返回 null
- *   POST /study?deviceId=xxx  → body: { store, wrong }，保存并返回 { ok, updatedAt }
+ *   POST /study?deviceId=xxx  → body: { store, wrong, levels, game }，保存并返回 { ok, updatedAt }
  *
  * 部署步骤见 wrangler.toml 顶部注释。
  */
@@ -57,6 +57,8 @@ export default {
       const payload = {
         store: body.store || {},
         wrong: body.wrong || {},
+        levels: body.levels || {},
+        game: body.game || { points: 0, days: [], bestStreak: 0, last: "" },
         updatedAt: new Date().toISOString(),
       };
       await env.STUDY_KV.put(key, JSON.stringify(payload));

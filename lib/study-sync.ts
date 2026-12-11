@@ -20,7 +20,10 @@ export type WrongInfo = {
 };
 export type WrongMap = Record<string, Record<string, WrongInfo>>;
 
-export type StudyData = { store: StoreMap; wrong: WrongMap };
+import { EMPTY_STATS, type GameStats, type LevelRec, type LevelStore } from "./english-levels";
+
+/** 同步数据：原有过关/错题 + 闯关战绩（旧 Worker 返回缺字段时按默认值处理） */
+export type StudyData = { store: StoreMap; wrong: WrongMap; levels: LevelStore; game: GameStats };
 
 export const STUDY_SYNC_URL = process.env.NEXT_PUBLIC_STUDY_WORKER_URL || "";
 
@@ -42,16 +45,21 @@ export function getDeviceId(): string {
 export async function pullStudy(deviceId: string): Promise<StudyData | null> {
   const res = await fetch(`${STUDY_SYNC_URL}/study?deviceId=${encodeURIComponent(deviceId)}`);
   if (!res.ok) throw new Error(`sync pull HTTP ${res.status}`);
-  const data = (await res.json()) as StudyData | null;
+  const data = (await res.json()) as Partial<StudyData> | null;
   if (!data) return null;
-  return { store: data.store || {}, wrong: data.wrong || {} };
+  return {
+    store: data.store || {},
+    wrong: data.wrong || {},
+    levels: data.levels || {},
+    game: data.game || { ...EMPTY_STATS },
+  };
 }
 
 export async function pushStudy(deviceId: string, data: StudyData): Promise<void> {
   const res = await fetch(`${STUDY_SYNC_URL}/study?deviceId=${encodeURIComponent(deviceId)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ store: data.store, wrong: data.wrong }),
+    body: JSON.stringify({ store: data.store, wrong: data.wrong, levels: data.levels, game: data.game }),
   });
   if (!res.ok) throw new Error(`sync push HTTP ${res.status}`);
 }
@@ -83,5 +91,40 @@ export function mergeStudy(local: StudyData, remote: StudyData): StudyData {
     wrong[mid] = box;
   });
 
-  return { store, wrong };
+  /* 闯关战绩：星级/最好成绩取大，打卡日期取并集，积分取大避免重复同步累加 */
+  const levels: LevelStore = {};
+  new Set([...Object.keys(local.levels), ...Object.keys(remote.levels)]).forEach((mid) => {
+    const l = local.levels[mid] || {};
+    const r = remote.levels[mid] || {};
+    const mat: Record<string, Record<string, LevelRec>> = {};
+    new Set([...Object.keys(l), ...Object.keys(r)]).forEach((uid) => {
+      const lu = l[uid] || {};
+      const ru = r[uid] || {};
+      const unit: Record<string, LevelRec> = {};
+      new Set([...Object.keys(lu), ...Object.keys(ru)]).forEach((id) => {
+        const a = lu[id];
+        const b = ru[id];
+        if (a && b) {
+          unit[id] = {
+            stars: Math.max(a.stars, b.stars),
+            best: Math.max(a.best, b.best),
+            last: a.last > b.last ? a.last : b.last,
+          };
+        } else if (a || b) unit[id] = (a || b)!;
+      });
+      mat[uid] = unit;
+    });
+    levels[mid] = mat;
+  });
+
+  const lg = local.game || EMPTY_STATS;
+  const rg = remote.game || EMPTY_STATS;
+  const game: GameStats = {
+    points: Math.max(lg.points || 0, rg.points || 0),
+    days: [...new Set([...(lg.days || []), ...(rg.days || [])])].slice(-365),
+    bestStreak: Math.max(lg.bestStreak || 0, rg.bestStreak || 0),
+    last: (lg.last || "") > (rg.last || "") ? lg.last : rg.last,
+  };
+
+  return { store, wrong, levels, game };
 }
