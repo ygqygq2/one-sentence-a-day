@@ -1659,6 +1659,15 @@ export default function EnglishWorkbenchPage() {
                         <Text fontWeight="bold">{q.prompt}</Text>
                       </Flex>
                       {q.sub && <Text fontSize="xs" color={muted} mt={1}>{q.sub}</Text>}
+                      {q.speak && (
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          colorPalette="purple"
+                          mt={2}
+                          onClick={(e) => speak(q.speak || q.answer, e.currentTarget as HTMLElement)}
+                        >🔊 再听一遍</Button>
+                      )}
                       <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2} mt={3}>
                         {q.options.map((opt, j) => (
                           <Button
