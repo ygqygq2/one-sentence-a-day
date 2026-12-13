@@ -14,7 +14,7 @@ export const GAME_INFO: Record<GameKind, { name: string; icon: string; desc: str
 
 type CommonProps = {
   words: VocabItem[];
-  speak: (text: string) => void;
+  speak: (text: string, btn?: HTMLElement, times?: number) => void;
   onFinish: (points: number, correct: number, total: number) => void;
   onExit: () => void;
 };
@@ -276,7 +276,7 @@ function RushGame({ words, speak, onFinish, onExit }: CommonProps) {
   const { fire, reset } = useOnceFinish(onFinish);
 
   useEffect(() => { if (!q) setQ(makeRushQ(words)); }, []);
-  useEffect(() => { if (q?.speak) speak(q.speak); }, [q]);
+  useEffect(() => { if (q?.speak) speak(q.speak, undefined, 3); }, [q]);
   useEffect(() => {
     if (done) return;
     const t = setInterval(() => setLeft((v) => v - 1), 1000);

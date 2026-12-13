@@ -33,7 +33,7 @@ type Props = {
   onBackToMap: () => void;
   onExit: () => void;
   onFinish: (id: number, correct: number, total: number, questions: Question[], results: boolean[], skipped: number) => void;
-  speak: (text: string) => void;
+  speak: (text: string, btn?: HTMLElement, times?: number) => void;
   hintCards: number;
   skipCards: number;
   pointsMultiplier?: number;
@@ -102,9 +102,10 @@ export default function EnglishLevels({
   }, [activeLevel, unit.id]);
 
   useEffect(() => {
-    if (q?.speak) speak(q.speak);
+    // 听音关自动朗读，默认重复 3 次；依赖 questions 以便进入关卡时第一题也能朗读
+    if (q?.speak) speak(q.speak, undefined, 3);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [idx, activeLevel]);
+  }, [questions, idx]);
 
   const submitRef = useRef<(answer: string | null) => void>(() => {});
   submitRef.current = (answer: string | null) => {

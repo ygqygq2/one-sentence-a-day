@@ -74,6 +74,8 @@ type QuizQ = { prompt: string; answer: string; type: string };
 /* =================常量与纯函数================= */
 const STORE_KEY = "engwb_progress_v1";
 const WRONG_KEY = "engwb_wrong_v1";
+/* 自动朗读（AI 带练、听写、听音关等）默认重复次数 */
+const AUTO_SPEAK_TIMES = 3;
 /* AI 对战结算：胜利加分、失败减分（平局不变） */
 const BATTLE_WIN_POINTS = 100;
 const BATTLE_LOSE_POINTS = 20;
@@ -466,7 +468,7 @@ export default function EnglishWorkbenchPage() {
     const queue = shuffle(Array.from({ length: u.vocab.length }, (_, i) => i));
     setCoach({ uid, queue, i: 0, known: 0, again: [], done: false });
     setView({ kind: "coach", matId: currentMat.id, uid });
-    speak(u.vocab[queue[0]].en);
+    speak(u.vocab[queue[0]].en, undefined, AUTO_SPEAK_TIMES);
   };
 
   const coachAdvance = (known: boolean) => {
@@ -487,7 +489,7 @@ export default function EnglishWorkbenchPage() {
     }
     setCoach(next);
     const w = u.vocab[next.queue[next.i]];
-    if (w) speak(w.en);
+    if (w) speak(w.en, undefined, AUTO_SPEAK_TIMES);
   };
 
   const coachRestart = (list: number[]) => {
@@ -497,7 +499,7 @@ export default function EnglishWorkbenchPage() {
     const queue = shuffle(list);
     setCoach({ ...coach, queue, i: 0, known: 0, again: [], done: false });
     const w = u.vocab[queue[0]];
-    if (w) speak(w.en);
+    if (w) speak(w.en, undefined, AUTO_SPEAK_TIMES);
   };
 
   /* ---- 闯关结算：写星级/积分，答对的词与句型自动记过关 ---- */
@@ -550,22 +552,29 @@ export default function EnglishWorkbenchPage() {
     setBattleFeedback((prev) => ({ ...prev, [index]: normAns(opt) === normAns(battle.questions[index].answer) }));
   };
 
-  /* ---- 语音朗读（Web Speech API） ---- */
-  const speak = (text: string, btn?: HTMLElement) => {
+  /* ---- 语音朗读（Web Speech API）：times 控制重复次数，自动朗读默认 3 次 ---- */
+  const speak = (text: string, btn?: HTMLElement, times = 1) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       alert("当前浏览器不支持语音朗读，请使用 Edge/Chrome");
       return;
     }
     window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = "en-US";
-    utt.rate = 0.82;
-    if (btn) {
-      const old = btn.textContent;
-      utt.onstart = () => { btn.textContent = "🔊 播放中…"; };
-      utt.onend = () => { btn.textContent = old || "🔊 播放"; };
+    const n = Math.max(1, times);
+    const old = btn?.textContent ?? "";
+    let finished = 0;
+    for (let i = 0; i < n; i++) {
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = "en-US";
+      utt.rate = 0.82;
+      if (btn) {
+        utt.onstart = () => { btn.textContent = "🔊 播放中…"; };
+        utt.onend = () => {
+          finished += 1;
+          if (finished >= n) btn.textContent = old || "🔊 播放";
+        };
+      }
+      window.speechSynthesis.speak(utt);
     }
-    window.speechSynthesis.speak(utt);
   };
 
   /* ---- 测试面板（弹层） ---- */
@@ -605,7 +614,7 @@ export default function EnglishWorkbenchPage() {
     setTest({ mode, uid });
     if (mode === "dictate" && order.length) {
       const first = u.vocab[order[0]];
-      if (first) speak(first.en);
+      if (first) speak(first.en, undefined, AUTO_SPEAK_TIMES);
     }
   };
 
@@ -677,7 +686,7 @@ export default function EnglishWorkbenchPage() {
       setDictationStep(next);
       setCountdown(30);
       const nw = u.vocab[testOrder[next]];
-      if (nw) speak(nw.en);
+      if (nw) speak(nw.en, undefined, AUTO_SPEAK_TIMES);
     } else {
       setDictationDone(true);
       setCountdown(null);
