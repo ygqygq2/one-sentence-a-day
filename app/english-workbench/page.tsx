@@ -20,7 +20,7 @@ import {
 import EnglishLevels from "@/components/EnglishLevels";
 import WordGames, { GAME_INFO, type GameKind } from "@/components/WordGames";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
-import { SHOP_ITEMS, buyItem, consumeItem, equipTitle, type ShopItemId } from "@/lib/english-shop";
+import { ACHIEVEMENT_TITLES, SHOP_ITEMS, buyItem, consumeItem, equipTitle, syncAchievements, type ShopItemId } from "@/lib/english-shop";
 import {
   LEVELS,
   addGamePoints,
@@ -325,6 +325,15 @@ export default function EnglishWorkbenchPage() {
       detail: { points: game.points, title: ensureShop(game).activeTitle },
     }));
   }, [game.points, game.shop?.activeTitle]);
+
+  /* 成就称号：达标自动解锁，不能花积分兑换 */
+  useEffect(() => {
+    const r = syncAchievements(game, levels);
+    if (r.unlocked.length) {
+      setGame(r.stats);
+      setShopMsg(`🎉 解锁称号：${r.unlocked.map((t) => t.name).join("、")}`);
+    }
+  }, [game, levels]);
 
   /* 学习数据变化后防抖推送到云端 */
   useEffect(() => {
@@ -1415,6 +1424,54 @@ export default function EnglishWorkbenchPage() {
                           </Button>
                         )}
                       </Flex>
+                    </Box>
+                  );
+                })}
+              </SimpleGrid>
+
+              <Heading size="md" mt={7}>🏅 成就称号（完成任务解锁 · 不可兑换）</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                达到下方条件后自动解锁并可佩戴，花积分买不到；解锁进度会随战绩一起云端同步。
+              </Text>
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={3} mt={4}>
+                {ACHIEVEMENT_TITLES.map((t) => {
+                  const got = shop.titles.includes(t.name);
+                  const active = shop.activeTitle === t.name;
+                  return (
+                    <Box
+                      key={t.name}
+                      p={4}
+                      borderWidth="1px"
+                      borderColor={borderC}
+                      borderRadius="xl"
+                      bg={got ? { base: "orange.50", _dark: "rgba(251,146,60,.12)" } : panelBg}
+                    >
+                      <Flex justifyContent="space-between" alignItems="center" gap={3}>
+                        <Flex gap={3} alignItems="center" minW={0}>
+                          <Text fontSize="2xl" lineHeight="1" aria-hidden="true">{t.icon}</Text>
+                          <Box minW={0}>
+                            <Text fontWeight="bold">{t.name}</Text>
+                            <Text fontSize="xs" color={muted}>{t.desc}</Text>
+                          </Box>
+                        </Flex>
+                        {got ? (
+                          <Button
+                            size="xs"
+                            flexShrink={0}
+                            variant={active ? "solid" : "outline"}
+                            colorPalette="orange"
+                            disabled={active}
+                            onClick={() => setGame((g) => equipTitle(g, t.name))}
+                          >
+                            {active ? "佩戴中" : "佩戴"}
+                          </Button>
+                        ) : (
+                          <Badge colorPalette="gray" variant="outline" flexShrink={0}>任务解锁</Badge>
+                        )}
+                      </Flex>
+                      <Text fontSize="xs" color={got ? okColor : muted} mt={3}>
+                        {got ? "✅ 已解锁" : `🔒 ${t.condition}`}
+                      </Text>
                     </Box>
                   );
                 })}
