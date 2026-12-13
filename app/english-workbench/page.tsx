@@ -17,6 +17,14 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import {
+  answerBattle,
+  createBattle,
+  fetchBattle,
+  hasBattleServer,
+  joinBattle,
+  type BattleRoom,
+} from "@/lib/battle";
 import EnglishLevels from "@/components/EnglishLevels";
 import WordGames, { GAME_INFO, type GameKind } from "@/components/WordGames";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
@@ -28,6 +36,7 @@ import {
   applyLevelResult,
   clearedInUnit,
   loadLevels,
+  makeQuestions,
   loadStats,
   saveLevels,
   saveStats,
@@ -58,9 +67,12 @@ type View =
   | { kind: "games" }
   | { kind: "gamePlay"; matId: string; uid: string; game: GameKind }
   | { kind: "shop" }
+  | { kind: "battle" }
+  | { kind: "battleRoom" }
   | { kind: "wrong"; matId: string }
   | { kind: "random" }
   | { kind: "stats" };
+type BattleSession = { code: string; playerId: string; room: BattleRoom };
 type Opt = { txt: string; i: number };
 type Blank = { before: string; after: string; answer: string };
 type QuizQ = { prompt: string; answer: string; type: string };
@@ -245,6 +257,14 @@ export default function EnglishWorkbenchPage() {
   const [gameCfg, setGameCfg] = useState({ matId: MATERIALS[0].id, uid: "all" });
   const [doubleActive, setDoubleActive] = useState(false);
   const [shopMsg, setShopMsg] = useState("");
+  /* 实时对战：房间、比分与昵称 */
+  const [battleCfg, setBattleCfg] = useState({ nickname: "", matId: MATERIALS[0].id, uid: "all" });
+  const [battle, setBattle] = useState<BattleSession | null>(null);
+  const [battleMsg, setBattleMsg] = useState("");
+  const [battleLoading, setBattleLoading] = useState(false);
+  const [battleAns, setBattleAns] = useState<Record<number, string>>({});
+  const [battleFeedback, setBattleFeedback] = useState<Record<number, boolean>>({});
+  const [joinCode, setJoinCode] = useState("");
 
   /* 侧栏折叠：默认只展开当前教材所在的「学段 → 年级」链路，其余收缩 */
   const [openStage, setOpenStage] = useState<Material["stage"] | null>(MATERIALS[0].stage);
@@ -334,6 +354,27 @@ export default function EnglishWorkbenchPage() {
       setShopMsg(`🎉 解锁称号：${r.unlocked.map((t) => t.name).join("、")}`);
     }
   }, [game, levels]);
+
+  /* 对战昵称本地记忆 */
+  useEffect(() => {
+    const n = localStorage.getItem("engwb_battle_nick");
+    if (n) setBattleCfg((c) => ({ ...c, nickname: n }));
+  }, []);
+  useEffect(() => {
+    if (battleCfg.nickname) localStorage.setItem("engwb_battle_nick", battleCfg.nickname);
+  }, [battleCfg.nickname]);
+
+  /* 每秒轮询房间，拿到对手最新比分 */
+  useEffect(() => {
+    if (!battle) return;
+    const code = battle.code;
+    const t = setInterval(() => {
+      fetchBattle(code)
+        .then((room) => { if (room) setBattle((prev) => (prev ? { ...prev, room } : null)); })
+        .catch(() => {});
+    }, 1200);
+    return () => clearInterval(t);
+  }, [!!battle, battle?.code]);
 
   /* 学习数据变化后防抖推送到云端 */
   useEffect(() => {
@@ -465,6 +506,77 @@ export default function EnglishWorkbenchPage() {
     questions.forEach((q, i) => {
       if (results[i] && (q.key.startsWith("v") || q.key.startsWith("s"))) setPass(matId, uid, q.key, true);
     });
+  };
+
+  /* ---- 实时对战 ---- */
+  const battleQuestions = () => {
+    const m = MATERIALS.find((x) => x.id === battleCfg.matId) || MATERIALS[0];
+    const units = battleCfg.uid === "all" ? m.units : m.units.filter((u) => u.id === battleCfg.uid);
+    return units.flatMap((u) => [...makeQuestions(u, 0), ...makeQuestions(u, 1)]).slice(0, 10);
+  };
+
+  const startBattle = async () => {
+    if (!hasBattleServer()) {
+      setBattleMsg("实时对战需要先配置云端同步地址（STUDY_WORKER_URL）");
+      return;
+    }
+    if (!battleCfg.nickname.trim()) {
+      setBattleMsg("先给自己起个昵称吧");
+      return;
+    }
+    setBattleLoading(true);
+    setBattleMsg("");
+    try {
+      const r = await createBattle({
+        nickname: battleCfg.nickname.trim(),
+        matId: battleCfg.matId,
+        uid: battleCfg.uid,
+        questions: battleQuestions(),
+      });
+      setBattle({ code: r.code, playerId: r.playerId, room: r.room });
+      setBattleAns({});
+      setBattleFeedback({});
+      setView({ kind: "battleRoom" });
+    } catch {
+      setBattleMsg("创建房间失败，检查云端连接后重试");
+    } finally {
+      setBattleLoading(false);
+    }
+  };
+
+  const joinBattleRoom = async () => {
+    if (!hasBattleServer()) {
+      setBattleMsg("实时对战需要先配置云端同步地址（STUDY_WORKER_URL）");
+      return;
+    }
+    if (!joinCode.trim()) { setBattleMsg("输入对方的房间码"); return; }
+    if (!battleCfg.nickname.trim()) { setBattleMsg("先给自己起个昵称吧"); return; }
+    setBattleLoading(true);
+    setBattleMsg("");
+    try {
+      const r = await joinBattle(joinCode, battleCfg.nickname.trim());
+      setBattle({ code: r.room.code, playerId: r.playerId, room: r.room });
+      setBattleAns({});
+      setBattleFeedback({});
+      setView({ kind: "battleRoom" });
+    } catch (e) {
+      setBattleMsg(e instanceof Error ? e.message : "加入失败，确认房间码是否正确");
+    } finally {
+      setBattleLoading(false);
+    }
+  };
+
+  const answerBattleQuestion = async (index: number, opt: string) => {
+    if (!battle || battleAns[index] !== undefined) return;
+    setBattleAns((prev) => ({ ...prev, [index]: opt }));
+    try {
+      const r = await answerBattle(battle.code, battle.playerId, index, opt);
+      setBattleFeedback((prev) => ({ ...prev, [index]: r.ok }));
+      const room = await fetchBattle(battle.code);
+      if (room) setBattle((prev) => (prev ? { ...prev, room } : null));
+    } catch {
+      setBattleMsg("提交失败，正在重试刷新比分");
+    }
   };
 
   /* ---- 语音朗读（Web Speech API） ---- */
@@ -812,6 +924,7 @@ export default function EnglishWorkbenchPage() {
   const mobileViewValue =
     view.kind === "stats" ? "tool:stats"
       : view.kind === "shop" ? "tool:shop"
+        : view.kind === "battle" || view.kind === "battleRoom" ? "tool:battle"
         : view.kind === "games" || view.kind === "gamePlay" ? "tool:games"
         : view.kind === "random" ? "tool:random"
         : view.kind === "wrong" ? "tool:wrong"
@@ -819,6 +932,7 @@ export default function EnglishWorkbenchPage() {
   const changeMobileView = (v: string) => {
     if (v === "tool:stats") setView({ kind: "stats" });
     else if (v === "tool:shop") setView({ kind: "shop" });
+    else if (v === "tool:battle") setView({ kind: "battle" });
     else if (v === "tool:games") setView({ kind: "games" });
     else if (v === "tool:random") setView({ kind: "random" });
     else if (v === "tool:wrong") setView({ kind: "wrong", matId: currentMat.id });
@@ -901,6 +1015,14 @@ export default function EnglishWorkbenchPage() {
             </Button>
             <Button
               w="full" size="sm" justifyContent="flex-start"
+              variant={view.kind === "battle" || view.kind === "battleRoom" ? "subtle" : "ghost"}
+              colorPalette={view.kind === "battle" || view.kind === "battleRoom" ? "red" : "gray"}
+              onClick={() => setView({ kind: "battle" })}
+            >
+              ⚔️ 实时对战
+            </Button>
+            <Button
+              w="full" size="sm" justifyContent="flex-start"
               variant={toolActive("random") ? "subtle" : "ghost"}
               colorPalette={toolActive("random") ? "teal" : "gray"}
               onClick={() => setView({ kind: "random" })}
@@ -947,6 +1069,7 @@ export default function EnglishWorkbenchPage() {
               <option value="tool:wrong">📕 错题本</option>
               <option value="tool:games">🎯 单词游戏</option>
               <option value="tool:shop">🛒 积分商店</option>
+              <option value="tool:battle">⚔️ 实时对战</option>
               <option value="tool:random">🎲 随机测验</option>
               <option value="tool:stats">📈 学习统计</option>
             </NativeSelect.Field>
@@ -1477,6 +1600,164 @@ export default function EnglishWorkbenchPage() {
                 })}
               </SimpleGrid>
               <Button size="sm" variant="ghost" mt={5} onClick={() => setView({ kind: "stats" })}>📈 查看战绩</Button>
+            </>
+          );
+        })()}
+
+        {/* ===== 实时对战 ===== */}
+        {view.kind === "battle" && (() => {
+          const bm = MATERIALS.find((x) => x.id === battleCfg.matId) || MATERIALS[0];
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 实时对战</Text>
+              <Heading size={{ base: "lg", sm: "xl" }} mt={1}>⚔️ 实时对战</Heading>
+              <Text fontSize="sm" color={muted} mt={1}>
+                创建房间拿到房间码，发给同学加入；两人用同一套题比赛，比分每秒自动刷新。
+              </Text>
+              {!hasBattleServer() && (
+                <Text fontSize="sm" color={badColor} mt={2}>
+                  当前未配置云端同步地址（STUDY_WORKER_URL），对战无法使用。
+                </Text>
+              )}
+              <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} p={4} mt={4}>
+                <Flex gap={3} wrap="wrap" alignItems="center">
+                  <Text fontSize="sm" color={muted}>昵称</Text>
+                  <Input
+                    size="sm"
+                    w="160px"
+                    placeholder="你的昵称"
+                    value={battleCfg.nickname}
+                    onChange={(e) => setBattleCfg((c) => ({ ...c, nickname: e.target.value }))}
+                  />
+                  <Text fontSize="sm" color={muted}>教材</Text>
+                  <NativeSelect.Root size="sm" w="240px">
+                    <NativeSelect.Field value={battleCfg.matId} onChange={(e) => setBattleCfg((c) => ({ ...c, matId: e.target.value, uid: "all" }))}>
+                      {MATERIALS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                    </NativeSelect.Field>
+                    <NativeSelect.Indicator />
+                  </NativeSelect.Root>
+                  <Text fontSize="sm" color={muted}>范围</Text>
+                  <NativeSelect.Root size="sm" w="190px">
+                    <NativeSelect.Field value={battleCfg.uid} onChange={(e) => setBattleCfg((c) => ({ ...c, uid: e.target.value }))}>
+                      <option value="all">全部单元</option>
+                      {bm.units.map((u) => <option key={u.id} value={u.id}>{u.title}</option>)}
+                    </NativeSelect.Field>
+                    <NativeSelect.Indicator />
+                  </NativeSelect.Root>
+                </Flex>
+                <Button size="sm" colorPalette="red" mt={4} loading={battleLoading} onClick={startBattle}>
+                  🏁 创建房间
+                </Button>
+              </Box>
+              <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} p={4} mt={4}>
+                <Text fontSize="sm" fontWeight="bold">已有房间码？</Text>
+                <Flex gap={2} mt={2} wrap="wrap">
+                  <Input
+                    size="sm"
+                    w="220px"
+                    placeholder="输入 6 位房间码"
+                    maxLength={6}
+                    textTransform="uppercase"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  />
+                  <Button size="sm" colorPalette="teal" loading={battleLoading} onClick={joinBattleRoom}>加入对战</Button>
+                </Flex>
+              </Box>
+              {battleMsg && <Text fontSize="sm" color={badColor} mt={3}>{battleMsg}</Text>}
+              <Text fontSize="xs" color={muted} mt={4}>
+                每答对一题 10 分；双方都答完自动结算，房间保留 1 小时。
+              </Text>
+            </>
+          );
+        })()}
+
+        {view.kind === "battleRoom" && battle && (() => {
+          const room = battle.room;
+          const me = room.players[battle.playerId];
+          const oppEntry = Object.entries(room.players).find(([id]) => id !== battle.playerId);
+          const opp = oppEntry?.[1];
+          const finished = room.status === "finished";
+          const result = !opp ? "等待对手加入…" : me.score > opp.score ? "🎉 你赢了！" : me.score === opp.score ? "🤝 平局！" : "💪 再接再厉！";
+          return (
+            <>
+              <Button size="sm" variant="ghost" onClick={() => setView({ kind: "battle" })}>← 返回对战大厅</Button>
+              <Flex justifyContent="space-between" alignItems="center" gap={3} mt={1} wrap="wrap">
+                <Heading size={{ base: "lg", sm: "xl" }}>⚔️ 对战中</Heading>
+                <Badge colorPalette={finished ? "green" : room.status === "waiting" ? "gray" : "red"} variant="solid">
+                  {finished ? "已结束" : room.status === "waiting" ? "等待对手" : "进行中"}
+                </Badge>
+              </Flex>
+              <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} p={4} mt={4}>
+                <Flex justifyContent="space-between" alignItems="center" gap={3} wrap="wrap">
+                  <Box>
+                    <Text fontSize="xs" color={muted}>房间码</Text>
+                    <Text fontSize="2xl" fontWeight="bold" letterSpacing="4px">{room.code}</Text>
+                  </Box>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => { navigator.clipboard?.writeText(room.code); setBattleMsg("房间码已复制"); }}
+                  >
+                    📋 复制房间码发给同学
+                  </Button>
+                </Flex>
+              </Box>
+              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3} mt={4}>
+                {[me, opp].map((p, i) => (
+                  <Box key={i} p={4} borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={i === 0 ? { base: "red.50", _dark: "rgba(248,113,113,.1)" } : panelBg}>
+                    <Text fontWeight="bold">{p ? `${p.nickname}${i === 0 ? "（你）" : ""}` : "等待对手加入…"}</Text>
+                    <Text fontSize="3xl" fontWeight="bold" color={i === 0 ? badColor : okColor}>{p?.score || 0}</Text>
+                    <Text fontSize="xs" color={muted}>答对 {p?.correct || 0} 题 ｜ 已答 {Object.keys(p?.answers || {}).length} / {room.questions.length}</Text>
+                  </Box>
+                ))}
+              </SimpleGrid>
+              {finished && (
+                <Box mt={4} p={4} borderRadius="xl" bg={{ base: "orange.50", _dark: "rgba(251,146,60,.12)" }} textAlign="center">
+                  <Text fontSize="xl" fontWeight="bold">{result}</Text>
+                </Box>
+              )}
+              {battleMsg && <Text fontSize="xs" color={muted} mt={2}>{battleMsg}</Text>}
+              <VStack gap={3} align="stretch" mt={5}>
+                {room.questions.map((q, i) => {
+                  const picked = battleAns[i];
+                  const fb = battleFeedback[i];
+                  return (
+                    <Box key={i} p={4} borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg}>
+                      <Flex gap={2} alignItems="center">
+                        <Badge colorPalette="gray" variant="outline">{i + 1}</Badge>
+                        <Text fontWeight="bold">{q.prompt}</Text>
+                      </Flex>
+                      {q.sub && <Text fontSize="xs" color={muted} mt={1}>{q.sub}</Text>}
+                      <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2} mt={3}>
+                        {q.options.map((opt, j) => (
+                          <Button
+                            key={j}
+                            size="sm"
+                            h="auto"
+                            py={2}
+                            whiteSpace="normal"
+                            variant={picked === opt ? (fb ? "solid" : "surface") : "outline"}
+                            colorPalette={picked === opt ? (fb ? "green" : "red") : "gray"}
+                            disabled={picked !== undefined}
+                            onClick={() => answerBattleQuestion(i, opt)}
+                          >
+                            {opt}
+                          </Button>
+                        ))}
+                      </SimpleGrid>
+                      {fb !== undefined && (
+                        <Text fontSize="xs" mt={2} color={fb ? okColor : badColor}>
+                          {fb ? "✅ 本题答对 +10 分" : "❌ 本题答错"}
+                        </Text>
+                      )}
+                    </Box>
+                  );
+                })}
+              </VStack>
+              <Button size="sm" variant="ghost" mt={4} onClick={() => { setBattle(null); setView({ kind: "battle" }); }}>
+                退出房间
+              </Button>
             </>
           );
         })()}
