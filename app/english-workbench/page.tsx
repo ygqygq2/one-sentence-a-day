@@ -20,7 +20,7 @@ import {
 import EnglishLevels from "@/components/EnglishLevels";
 import WordGames, { GAME_INFO, type GameKind } from "@/components/WordGames";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
-import { ACHIEVEMENT_REWARD_POINTS, ACHIEVEMENT_TITLES, SHOP_ITEMS, buyItem, consumeItem, equipTitle, syncAchievements, type ShopItemId } from "@/lib/english-shop";
+import { ACHIEVEMENT_REWARD_POINTS, ACHIEVEMENT_TITLES, SHOP_ITEMS, buyItem, consumeItem, equipTitle, syncAchievements, titleIcon, type ShopItemId } from "@/lib/english-shop";
 import {
   LEVELS,
   addGamePoints,
@@ -1496,7 +1496,7 @@ export default function EnglishWorkbenchPage() {
                 </Text>
               )}
               {shop.activeTitle && (
-                <Text fontSize="sm" color={muted} mt={2}>当前称号：👑 {shop.activeTitle}</Text>
+                <Text fontSize="sm" color={muted} mt={2}>当前称号：{titleIcon(shop.activeTitle)} {shop.activeTitle}</Text>
               )}
               <SimpleGrid columns={{ base: 1, md: 2 }} gap={4} mt={5}>
                 {SHOP_ITEMS.map((item) => {
@@ -1580,7 +1580,7 @@ export default function EnglishWorkbenchPage() {
                 达到下方条件后自动解锁并可佩戴，花积分买不到；每解锁一个称号奖励 {ACHIEVEMENT_REWARD_POINTS} 积分，解锁进度会随战绩一起云端同步。
               </Text>
               {shop.activeTitle && (
-                <Text fontSize="sm" color={muted} mt={2}>当前称号：👑 {shop.activeTitle}</Text>
+                <Text fontSize="sm" color={muted} mt={2}>当前称号：{titleIcon(shop.activeTitle)} {shop.activeTitle}</Text>
               )}
               <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={3} mt={4}>
                 {ACHIEVEMENT_TITLES.map((t) => {

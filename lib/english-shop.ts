@@ -96,6 +96,15 @@ export function consumeItem(stats: GameStats, id: ShopItemId, n = 1): GameStats 
   return { ...stats, shop };
 }
 
+/** 称号对应的图标：商店称号 → 成就称号 → 默认皇冠 */
+export function titleIcon(title: string): string {
+  if (!title) return "👑";
+  const item = SHOP_ITEMS.find((x) => x.kind === "title" && (x.title || x.name) === title);
+  if (item) return item.icon;
+  const ach = ACHIEVEMENT_TITLES.find((t) => t.name === title);
+  return ach?.icon || "👑";
+}
+
 export function equipTitle(stats: GameStats, title: string): GameStats {
   const shop = ensureShop(stats);
   if (!shop.titles.includes(title)) return stats;

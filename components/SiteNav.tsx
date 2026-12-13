@@ -6,6 +6,7 @@ import { Box, Flex, HStack, IconButton, Link, Menu, Portal, Text } from "@chakra
 import { LuMenu } from "react-icons/lu";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BASE_PATH, isNavActive, navHref, siteNav } from "@/lib/site-nav";
+import { titleIcon } from "@/lib/english-shop";
 
 /** 顶部积分徽章：右上角常驻显示英语闯关/小游戏累计积分 */
 function PointsBadge() {
@@ -55,7 +56,11 @@ function PointsBadge() {
       color={{ base: "orange.700", _dark: "orange.200" }}
       title="英语闯关累计积分"
     >
-      {title && <Text as="span" display={{ base: "none", lg: "inline" }}>👑 {title}</Text>}
+      {title && (
+        <Text as="span" display={{ base: "none", lg: "inline" }}>
+          <Text as="span" aria-hidden="true">{titleIcon(title)}</Text> {title}
+        </Text>
+      )}
       <Text as="span" aria-hidden="true">⭐</Text>
       <Text as="span">{points}</Text>
       <Text as="span" display={{ base: "none", sm: "inline" }}>积分</Text>
