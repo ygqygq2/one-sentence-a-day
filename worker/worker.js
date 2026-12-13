@@ -58,7 +58,7 @@ export default {
         store: body.store || {},
         wrong: body.wrong || {},
         levels: body.levels || {},
-        game: body.game || { points: 0, days: [], bestStreak: 0, last: "" },
+        game: body.game || { points: 0, days: [], bestStreak: 0, last: "", shop: { items: {}, titles: [], activeTitle: "" } },
         updatedAt: new Date().toISOString(),
       };
       await env.STUDY_KV.put(key, JSON.stringify(payload));

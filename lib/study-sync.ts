@@ -20,7 +20,7 @@ export type WrongInfo = {
 };
 export type WrongMap = Record<string, Record<string, WrongInfo>>;
 
-import { EMPTY_STATS, type GameStats, type LevelRec, type LevelStore } from "./english-levels";
+import { EMPTY_STATS, ensureShop, type GameStats, type LevelRec, type LevelStore } from "./english-levels";
 
 /** 同步数据：原有过关/错题 + 闯关战绩（旧 Worker 返回缺字段时按默认值处理） */
 export type StudyData = { store: StoreMap; wrong: WrongMap; levels: LevelStore; game: GameStats };
@@ -119,11 +119,20 @@ export function mergeStudy(local: StudyData, remote: StudyData): StudyData {
 
   const lg = local.game || EMPTY_STATS;
   const rg = remote.game || EMPTY_STATS;
+  const ls = ensureShop(lg);
+  const rs = ensureShop(rg);
+  const items = { ...rs.items };
+  Object.entries(ls.items).forEach(([k, v]) => { items[k] = Math.max(v, items[k] || 0); });
   const game: GameStats = {
     points: Math.max(lg.points || 0, rg.points || 0),
     days: [...new Set([...(lg.days || []), ...(rg.days || [])])].slice(-365),
     bestStreak: Math.max(lg.bestStreak || 0, rg.bestStreak || 0),
     last: (lg.last || "") > (rg.last || "") ? lg.last : rg.last,
+    shop: {
+      items,
+      titles: [...new Set([...ls.titles, ...rs.titles])],
+      activeTitle: ls.activeTitle || rs.activeTitle,
+    },
   };
 
   return { store, wrong, levels, game };

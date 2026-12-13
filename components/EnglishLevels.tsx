@@ -32,8 +32,13 @@ type Props = {
   onStart: (id: number) => void;
   onBackToMap: () => void;
   onExit: () => void;
-  onFinish: (id: number, correct: number, total: number, questions: Question[], results: boolean[]) => void;
+  onFinish: (id: number, correct: number, total: number, questions: Question[], results: boolean[], skipped: number) => void;
   speak: (text: string) => void;
+  hintCards: number;
+  skipCards: number;
+  pointsMultiplier?: number;
+  onUseHint: () => void;
+  onUseSkip: () => void;
 };
 
 const muted = { base: "gray.600", _dark: "gray.400" } as const;
@@ -58,6 +63,11 @@ export default function EnglishLevels({
   onExit,
   onFinish,
   speak,
+  hintCards,
+  skipCards,
+  pointsMultiplier = 1,
+  onUseHint,
+  onUseSkip,
 }: Props) {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [idx, setIdx] = useState(0);
@@ -65,6 +75,9 @@ export default function EnglishLevels({
   const [typed, setTyped] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; answer: string } | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
+  const [skipped, setSkipped] = useState(0);
+  const [finishMultiplier, setFinishMultiplier] = useState(1);
+  const [hintRevealed, setHintRevealed] = useState(false);
   const [left, setLeft] = useState(20);
   const [done, setDone] = useState(false);
   const sentRef = useRef(false);
@@ -80,6 +93,9 @@ export default function EnglishLevels({
     setTyped("");
     setFeedback(null);
     setResults([]);
+    setSkipped(0);
+    setFinishMultiplier(1);
+    setHintRevealed(false);
     setLeft(levelInfo(unit, activeLevel).seconds);
     setDone(false);
     sentRef.current = false;
@@ -114,8 +130,9 @@ export default function EnglishLevels({
   finishRef.current = () => {
     if (activeLevel === null || sentRef.current) return;
     sentRef.current = true;
+    setFinishMultiplier(pointsMultiplier);
     const correct = results.filter(Boolean).length;
-    onFinish(activeLevel, correct, questions.length, questions, results);
+    onFinish(activeLevel, correct, questions.length, questions, results, skipped);
   };
   useEffect(() => {
     if (done) finishRef.current();
@@ -126,6 +143,7 @@ export default function EnglishLevels({
       setIdx(idx + 1);
       setTyped("");
       setFeedback(null);
+      setHintRevealed(false);
       setLeft(lv?.seconds ?? 20);
     } else {
       setDone(true);
@@ -190,7 +208,7 @@ export default function EnglishLevels({
 
   /* ---------------- 结算 ---------------- */
   if (done) {
-    const correct = results.filter(Boolean).length;
+    const correct = Math.max(0, results.filter(Boolean).length - skipped);
     const stars = starsOf(correct, questions.length);
     return (
       <>
@@ -212,7 +230,9 @@ export default function EnglishLevels({
             {"★".repeat(stars)}{"☆".repeat(3 - stars)}
           </Text>
           <Text mt={3} color={muted}>
-            答对 <b>{correct}</b> / {questions.length} 题 ｜ 获得 <b>{pointsOf(correct, stars)}</b> 积分
+            答对 <b>{correct}</b> / {questions.length} 题 ｜ 获得 <b>{pointsOf(correct, stars) * finishMultiplier}</b> 积分
+            {finishMultiplier > 1 && " ⚡ 双倍卡已生效"}
+            {skipped > 0 && ` ｜ 免答跳过 ${skipped} 题（不计分）`}
           </Text>
           <Flex gap={3} mt={6} justifyContent="center" wrap="wrap">
             <Button colorPalette="teal" onClick={() => onStart(lv.id)}>🔁 再挑战一次</Button>
@@ -284,7 +304,39 @@ export default function EnglishLevels({
             </SimpleGrid>
           )}
 
-          {q.hint && !feedback && <Text fontSize="xs" color={muted} mt={3}>提示：{q.hint}</Text>}
+          {q.hint && !feedback && (hintRevealed
+            ? <Text fontSize="xs" color="orange.500" mt={3} fontWeight="bold">💡 提示：{q.hint}</Text>
+            : (
+              <Button
+                size="xs"
+                variant="outline"
+                colorPalette="orange"
+                mt={3}
+                disabled={hintCards <= 0}
+                onClick={() => { setHintRevealed(true); onUseHint(); }}
+              >
+                💡 用提示卡（剩 {hintCards} 张）
+              </Button>
+            )
+          )}
+          {!feedback && (
+            <Flex justifyContent="flex-end" mt={3}>
+              <Button
+                size="xs"
+                variant="ghost"
+                colorPalette="orange"
+                disabled={skipCards <= 0}
+                onClick={() => {
+                  setFeedback({ ok: true, answer: q.answer });
+                  setResults((prev) => [...prev, true]);
+                  setSkipped((v) => v + 1);
+                  onUseSkip();
+                }}
+              >
+                🎫 免答跳过（剩 {skipCards} 张）
+              </Button>
+            </Flex>
+          )}
           {feedback && (
             <Box mt={5} p={3} borderRadius="lg" bg={feedback.ok ? "green.50" : "red.50"} _dark={{ bg: feedback.ok ? "rgba(74,222,128,.12)" : "rgba(248,113,113,.12)" }}>
               <Text fontWeight="bold" color={feedback.ok ? "green.600" : "red.600"}>

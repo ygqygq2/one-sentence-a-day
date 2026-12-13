@@ -10,17 +10,26 @@ import { BASE_PATH, isNavActive, navHref, siteNav } from "@/lib/site-nav";
 /** 顶部积分徽章：右上角常驻显示英语闯关/小游戏累计积分 */
 function PointsBadge() {
   const [points, setPoints] = useState<number | null>(null);
+  const [title, setTitle] = useState("");
 
   useEffect(() => {
     const read = () => {
       try {
         const raw = localStorage.getItem("engwb_stats_v1");
-        setPoints(raw ? (JSON.parse(raw) as { points?: number }).points || 0 : 0);
+        const s = raw ? (JSON.parse(raw) as { points?: number; shop?: { activeTitle?: string } }) : null;
+        setPoints(s?.points || 0);
+        setTitle(s?.shop?.activeTitle || "");
       } catch {
         setPoints(0);
+        setTitle("");
       }
     };
-    const onPoints = (e: Event) => setPoints((e as CustomEvent<number>).detail || 0);
+    const onPoints = (e: Event) => {
+      const d = (e as CustomEvent<number | { points: number; title?: string }>).detail;
+      if (typeof d === "number") { setPoints(d || 0); return; }
+      setPoints(d?.points || 0);
+      setTitle(d?.title || "");
+    };
     read();
     window.addEventListener("engwb:points", onPoints);
     window.addEventListener("storage", read);
@@ -46,6 +55,7 @@ function PointsBadge() {
       color={{ base: "orange.700", _dark: "orange.200" }}
       title="英语闯关累计积分"
     >
+      {title && <Text as="span" display={{ base: "none", lg: "inline" }}>👑 {title}</Text>}
       <Text as="span" aria-hidden="true">⭐</Text>
       <Text as="span">{points}</Text>
       <Text as="span" display={{ base: "none", sm: "inline" }}>积分</Text>

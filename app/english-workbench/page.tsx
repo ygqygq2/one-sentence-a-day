@@ -20,9 +20,11 @@ import {
 import EnglishLevels from "@/components/EnglishLevels";
 import WordGames, { GAME_INFO, type GameKind } from "@/components/WordGames";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
+import { SHOP_ITEMS, buyItem, consumeItem, equipTitle, type ShopItemId } from "@/lib/english-shop";
 import {
   LEVELS,
   addGamePoints,
+  ensureShop,
   applyLevelResult,
   clearedInUnit,
   loadLevels,
@@ -55,6 +57,7 @@ type View =
   | { kind: "levelPlay"; matId: string; uid: string; level: number }
   | { kind: "games" }
   | { kind: "gamePlay"; matId: string; uid: string; game: GameKind }
+  | { kind: "shop" }
   | { kind: "wrong"; matId: string }
   | { kind: "random" }
   | { kind: "stats" };
@@ -240,6 +243,8 @@ export default function EnglishWorkbenchPage() {
   const [levels, setLevels] = useState<LevelStore>({});
   const [game, setGame] = useState<GameStats>({ points: 0, days: [], bestStreak: 0, last: "" });
   const [gameCfg, setGameCfg] = useState({ matId: MATERIALS[0].id, uid: "all" });
+  const [doubleActive, setDoubleActive] = useState(false);
+  const [shopMsg, setShopMsg] = useState("");
 
   /* 侧栏折叠：默认只展开当前教材所在的「学段 → 年级」链路，其余收缩 */
   const [openStage, setOpenStage] = useState<Material["stage"] | null>(MATERIALS[0].stage);
@@ -316,8 +321,10 @@ export default function EnglishWorkbenchPage() {
   useEffect(() => { if (ready) saveLevels(levels); }, [levels, ready]);
   useEffect(() => { if (ready) saveStats(game); }, [game, ready]);
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("engwb:points", { detail: game.points }));
-  }, [game.points]);
+    window.dispatchEvent(new CustomEvent("engwb:points", {
+      detail: { points: game.points, title: ensureShop(game).activeTitle },
+    }));
+  }, [game.points, game.shop?.activeTitle]);
 
   /* 学习数据变化后防抖推送到云端 */
   useEffect(() => {
@@ -433,12 +440,19 @@ export default function EnglishWorkbenchPage() {
   };
 
   /* ---- 闯关结算：写星级/积分，答对的词与句型自动记过关 ---- */
-  const finishLevel = (id: number, correct: number, total: number, questions: Question[], results: boolean[]) => {
+  const finishLevel = (id: number, correct: number, total: number, questions: Question[], results: boolean[], skipped = 0) => {
     if (view.kind !== "levelPlay") return;
     const { matId, uid } = view;
-    const res = applyLevelResult(levels, game, matId, uid, id, correct, total);
+    const scored = Math.max(0, correct - skipped);
+    const res = applyLevelResult(levels, game, matId, uid, id, scored, total);
+    let nextStats = res.stats;
+    if (doubleActive) {
+      nextStats = addGamePoints(nextStats, res.earned);
+      nextStats = consumeItem(nextStats, "double");
+      setDoubleActive(false);
+    }
     setLevels(res.levels);
-    setGame(res.stats);
+    setGame(nextStats);
     questions.forEach((q, i) => {
       if (results[i] && (q.key.startsWith("v") || q.key.startsWith("s"))) setPass(matId, uid, q.key, true);
     });
@@ -788,12 +802,14 @@ export default function EnglishWorkbenchPage() {
   /* ---- 移动端视图切换 ---- */
   const mobileViewValue =
     view.kind === "stats" ? "tool:stats"
-      : view.kind === "games" || view.kind === "gamePlay" ? "tool:games"
+      : view.kind === "shop" ? "tool:shop"
+        : view.kind === "games" || view.kind === "gamePlay" ? "tool:games"
         : view.kind === "random" ? "tool:random"
         : view.kind === "wrong" ? "tool:wrong"
           : `mat:${(view as { matId?: string }).matId || MATERIALS[0].id}`;
   const changeMobileView = (v: string) => {
     if (v === "tool:stats") setView({ kind: "stats" });
+    else if (v === "tool:shop") setView({ kind: "shop" });
     else if (v === "tool:games") setView({ kind: "games" });
     else if (v === "tool:random") setView({ kind: "random" });
     else if (v === "tool:wrong") setView({ kind: "wrong", matId: currentMat.id });
@@ -866,6 +882,15 @@ export default function EnglishWorkbenchPage() {
               🎯 单词游戏
             </Button>
             <Button
+              w="full" size="sm" justifyContent="space-between"
+              variant={view.kind === "shop" ? "subtle" : "ghost"}
+              colorPalette={view.kind === "shop" ? "orange" : "gray"}
+              onClick={() => setView({ kind: "shop" })}
+            >
+              <Text as="span" textAlign="left" flex="1">🛒 积分商店</Text>
+              <Text as="span" fontSize="11px" color="orange.500">⭐ {game.points}</Text>
+            </Button>
+            <Button
               w="full" size="sm" justifyContent="flex-start"
               variant={toolActive("random") ? "subtle" : "ghost"}
               colorPalette={toolActive("random") ? "teal" : "gray"}
@@ -912,6 +937,7 @@ export default function EnglishWorkbenchPage() {
               ))}
               <option value="tool:wrong">📕 错题本</option>
               <option value="tool:games">🎯 单词游戏</option>
+              <option value="tool:shop">🛒 积分商店</option>
               <option value="tool:random">🎲 随机测验</option>
               <option value="tool:stats">📈 学习统计</option>
             </NativeSelect.Field>
@@ -1220,6 +1246,11 @@ export default function EnglishWorkbenchPage() {
               onExit={() => setView({ kind: "unit", matId: currentMat.id, uid: u.id })}
               onFinish={finishLevel}
               speak={speak}
+              hintCards={ensureShop(game).items.hint || 0}
+              skipCards={ensureShop(game).items.skip || 0}
+              pointsMultiplier={doubleActive ? 2 : 1}
+              onUseHint={() => setGame((g) => consumeItem(g, "hint"))}
+              onUseSkip={() => setGame((g) => consumeItem(g, "skip"))}
             />
           );
         })()}
@@ -1290,7 +1321,12 @@ export default function EnglishWorkbenchPage() {
               kind={view.game}
               words={gameWords}
               speak={speak}
-              onFinish={(points) => setGame((g) => addGamePoints(g, points))}
+              onFinish={(points) => {
+                if (doubleActive) {
+                  setGame((g) => consumeItem(addGamePoints(g, points), "double"));
+                  setDoubleActive(false);
+                } else setGame((g) => addGamePoints(g, points));
+              }}
               onExit={() => setView({ kind: "games" })}
             />
           </>
@@ -1300,6 +1336,93 @@ export default function EnglishWorkbenchPage() {
             <Text mt={5} color={muted}>这个范围还没有单词，换一本教材或单元试试。</Text>
           </>
         ))}
+
+        {/* ===== 积分商店 ===== */}
+        {view.kind === "shop" && (() => {
+          const shop = ensureShop(game);
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 积分商店</Text>
+              <Flex justifyContent="space-between" alignItems="center" gap={3} mt={1} wrap="wrap">
+                <Heading size={{ base: "lg", sm: "xl" }}>🛒 积分商店</Heading>
+                <Badge colorPalette="orange" variant="solid" fontSize="sm" px={3} py={1}>
+                  ⭐ {game.points} 积分
+                </Badge>
+              </Flex>
+              <Text fontSize="sm" color={muted} mt={1}>
+                用闯关和小游戏赚的积分兑换道具；道具可在关卡里直接使用，购买后会同步到云端。
+              </Text>
+              {shopMsg && <Text fontSize="sm" color={shopMsg === "兑换成功" ? okColor : badColor} mt={2}>{shopMsg}</Text>}
+              {doubleActive && (
+                <Text fontSize="sm" color="orange.500" mt={2} fontWeight="bold">
+                  ⚡ 双倍积分已激活，下一关或下一局游戏生效
+                </Text>
+              )}
+              {shop.activeTitle && (
+                <Text fontSize="sm" color={muted} mt={2}>当前称号：👑 {shop.activeTitle}</Text>
+              )}
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap={4} mt={5}>
+                {SHOP_ITEMS.map((item) => {
+                  const isTitle = item.kind === "title";
+                  const hasTitle = isTitle && shop.titles.includes(item.title || item.name);
+                  const owned = isTitle
+                    ? (hasTitle ? "已拥有" : "未拥有")
+                    : `${shop.items[item.id] || 0} 张`;
+                  return (
+                    <Box key={item.id} p={5} borderWidth="1px" borderColor={borderC} borderRadius="2xl" bg={panelBg} shadow="sm">
+                      <Flex justifyContent="space-between" alignItems="flex-start" gap={3}>
+                        <Text fontSize="3xl" lineHeight="1">{item.icon}</Text>
+                        <Badge colorPalette="orange" variant="subtle">⭐ {item.price}</Badge>
+                      </Flex>
+                      <Heading size="md" mt={3}>{item.name}</Heading>
+                      <Text fontSize="sm" color={muted} mt={2} minH="40px">{item.desc}</Text>
+                      <Flex gap={2} mt={4} wrap="wrap" alignItems="center">
+                        <Button
+                          size="sm"
+                          colorPalette="orange"
+                          disabled={game.points < item.price || (isTitle && hasTitle)}
+                          onClick={() => {
+                            const r = buyItem(game, item.id);
+                            setGame(r.stats);
+                            setShopMsg(r.msg);
+                          }}
+                        >
+                          {isTitle && hasTitle ? "已兑换" : "兑换"}
+                        </Button>
+                        <Text fontSize="xs" color={muted}>持有：{owned}</Text>
+                        {item.id === "double" && (shop.items.double || 0) > 0 && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            colorPalette="orange"
+                            onClick={() => {
+                              setGame((g) => consumeItem(g, "double"));
+                              setDoubleActive(true);
+                              setShopMsg("双倍积分已激活");
+                            }}
+                          >
+                            使用（激活下次）
+                          </Button>
+                        )}
+                        {isTitle && hasTitle && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={shop.activeTitle === (item.title || item.name)}
+                            onClick={() => setGame((g) => equipTitle(g, item.title || item.name))}
+                          >
+                            {shop.activeTitle === (item.title || item.name) ? "佩戴中" : "佩戴"}
+                          </Button>
+                        )}
+                      </Flex>
+                    </Box>
+                  );
+                })}
+              </SimpleGrid>
+              <Button size="sm" variant="ghost" mt={5} onClick={() => setView({ kind: "stats" })}>📈 查看战绩</Button>
+            </>
+          );
+        })()}
 
         {/* ===== 错题本 ===== */}
         {view.kind === "wrong" && (() => {

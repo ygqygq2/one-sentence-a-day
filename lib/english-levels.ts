@@ -67,6 +67,7 @@ export function makeQuestions(u: Unit, id: number): Question[] {
         sub: s.cn,
         answer,
         options: [],
+        hint: `${answer.charAt(0)} · ${answer.length} 个字母`,
       };
     }).filter((q) => q.answer);
   }
@@ -119,8 +120,16 @@ export function pointsOf(correct: number, stars: number) {
 /* ---------------- 本地存档 ---------------- */
 export type LevelRec = { stars: number; best: number; last: string };
 export type LevelStore = Record<string, Record<string, Record<string, LevelRec>>>;
-export type GameStats = { points: number; days: string[]; bestStreak: number; last: string };
-export const EMPTY_STATS: GameStats = { points: 0, days: [], bestStreak: 0, last: "" };
+export type ShopState = { items: Record<string, number>; titles: string[]; activeTitle: string };
+export type GameStats = { points: number; days: string[]; bestStreak: number; last: string; shop?: ShopState };
+export const EMPTY_SHOP: ShopState = { items: {}, titles: [], activeTitle: "" };
+export const EMPTY_STATS: GameStats = { points: 0, days: [], bestStreak: 0, last: "", shop: EMPTY_SHOP };
+/** 兼容旧存档：没有 shop 字段时补默认值 */
+export const ensureShop = (stats: GameStats): ShopState => ({
+  items: { ...(stats.shop?.items || {}) },
+  titles: [...(stats.shop?.titles || [])],
+  activeTitle: stats.shop?.activeTitle || "",
+});
 
 const LEVEL_KEY = "engwb_levels_v1";
 const STATS_KEY = "engwb_stats_v1";
@@ -136,7 +145,10 @@ function load<T>(key: string, fallback: T): T {
 }
 
 export const loadLevels = () => load<LevelStore>(LEVEL_KEY, {});
-export const loadStats = () => load<GameStats>(STATS_KEY, { points: 0, days: [], bestStreak: 0, last: "" });
+export const loadStats = (): GameStats => {
+  const s = load<GameStats>(STATS_KEY, EMPTY_STATS);
+  return { ...s, shop: ensureShop(s) };
+};
 export const saveLevels = (v: LevelStore) => localStorage.setItem(LEVEL_KEY, JSON.stringify(v));
 export const saveStats = (v: GameStats) => localStorage.setItem(STATS_KEY, JSON.stringify(v));
 
@@ -190,6 +202,7 @@ export function applyLevelResult(
     days,
     bestStreak: Math.max(stats.bestStreak, streak),
     last: day,
+    shop: ensureShop(stats),
   };
   return { levels: nextLevels, stats: nextStats, stars, earned, streak };
 }
@@ -203,6 +216,7 @@ export function addGamePoints(stats: GameStats, points: number, now = new Date()
     days,
     bestStreak: Math.max(stats.bestStreak, streakOf(days, now)),
     last: day,
+    shop: ensureShop(stats),
   };
 }
 
