@@ -1113,6 +1113,10 @@ export default function EnglishWorkbenchPage() {
                     <Box
                       key={u.id}
                       as="button"
+                      display="flex"
+                      flexDirection="column"
+                      justifyContent="flex-start"
+                      alignItems="stretch"
                       p={0}
                       overflow="hidden"
                       textAlign="left"
@@ -1126,7 +1130,7 @@ export default function EnglishWorkbenchPage() {
                       onClick={() => setView({ kind: "unit", matId: m.id, uid: u.id })}
                     >
                       {/* 封面：渐变底 + 装饰圆 + 词数角标，封面内显示单元名与总词数 */}
-                      <Box position="relative" aspectRatio="16/10" bg={cv.bg} overflow="hidden">
+                      <Box position="relative" flexShrink={0} aspectRatio="16/10" bg={cv.bg} overflow="hidden">
                         <Box position="absolute" top="-45%" right="-25%" w="85%" h="150%" borderRadius="full" bg="whiteAlpha.200" />
                         <Box position="absolute" bottom="-55%" left="-20%" w="60%" h="100%" borderRadius="full" bg="whiteAlpha.100" />
                         <Text position="absolute" right={2} bottom="-10px" fontSize="58px" lineHeight="1" opacity={0.4} aria-hidden="true">
@@ -1151,7 +1155,7 @@ export default function EnglishWorkbenchPage() {
                           </Text>
                         </Box>
                       </Box>
-                      <Box px={3} py={2.5}>
+                      <Box px={3} py={2.5} flex="1">
                         <Text fontSize="sm" fontWeight="medium" lineClamp={1}>{u.title} · {u.en}</Text>
                         <Flex justifyContent="space-between" alignItems="center" gap={2} mt={1}>
                           <Text fontSize="11px" color={muted} truncate>{m.grade || STAGE_LABEL[m.stage]}</Text>
