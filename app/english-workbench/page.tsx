@@ -73,6 +73,9 @@ type QuizQ = { prompt: string; answer: string; type: string };
 /* =================常量与纯函数================= */
 const STORE_KEY = "engwb_progress_v1";
 const WRONG_KEY = "engwb_wrong_v1";
+/* AI 对战结算：胜利加分、失败减分（平局不变） */
+const BATTLE_WIN_POINTS = 100;
+const BATTLE_LOSE_POINTS = 20;
 
 const TEST_META: Record<TestMode, { title: string; sub: string }> = {
   write: { title: "🔤 单词默写", sub: "看中文，写英文" },
@@ -257,6 +260,7 @@ export default function EnglishWorkbenchPage() {
   const [battleAns, setBattleAns] = useState<Record<number, string>>({});
   const [battleFeedback, setBattleFeedback] = useState<Record<number, boolean>>({});
   const [battleRevealed, setBattleRevealed] = useState(0);
+  const battleSettledRef = useRef(false);
 
   /* 侧栏折叠：默认只展开当前教材所在的「学段 → 年级」链路，其余收缩 */
   const [openStage, setOpenStage] = useState<Material["stage"] | null>(MATERIALS[0].stage);
@@ -356,6 +360,18 @@ export default function EnglishWorkbenchPage() {
     }, 1100);
     return () => clearInterval(t);
   }, [battle]);
+
+  /* AI 对战结算：双方答完后按胜负加减积分，每局只结算一次 */
+  useEffect(() => {
+    if (!battle || battleSettledRef.current) return;
+    const total = battle.questions.length;
+    if (Object.keys(battleAns).length < total || battleRevealed < total) return;
+    battleSettledRef.current = true;
+    const myScore = Object.values(battleFeedback).filter(Boolean).length;
+    const aiScore = battle.aiCorrect.filter(Boolean).length;
+    const delta = myScore > aiScore ? BATTLE_WIN_POINTS : myScore < aiScore ? -BATTLE_LOSE_POINTS : 0;
+    if (delta !== 0) setGame((g) => addGamePoints(g, delta));
+  }, [battle, battleAns, battleFeedback, battleRevealed]);
 
   /* 学习数据变化后防抖推送到云端 */
   useEffect(() => {
@@ -509,6 +525,7 @@ export default function EnglishWorkbenchPage() {
     setBattleAns({});
     setBattleFeedback({});
     setBattleRevealed(0);
+    battleSettledRef.current = false;
     setBattleMsg("");
     setView({ kind: "battleRoom" });
   };
@@ -1578,7 +1595,7 @@ export default function EnglishWorkbenchPage() {
               </Box>
               {battleMsg && <Text fontSize="sm" color={badColor} mt={3}>{battleMsg}</Text>}
               <Text fontSize="xs" color={muted} mt={4}>
-                每答对一题 10 分；AI 的难度随题号由低到高，越往后越不容易拉开差距。
+                每答对一题 10 分；AI 的难度随题号由低到高，越往后越不容易拉开差距。战胜 AI 积分 +{BATTLE_WIN_POINTS}，输了 -{BATTLE_LOSE_POINTS}，平局不变。
               </Text>
             </>
           );
@@ -1615,11 +1632,21 @@ export default function EnglishWorkbenchPage() {
                   <Text fontSize="xs" color={muted}>答对 {aiCorrect} 题 ｜ 已答 {aiAnswered} / {qs.length}</Text>
                 </Box>
               </SimpleGrid>
-              {finished && (
-                <Box mt={4} p={4} borderRadius="xl" bg={{ base: "orange.50", _dark: "rgba(251,146,60,.12)" }} textAlign="center">
-                  <Text fontSize="xl" fontWeight="bold">{result}</Text>
-                </Box>
-              )}
+              {finished && (() => {
+                const myHits = Object.values(battleFeedback).filter(Boolean).length;
+                const aiHits = battle.aiCorrect.filter(Boolean).length;
+                const delta = myHits > aiHits ? BATTLE_WIN_POINTS : myHits < aiHits ? -BATTLE_LOSE_POINTS : 0;
+                return (
+                  <Box mt={4} p={4} borderRadius="xl" bg={{ base: "orange.50", _dark: "rgba(251,146,60,.12)" }} textAlign="center">
+                    <Text fontSize="xl" fontWeight="bold">{result}</Text>
+                    {delta !== 0 && (
+                      <Text fontSize="sm" color={delta > 0 ? okColor : badColor} mt={1} fontWeight="bold">
+                        积分 {delta > 0 ? `+${delta}` : delta}
+                      </Text>
+                    )}
+                  </Box>
+                );
+              })()}
               <VStack gap={3} align="stretch" mt={5}>
                 {qs.map((q, i) => {
                   const picked = battleAns[i];
