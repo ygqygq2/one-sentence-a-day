@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Badge,
   Box,
@@ -59,6 +59,7 @@ type View =
   | { kind: "games" }
   | { kind: "gamePlay"; matId: string; uid: string; game: GameKind }
   | { kind: "shop" }
+  | { kind: "achievements" }
   | { kind: "battle" }
   | { kind: "battleRoom" }
   | { kind: "wrong"; matId: string }
@@ -288,6 +289,19 @@ export default function EnglishWorkbenchPage() {
     }
   };
   const toggleGroup = (key: string) => setOpenGroup((prev) => (prev === key ? null : key));
+
+  /* 复习工具分组折叠：进入某个工具时自动展开它所在的分组 */
+  const [openToolGroup, setOpenToolGroup] = useState<string | null>(null);
+  const toolGroupOf = (kind: View["kind"]): string | null => {
+    if (kind === "wrong" || kind === "random") return "practice";
+    if (kind === "games" || kind === "gamePlay" || kind === "battle" || kind === "battleRoom") return "game";
+    if (kind === "shop" || kind === "achievements" || kind === "stats") return "growth";
+    return null;
+  };
+  useEffect(() => {
+    const g = toolGroupOf(view.kind);
+    if (g) setOpenToolGroup(g);
+  }, [view.kind]);
 
   /* 云端同步 */
   const deviceIdRef = useRef("");
@@ -855,6 +869,31 @@ export default function EnglishWorkbenchPage() {
 
   const toolActive = (kind: View["kind"]) => view.kind === kind;
 
+  /* 复习工具分组：练习 / 游戏 / 成长，进入工具时所在分组自动展开 */
+  type ToolPalette = "gray" | "red" | "teal" | "purple" | "orange";
+  type ToolItem = { key: string; label: string; icon: string; palette: ToolPalette; active: boolean; extra?: ReactNode; onClick: () => void };
+  const toolGroups: { key: string; label: string; items: ToolItem[] }[] = [
+    {
+      key: "practice", label: "📝 练习", items: [
+        { key: "wrong", label: "错题本", icon: "📕", palette: "red", active: toolActive("wrong"), extra: <Text as="span" fontSize="11px" color={wrongCount(wrong) ? badColor : muted}>{wrongCount(wrong)}</Text>, onClick: () => setView({ kind: "wrong", matId: currentMat.id }) },
+        { key: "random", label: "随机测验", icon: "🎲", palette: "teal", active: toolActive("random"), onClick: () => setView({ kind: "random" }) },
+      ],
+    },
+    {
+      key: "game", label: "🎮 游戏", items: [
+        { key: "games", label: "单词游戏", icon: "🎯", palette: "teal", active: view.kind === "games" || view.kind === "gamePlay", onClick: () => setView({ kind: "games" }) },
+        { key: "battle", label: "AI 对战", icon: "🤖", palette: "purple", active: view.kind === "battle" || view.kind === "battleRoom", onClick: () => setView({ kind: "battle" }) },
+      ],
+    },
+    {
+      key: "growth", label: "📊 成长", items: [
+        { key: "shop", label: "积分商店", icon: "🛒", palette: "orange", active: toolActive("shop"), extra: <Text as="span" fontSize="11px" color="orange.500">⭐ {game.points}</Text>, onClick: () => setView({ kind: "shop" }) },
+        { key: "achievements", label: "成就称号", icon: "🏅", palette: "orange", active: toolActive("achievements"), onClick: () => setView({ kind: "achievements" }) },
+        { key: "stats", label: "学习统计", icon: "📈", palette: "teal", active: toolActive("stats"), onClick: () => setView({ kind: "stats" }) },
+      ],
+    },
+  ];
+
   /* 折叠分组标题：level 1 = 学段，level 2 = 年级/类别 */
   const navHeader = (label: string, count: number, open: boolean, onClick: () => void, level: 1 | 2) => (
     <Button
@@ -881,14 +920,16 @@ export default function EnglishWorkbenchPage() {
   const mobileViewValue =
     view.kind === "stats" ? "tool:stats"
       : view.kind === "shop" ? "tool:shop"
-        : view.kind === "battle" || view.kind === "battleRoom" ? "tool:battle"
-        : view.kind === "games" || view.kind === "gamePlay" ? "tool:games"
-        : view.kind === "random" ? "tool:random"
-        : view.kind === "wrong" ? "tool:wrong"
-          : `mat:${(view as { matId?: string }).matId || MATERIALS[0].id}`;
+        : view.kind === "achievements" ? "tool:achievements"
+          : view.kind === "battle" || view.kind === "battleRoom" ? "tool:battle"
+            : view.kind === "games" || view.kind === "gamePlay" ? "tool:games"
+              : view.kind === "random" ? "tool:random"
+                : view.kind === "wrong" ? "tool:wrong"
+                  : `mat:${(view as { matId?: string }).matId || MATERIALS[0].id}`;
   const changeMobileView = (v: string) => {
     if (v === "tool:stats") setView({ kind: "stats" });
     else if (v === "tool:shop") setView({ kind: "shop" });
+    else if (v === "tool:achievements") setView({ kind: "achievements" });
     else if (v === "tool:battle") setView({ kind: "battle" });
     else if (v === "tool:games") setView({ kind: "games" });
     else if (v === "tool:random") setView({ kind: "random" });
@@ -944,56 +985,43 @@ export default function EnglishWorkbenchPage() {
         <Box flexShrink={0} borderTopWidth="1px" borderColor={borderC} pt={3} mt={2}>
           <Text fontSize="10.5px" color={muted} letterSpacing="wider" px={1} mb={1}>🛠️ 复习工具</Text>
           <Box>
-            <Button
-              w="full" size="sm" justifyContent="space-between"
-              variant={toolActive("wrong") ? "subtle" : "ghost"}
-              colorPalette={toolActive("wrong") ? "red" : "gray"}
-              onClick={() => setView({ kind: "wrong", matId: currentMat.id })}
-            >
-              <Text as="span" textAlign="left" flex="1">📕 错题本</Text>
-              <Text as="span" fontSize="11px" color={wrongCount(wrong) ? badColor : muted}>{wrongCount(wrong)}</Text>
-            </Button>
-            <Button
-              w="full" size="sm" justifyContent="flex-start"
-              variant={view.kind === "games" || view.kind === "gamePlay" ? "subtle" : "ghost"}
-              colorPalette={view.kind === "games" || view.kind === "gamePlay" ? "teal" : "gray"}
-              onClick={() => setView({ kind: "games" })}
-            >
-              🎯 单词游戏
-            </Button>
-            <Button
-              w="full" size="sm" justifyContent="space-between"
-              variant={view.kind === "shop" ? "subtle" : "ghost"}
-              colorPalette={view.kind === "shop" ? "orange" : "gray"}
-              onClick={() => setView({ kind: "shop" })}
-            >
-              <Text as="span" textAlign="left" flex="1">🛒 积分商店</Text>
-              <Text as="span" fontSize="11px" color="orange.500">⭐ {game.points}</Text>
-            </Button>
-            <Button
-              w="full" size="sm" justifyContent="flex-start"
-              variant={view.kind === "battle" || view.kind === "battleRoom" ? "subtle" : "ghost"}
-              colorPalette={view.kind === "battle" || view.kind === "battleRoom" ? "purple" : "gray"}
-              onClick={() => setView({ kind: "battle" })}
-            >
-              🤖 AI 对战
-            </Button>
-            <Button
-              w="full" size="sm" justifyContent="flex-start"
-              variant={toolActive("random") ? "subtle" : "ghost"}
-              colorPalette={toolActive("random") ? "teal" : "gray"}
-              onClick={() => setView({ kind: "random" })}
-            >
-              🎲 随机测验
-            </Button>
-            <Button
-              w="full" size="sm" justifyContent="flex-start"
-              variant={toolActive("stats") ? "subtle" : "ghost"}
-              colorPalette={toolActive("stats") ? "teal" : "gray"}
-              onClick={() => setView({ kind: "stats" })}
-            >
-              📈 学习统计
-            </Button>
+            {toolGroups.map((grp) => {
+              const open = openToolGroup === grp.key;
+              const hasActive = grp.items.some((it) => it.active);
+              return (
+                <Box key={grp.key} mb={0.5}>
+                  <Button
+                    w="full" size="sm" variant="ghost" colorPalette="gray"
+                    justifyContent="space-between" pl={1} pr={1}
+                    fontSize="xs"
+                    fontWeight={hasActive ? "semibold" : "normal"}
+                    aria-expanded={open}
+                    onClick={() => setOpenToolGroup(open ? null : grp.key)}
+                  >
+                    <Text as="span" flex="1" textAlign="left" truncate>
+                      <Text as="span" mr={1} color={muted}>{open ? "▾" : "▸"}</Text>{grp.label}
+                    </Text>
+                    <Text as="span" fontSize="10px" color={muted} flexShrink={0} ml={2}>{grp.items.length} 项</Text>
+                  </Button>
+                  {open && (
+                    <Box ml={2} pl={1} borderLeftWidth="1px" borderColor={borderC}>
+                      {grp.items.map((it) => (
+                        <Button
+                          key={it.key}
+                          w="full" size="sm" justifyContent="space-between"
+                          variant={it.active ? "subtle" : "ghost"}
+                          colorPalette={it.active ? it.palette : "gray"}
+                          onClick={it.onClick}
+                        >
+                          <Text as="span" textAlign="left" flex="1">{it.icon} {it.label}</Text>
+                          {it.extra ?? null}
+                        </Button>
+                      ))}
+                    </Box>
+                  )}
+                </Box>
+              );
+            })}
           </Box>
 
           {STUDY_SYNC_URL ? (
@@ -1023,12 +1051,19 @@ export default function EnglishWorkbenchPage() {
                   )))}
                 </optgroup>
               ))}
-              <option value="tool:wrong">📕 错题本</option>
-              <option value="tool:games">🎯 单词游戏</option>
-              <option value="tool:shop">🛒 积分商店</option>
-              <option value="tool:battle">🤖 AI 对战</option>
-              <option value="tool:random">🎲 随机测验</option>
-              <option value="tool:stats">📈 学习统计</option>
+              <optgroup label="复习工具 · 练习">
+                <option value="tool:wrong">📕 错题本</option>
+                <option value="tool:random">🎲 随机测验</option>
+              </optgroup>
+              <optgroup label="复习工具 · 游戏">
+                <option value="tool:games">🎯 单词游戏</option>
+                <option value="tool:battle">🤖 AI 对战</option>
+              </optgroup>
+              <optgroup label="复习工具 · 成长">
+                <option value="tool:shop">🛒 积分商店</option>
+                <option value="tool:achievements">🏅 成就称号</option>
+                <option value="tool:stats">📈 学习统计</option>
+              </optgroup>
             </NativeSelect.Field>
             <NativeSelect.Indicator />
           </NativeSelect.Root>
@@ -1508,12 +1543,33 @@ export default function EnglishWorkbenchPage() {
                   );
                 })}
               </SimpleGrid>
+              <Flex gap={3} mt={5} wrap="wrap">
+                <Button size="sm" variant="outline" onClick={() => setView({ kind: "achievements" })}>🏅 成就称号</Button>
+                <Button size="sm" variant="ghost" onClick={() => setView({ kind: "stats" })}>📈 查看战绩</Button>
+              </Flex>
+            </>
+          );
+        })()}
 
-              <Heading size="md" mt={7}>🏅 成就称号（完成任务解锁 · 不可兑换）</Heading>
+        {/* ===== 成就称号 ===== */}
+        {view.kind === "achievements" && (() => {
+          const shop = ensureShop(game);
+          return (
+            <>
+              <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 成就称号</Text>
+              <Flex justifyContent="space-between" alignItems="center" gap={3} mt={1} wrap="wrap">
+                <Heading size={{ base: "lg", sm: "xl" }}>🏅 成就称号</Heading>
+                <Badge colorPalette="orange" variant="solid" fontSize="sm" px={3} py={1}>
+                  ⭐ {game.points} 积分
+                </Badge>
+              </Flex>
               <Text fontSize="sm" color={muted} mt={1}>
                 达到下方条件后自动解锁并可佩戴，花积分买不到；每解锁一个称号奖励 {ACHIEVEMENT_REWARD_POINTS} 积分，解锁进度会随战绩一起云端同步。
               </Text>
-              <SimpleGrid columns={{ base: 1, md: 2 }} gap={3} mt={4}>
+              {shop.activeTitle && (
+                <Text fontSize="sm" color={muted} mt={2}>当前称号：👑 {shop.activeTitle}</Text>
+              )}
+              <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap={3} mt={4}>
                 {ACHIEVEMENT_TITLES.map((t) => {
                   const got = shop.titles.includes(t.name);
                   const active = shop.activeTitle === t.name;
@@ -1556,7 +1612,10 @@ export default function EnglishWorkbenchPage() {
                   );
                 })}
               </SimpleGrid>
-              <Button size="sm" variant="ghost" mt={5} onClick={() => setView({ kind: "stats" })}>📈 查看战绩</Button>
+              <Flex gap={3} mt={5} wrap="wrap">
+                <Button size="sm" variant="outline" onClick={() => setView({ kind: "shop" })}>🛒 积分商店</Button>
+                <Button size="sm" variant="ghost" onClick={() => setView({ kind: "stats" })}>📈 查看战绩</Button>
+              </Flex>
             </>
           );
         })()}
