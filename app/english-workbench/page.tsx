@@ -760,17 +760,23 @@ export default function EnglishWorkbenchPage() {
     setQuizGraded(result);
   };
 
-  /* ---- 错题本操作 ---- */
-  const removeWrong = (key: string) =>
+  /* ---- 错题本操作（按教材分别管理） ---- */
+  const removeWrong = (matId: string, key: string) =>
     setWrong((prev) => {
-      const box = { ...(prev[currentMat.id] || {}) };
+      const box = { ...(prev[matId] || {}) };
       delete box[key];
-      return { ...prev, [currentMat.id]: box };
+      return { ...prev, [matId]: box };
     });
 
-  const clearWrong = () => {
-    if (!window.confirm("确定清空本书全部错题吗？")) return;
-    setWrong((prev) => ({ ...prev, [currentMat.id]: {} }));
+  const clearWrong = (matId: string) => {
+    const m = MATERIALS.find((x) => x.id === matId);
+    if (!window.confirm(`确定清空「${m?.name || "该教材"}」的全部错题吗？`)) return;
+    setWrong((prev) => ({ ...prev, [matId]: {} }));
+  };
+
+  const clearAllWrong = () => {
+    if (!window.confirm("确定清空全部教材的错题吗？")) return;
+    setWrong({});
   };
 
   /* ---- 通用小部件 ---- */
@@ -1783,46 +1789,62 @@ export default function EnglishWorkbenchPage() {
 
         {/* ===== 错题本 ===== */}
         {view.kind === "wrong" && (() => {
-          const items = getWrongItems(wrong, currentMat.id).sort((a, b) => b.wrong - a.wrong);
+          /* 按教材分组展示全部错题：侧边栏徽章统计的是全站总数，页面也必须是总数 */
+          const groups = MATERIALS
+            .map((m) => ({ m, items: getWrongItems(wrong, m.id).sort((a, b) => b.wrong - a.wrong) }))
+            .filter((g) => g.items.length > 0);
+          const total = wrongCount(wrong);
           return (
             <>
               <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 错题本</Text>
               <Heading size={{ base: "lg", sm: "xl" }} mt={1}>📕 错题本</Heading>
               <Text fontSize="sm" color={muted} mt={1}>
-                当前教材：{currentMat.name} ｜ 共 {items.length} 条错题。答对一次自动减 1，归零后移出。
+                全部教材共 {total} 条错题{groups.length > 0 ? `，分布在 ${groups.length} 本教材` : ""}。答对一次自动减 1，归零后移出。
               </Text>
-              <Flex gap={2} my={4}>
-                <Button size="sm" variant="outline" colorPalette="red" onClick={clearWrong}>🧹 清空本教材错题</Button>
+              <Flex gap={2} my={4} wrap="wrap">
+                <Button size="sm" variant="outline" colorPalette="red" disabled={total === 0} onClick={clearAllWrong}>🧹 清空全部错题</Button>
                 <Button size="sm" variant="ghost" onClick={() => setView({ kind: "material", matId: currentMat.id })}>← 返回教材</Button>
               </Flex>
-              <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" overflow="hidden" bg={panelBg} shadow="sm">
-                {items.length === 0 ? (
-                  <Box p={8} textAlign="center" color={muted}>
-                    <Text>📭 本教材暂无错题</Text>
-                    <Text fontSize="xs" mt={2}>做测试时答错的词/短语/句型会自动收集到这里</Text>
-                  </Box>
-                ) : items.map((it) => (
-                  <Flex key={it.key} justifyContent="space-between" align="center" gap={3} px={4} py={3} borderTopWidth="1px" borderColor={borderC}>
-                    <Badge colorPalette="orange" variant="outline" flexShrink={0}>{it.type}</Badge>
-                    <Box flex="1" minW={0}>
-                      <Text fontWeight="bold" truncate>{it.en}</Text>
-                      <Text fontSize="xs" color={muted} truncate>
-                        {it.zh || ""} {it.unit ? " · " + it.unit : ""}{it.last ? " · 最近 " + it.last : ""}
-                      </Text>
+              {total === 0 ? (
+                <Box borderWidth="1px" borderColor={borderC} borderRadius="xl" bg={panelBg} shadow="sm" p={8} textAlign="center" color={muted}>
+                  <Text>📭 暂无错题</Text>
+                  <Text fontSize="xs" mt={2}>做测试时答错的词/短语/句型会自动收集到这里</Text>
+                </Box>
+              ) : groups.map(({ m, items }) => (
+                <Box key={m.id} borderWidth="1px" borderColor={borderC} borderRadius="xl" overflow="hidden" bg={panelBg} shadow="sm" mb={4}>
+                  <Flex justifyContent="space-between" alignItems="center" gap={3} px={4} py={3} bg={{ base: "gray.50", _dark: "gray.800" }}>
+                    <Box minW={0}>
+                      <Text fontWeight="bold" fontSize="sm" truncate>{m.name}</Text>
+                      <Text fontSize="xs" color={muted}>{items.length} 条错题</Text>
                     </Box>
-                    <Text fontSize="sm" color={badColor} flexShrink={0}>错 {it.wrong} 次</Text>
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      onClick={(e) => speak(it.en, e.currentTarget as HTMLElement)}
-                      flexShrink={0}
-                    >🔊</Button>
-                    <Button size="xs" variant="ghost" colorPalette="red" onClick={() => removeWrong(it.key)} flexShrink={0}>
-                      🗑️ 移除
-                    </Button>
+                    <Flex gap={2} flexShrink={0}>
+                      <Button size="xs" variant="ghost" onClick={() => setView({ kind: "material", matId: m.id })}>进入教材</Button>
+                      <Button size="xs" variant="ghost" colorPalette="red" onClick={() => clearWrong(m.id)}>清空</Button>
+                    </Flex>
                   </Flex>
-                ))}
-              </Box>
+                  {items.map((it) => (
+                    <Flex key={it.key} justifyContent="space-between" align="center" gap={3} px={4} py={3} borderTopWidth="1px" borderColor={borderC}>
+                      <Badge colorPalette="orange" variant="outline" flexShrink={0}>{it.type}</Badge>
+                      <Box flex="1" minW={0}>
+                        <Text fontWeight="bold" truncate>{it.en}</Text>
+                        <Text fontSize="xs" color={muted} truncate>
+                          {it.zh || ""} {it.unit ? " · " + it.unit : ""}{it.last ? " · 最近 " + it.last : ""}
+                        </Text>
+                      </Box>
+                      <Text fontSize="sm" color={badColor} flexShrink={0}>错 {it.wrong} 次</Text>
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        onClick={(e) => speak(it.en, e.currentTarget as HTMLElement)}
+                        flexShrink={0}
+                      >🔊</Button>
+                      <Button size="xs" variant="ghost" colorPalette="red" onClick={() => removeWrong(m.id, it.key)} flexShrink={0}>
+                        🗑️ 移除
+                      </Button>
+                    </Flex>
+                  ))}
+                </Box>
+              ))}
             </>
           );
         })()}
