@@ -130,9 +130,7 @@ export default function SiteNav() {
           </Text>
         </Link>
 
-        <Box flex="1" />
-
-        {/* 桌面端：平铺入口 */}
+        {/* 桌面端：平铺入口（紧跟品牌靠左，避免右侧积分徽章变化时导航左右跳动） */}
         <HStack gap={1} display={{ base: "none", md: "flex" }} flexShrink={0}>
           {items.map((item) => {
             const active = isNavActive(item.href, rel);
@@ -174,6 +172,9 @@ export default function SiteNav() {
             );
           })}
         </HStack>
+
+        {/* 右侧留白：把积分徽章、主题切换推到最右，导航固定在左侧 */}
+        <Box flex="1" />
 
         {/* 移动端：下拉菜单（功能再多也不挤） */}
         <Box display={{ base: "block", md: "none" }} flexShrink={0}>
