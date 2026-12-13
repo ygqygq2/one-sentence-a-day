@@ -20,6 +20,8 @@ export const SHOP_ITEMS: ShopItem[] = [
 ];
 
 /** 成就称号：只能通过完成对应任务自动解锁，不支持积分兑换 */
+/** 每解锁一个成就称号奖励的积分 */
+export const ACHIEVEMENT_REWARD_POINTS = 50;
 type AchieveMetrics = { stars: number; streak: number; listen3: boolean; fullUnits: number };
 export type AchievementTitle = {
   name: string;
@@ -64,7 +66,12 @@ export function syncAchievements(stats: GameStats, levels: LevelStore) {
       unlocked.push(t);
     }
   });
-  return { stats: unlocked.length ? { ...stats, shop } : stats, unlocked };
+  return {
+    stats: unlocked.length
+      ? { ...stats, shop, points: stats.points + unlocked.length * ACHIEVEMENT_REWARD_POINTS }
+      : stats,
+    unlocked,
+  };
 }
 
 export function buyItem(stats: GameStats, id: ShopItemId) {

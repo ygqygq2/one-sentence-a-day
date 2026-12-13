@@ -20,7 +20,7 @@ import {
 import EnglishLevels from "@/components/EnglishLevels";
 import WordGames, { GAME_INFO, type GameKind } from "@/components/WordGames";
 import { MATERIALS, type Material, type Unit } from "@/lib/english-materials";
-import { ACHIEVEMENT_TITLES, SHOP_ITEMS, buyItem, consumeItem, equipTitle, syncAchievements, type ShopItemId } from "@/lib/english-shop";
+import { ACHIEVEMENT_REWARD_POINTS, ACHIEVEMENT_TITLES, SHOP_ITEMS, buyItem, consumeItem, equipTitle, syncAchievements, type ShopItemId } from "@/lib/english-shop";
 import {
   LEVELS,
   addGamePoints,
@@ -343,7 +343,7 @@ export default function EnglishWorkbenchPage() {
     const r = syncAchievements(game, levels);
     if (r.unlocked.length) {
       setGame(r.stats);
-      setShopMsg(`🎉 解锁称号：${r.unlocked.map((t) => t.name).join("、")}`);
+      setShopMsg(`🎉 解锁称号：${r.unlocked.map((t) => t.name).join("、")}　+${r.unlocked.length * ACHIEVEMENT_REWARD_POINTS} 积分`);
     }
   }, [game, levels]);
 
@@ -1494,7 +1494,7 @@ export default function EnglishWorkbenchPage() {
 
               <Heading size="md" mt={7}>🏅 成就称号（完成任务解锁 · 不可兑换）</Heading>
               <Text fontSize="sm" color={muted} mt={1}>
-                达到下方条件后自动解锁并可佩戴，花积分买不到；解锁进度会随战绩一起云端同步。
+                达到下方条件后自动解锁并可佩戴，花积分买不到；每解锁一个称号奖励 {ACHIEVEMENT_REWARD_POINTS} 积分，解锁进度会随战绩一起云端同步。
               </Text>
               <SimpleGrid columns={{ base: 1, md: 2 }} gap={3} mt={4}>
                 {ACHIEVEMENT_TITLES.map((t) => {
