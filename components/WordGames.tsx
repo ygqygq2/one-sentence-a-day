@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, Progress, SimpleGrid, Text } from "@chakra-ui/react";
 import type { VocabItem } from "@/lib/english-materials";
 
-export type GameKind = "match" | "chain" | "rush";
+export type GameKind = "match" | "chain" | "rush" | "catch";
 
 export const GAME_INFO: Record<GameKind, { name: string; icon: string; desc: string }> = {
   match: { name: "单词消消乐", icon: "🃏", desc: "翻牌配对英文与中文，步数越少得分越高" },
   chain: { name: "单词接龙", icon: "🔗", desc: "按上一个词的尾字母接下一个词，连对越多分越高" },
   rush: { name: "限时抢答", icon: "⚡", desc: "60 秒快答，看中文、看英文、听发音混合出题" },
+  catch: { name: "单词抓人", icon: "🏃", desc: "10 人同场抢抓单词，看中文抢先抓住拿对词的人" },
 };
 
 type CommonProps = {
@@ -347,8 +348,178 @@ function RushGame({ words, speak, onFinish, onExit }: CommonProps) {
   );
 }
 
+/* ============ 单词抓人（10 人同场，本地 AI） ============ */
+const CATCH_ROUNDS = 10;
+const CATCH_PLAYERS = 10;
+const AI_PLAYERS = [
+  { name: "小智", avatar: "🧠" },
+  { name: "小飞", avatar: "🏃" },
+  { name: "小虎", avatar: "🐯" },
+  { name: "小兔", avatar: "🐰" },
+  { name: "小熊", avatar: "🐻" },
+  { name: "小鹰", avatar: "🦅" },
+  { name: "小鹿", avatar: "🦌" },
+  { name: "小狐", avatar: "🦊" },
+  { name: "小鲸", avatar: "🐳" },
+];
+const catchPerson = (id: number) => (id === 0 ? { name: "你", avatar: "🙋" } : AI_PLAYERS[id - 1]);
+
+type CatchCard = { id: number; word: string };
+type CatchRace = { start: number; limit: number; aiId: number };
+
+function CatchGame({ words, onFinish, onExit }: CommonProps) {
+  const [round, setRound] = useState(0);
+  const [retry, setRetry] = useState(0);
+  const [cards, setCards] = useState<CatchCard[]>([]);
+  const [prompt, setPrompt] = useState("");
+  const [targetId, setTargetId] = useState(-1);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [winner, setWinner] = useState<number | null>(null);
+  const [scores, setScores] = useState<number[]>(() => Array(CATCH_PLAYERS).fill(0));
+  const [correct, setCorrect] = useState(0);
+  const [done, setDone] = useState(false);
+  const [race, setRace] = useState<CatchRace>({ start: 0, limit: 0, aiId: -1 });
+  const [now, setNow] = useState(0);
+  const { fire, reset } = useOnceFinish(onFinish);
+  const myScore = scores[0] || 0;
+  const settled = picked !== null || winner !== null;
+
+  /* 每轮给 10 人各发一个单词，并抽一位 AI 作为最快对手 */
+  useEffect(() => {
+    if (done || words.length < CATCH_PLAYERS) return;
+    const deck = shuffle(words).slice(0, CATCH_PLAYERS);
+    // 正确单词只发给 9 位 AI 中的一位（“你”负责抢先抓住 TA）
+    const target = 1 + Math.floor(Math.random() * (CATCH_PLAYERS - 1));
+    setCards(deck.map((w, i) => ({ id: i, word: w.en })));
+    setPrompt(`${deck[target].pos} ${deck[target].zh}`.trim());
+    setTargetId(target);
+    setPicked(null);
+    setWinner(null);
+    setRace({ start: Date.now(), limit: 3400 - round * 170 + Math.random() * 1400, aiId: target });
+    setNow(Date.now());
+  }, [round, retry, words, done]);
+
+  useEffect(() => {
+    if (done || settled || !race.limit) return;
+    const remain = Math.max(0, race.limit - (Date.now() - race.start));
+    const t = setTimeout(() => {
+      setWinner(race.aiId);
+      setScores((s) => s.map((v, i) => (i === race.aiId ? v + 10 : v)));
+    }, remain);
+    return () => clearTimeout(t);
+  }, [race, settled, done]);
+
+  useEffect(() => {
+    if (done || settled) return;
+    const t = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(t);
+  }, [settled, done]);
+
+  useEffect(() => { if (done) fire(Math.max(10, myScore), correct, CATCH_ROUNDS); }, [done]);
+
+  const catchOne = (id: number) => {
+    if (settled || done) return;
+    setPicked(id);
+    if (id === targetId) {
+      const speed = race.limit ? Math.max(0, (race.limit - (Date.now() - race.start)) / race.limit) : 0;
+      setScores((s) => s.map((v, i) => (i === 0 ? v + 10 + Math.round(Math.min(1, speed) * 10) : v)));
+      setCorrect((v) => v + 1);
+    } else {
+      setScores((s) => s.map((v, i) => (i === 0 ? Math.max(0, v - 3) : v)));
+    }
+  };
+
+  const next = () => {
+    if (round + 1 >= CATCH_ROUNDS) setDone(true);
+    else setRound((v) => v + 1);
+  };
+
+  if (words.length < CATCH_PLAYERS) return <Text mt={5} color={muted}>这个范围不足 10 个单词，换一本教材或选择「全部单元」再来抓人。</Text>;
+
+  if (done) {
+    const ranked = scores.map((score, id) => ({ ...catchPerson(id), id, score })).sort((a, b) => b.score - a.score);
+    const myRank = ranked.findIndex((p) => p.id === 0) + 1;
+    return (
+      <Box mt={5} px={5} py={{ base: 8, sm: 12 }} borderWidth="1px" borderColor={borderC} borderRadius="2xl" bg={panelBg} shadow="sm" textAlign="center">
+        <Text fontSize="4xl" lineHeight="1">🏃</Text>
+        <Heading size={{ base: "lg", sm: "xl" }} mt={3}>单词抓人 完成</Heading>
+        <Text color={muted} mt={2}>你的排名 第 {myRank} / {CATCH_PLAYERS} ｜ 抓对 {correct} / {CATCH_ROUNDS}</Text>
+        <Text fontSize="3xl" fontWeight="bold" color="orange.500" mt={3}>+{Math.max(10, myScore)} 积分</Text>
+        <SimpleGrid columns={{ base: 1, sm: 2 }} gap={2} mt={5} textAlign="left">
+          {ranked.map((p, i) => (
+            <Flex key={p.id} justifyContent="space-between" px={3} py={2} borderWidth="1px" borderColor={borderC} borderRadius="lg" bg={p.id === 0 ? { base: "teal.50", _dark: "rgba(20,184,166,.12)" } : panelBg}>
+              <Text>{i + 1}. {p.avatar} {p.name}</Text>
+              <Text fontWeight="bold">{p.score} 分</Text>
+            </Flex>
+          ))}
+        </SimpleGrid>
+        <Flex gap={3} mt={6} justifyContent="center" wrap="wrap">
+          <Button colorPalette="teal" onClick={() => { reset(); setRound(0); setRetry((v) => v + 1); setScores(Array(CATCH_PLAYERS).fill(0)); setCorrect(0); setDone(false); }}>🔁 再玩一次</Button>
+          <Button variant="outline" onClick={onExit}>返回游戏中心</Button>
+        </Flex>
+      </Box>
+    );
+  }
+
+  const remainMs = race.limit ? Math.max(0, race.limit - (now - race.start)) : 0;
+  const answerWord = cards.find((c) => c.id === targetId)?.word || "";
+  return (
+    <>
+      <Flex justifyContent="space-between" mt={2} fontSize="sm" color={muted}>
+        <Text>第 {round + 1} / {CATCH_ROUNDS} 轮</Text>
+        <Text>我的分数 {myScore} ｜ 抓对 {correct}</Text>
+      </Flex>
+      <Progress.Root value={race.limit ? (remainMs / race.limit) * 100 : 0} size="xs" colorPalette={remainMs < race.limit * 0.3 ? "red" : "teal"} mt={1.5}>
+        <Progress.Track flex="1"><Progress.Range /></Progress.Track>
+      </Progress.Root>
+      <Box mt={4} p={5} borderWidth="1px" borderColor={borderC} borderRadius="2xl" bg={panelBg} textAlign="center">
+        <Text fontSize="xs" color={muted}>10 人同场抢抓，{(remainMs / 1000).toFixed(1)} s 后对手出手</Text>
+        <Text fontSize={{ base: "xl", sm: "2xl" }} fontWeight="bold" my={3} minH="38px">{prompt}</Text>
+        <SimpleGrid columns={{ base: 2, sm: 5 }} gap={2}>
+          {cards.map((c) => {
+            const info = catchPerson(c.id);
+            const isAnswer = c.id === targetId;
+            return (
+              <Button
+                key={c.id}
+                size="sm"
+                h="auto"
+                py={3}
+                whiteSpace="normal"
+                variant={settled ? (isAnswer ? "solid" : "outline") : c.id === 0 ? "surface" : "outline"}
+                colorPalette={settled ? (isAnswer ? "green" : c.id === 0 && picked === c.id ? "red" : "gray") : c.id === 0 ? "teal" : "gray"}
+                disabled={settled}
+                onClick={() => catchOne(c.id)}
+              >
+                <Text fontSize="xl" lineHeight="1">{info.avatar}</Text>
+                <Text fontSize="xs" color={muted}>{info.name}</Text>
+                <Text fontWeight="bold" fontSize="sm" mt={1}>{c.word}</Text>
+              </Button>
+            );
+          })}
+        </SimpleGrid>
+        {settled ? (
+          <Box mt={4}>
+            <Text fontWeight="bold" color={picked === targetId ? "green.500" : "red.500"}>
+              {picked === targetId
+                ? `✅ 抓到了！${prompt} → ${answerWord}`
+                : winner !== null
+                  ? `🏃 ${catchPerson(winner).name} 先抓到了：${answerWord}`
+                  : `❌ 抓错了，正确答案是 ${answerWord}`}
+            </Text>
+            <Button size="sm" colorPalette="teal" mt={2} onClick={next}>{round + 1 < CATCH_ROUNDS ? "下一轮 →" : "查看排名 →"}</Button>
+          </Box>
+        ) : (
+          <Text fontSize="xs" color={muted} mt={3}>看中文提示，抢先点中拿着对应单词的玩家；越快抓对得分越高，抓错扣 3 分。</Text>
+        )}
+      </Box>
+    </>
+  );
+}
+
 export default function WordGames({ kind, ...props }: CommonProps & { kind: GameKind }) {
   if (kind === "match") return <MatchGame {...props} />;
   if (kind === "chain") return <ChainGame {...props} />;
+  if (kind === "catch") return <CatchGame {...props} />;
   return <RushGame {...props} />;
 }

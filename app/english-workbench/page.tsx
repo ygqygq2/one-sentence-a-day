@@ -1406,7 +1406,7 @@ export default function EnglishWorkbenchPage() {
               <Text fontSize="sm" color={muted}>🛠️ 复习工具 / 单词游戏</Text>
               <Heading size={{ base: "lg", sm: "xl" }} mt={1}>🎯 单词游戏</Heading>
               <Text fontSize="sm" color={muted} mt={1}>
-                用现有词表玩消消乐、接龙和抢答；得分自动计入闯关积分与打卡。
+                用现有词表玩消消乐、接龙、抢答和单词抓人；得分自动计入闯关积分与打卡。
               </Text>
               <Flex gap={3} wrap="wrap" alignItems="center" mt={4}>
                 <Text fontSize="sm" color={muted}>教材</Text>
