@@ -11,6 +11,9 @@ compatibility_date = "2025-12-01"
 #    新增仓库变量 STUDY_WORKER_URL = https://english-study-sync.<你的子域>.workers.dev
 #    （工作流会通过 NEXT_PUBLIC_STUDY_WORKER_URL 注入前端）
 # 5. 推送代码或手动触发 deploy 工作流即可生效
+#
+# 同一 Worker 同时提供 /study 学习同步与 /catch 单词抓人真人房间接口；
+# 前端自动使用 STUDY_WORKER_URL，不需要额外变量。新接口需要重新 npx wrangler deploy 才会生效。
 # ========================================================================
 
 [[kv_namespaces]]
