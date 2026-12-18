@@ -374,8 +374,11 @@ type CatchRace = { start: number; limit: number };
 
 const CATCH_BOUNDS = { minX: 8, maxX: 92, minY: 12, maxY: 88 };
 const PLAYER_STEP = 0.9; // 玩家每帧四方向移动量（地图百分比）
+const CATCH_STEER = 0.12; // 每帧向期望方向靠拢的比例：越小转向越平滑
+const CATCH_JITTER = 0.03; // 微小扰动，避免完全机械的直线
+const CATCH_EDGE = 12; // 距边界多近开始平滑转向内侧
 const clampPos = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-/** 给角色一个新方向：抓人者追目标，逃生者乱跑，被锁定目标会加速逃离抓人者 */
+/** 给角色一个新方向：沿当前朝向平滑转向，避免每帧随机导致左右快速晃动 */
 function nextVelocity(unit: CatchUnit, target: CatchUnit | undefined, chasers: CatchUnit[]): CatchPos {
   const speed = unit.role === "catcher" ? 0.5 : unit.id === target?.id ? 0.85 : 0.45;
   let dx: number, dy: number;
@@ -385,14 +388,29 @@ function nextVelocity(unit: CatchUnit, target: CatchUnit | undefined, chasers: C
     const c = chasers[0];
     dx = unit.pos.x - c.pos.x; dy = unit.pos.y - c.pos.y;
   } else {
-    const a = Math.random() * Math.PI * 2;
-    dx = Math.cos(a); dy = Math.sin(a);
+    // 游荡：延续当前朝向，偶尔选一个新方向再平滑转过去
+    dx = unit.vel.x; dy = unit.vel.y;
+    if (Math.random() < 0.02) {
+      const a = Math.random() * Math.PI * 2;
+      dx = Math.cos(a); dy = Math.sin(a);
+    }
   }
-  const len = Math.hypot(dx, dy) || 1;
-  // 加入少量随机扰动，避免直线呆板；再混入原速度的惯性
-  const jitter = 0.25;
-  const vx = (dx / len) * speed + (Math.random() - 0.5) * jitter + unit.vel.x * 0.35;
-  const vy = (dy / len) * speed + (Math.random() - 0.5) * jitter + unit.vel.y * 0.35;
+  let len = Math.hypot(dx, dy) || 1;
+  dx /= len; dy /= len;
+  // 靠近边界时把期望方向转向内侧，平滑掉头而不是贴边反弹
+  if (unit.pos.x < CATCH_BOUNDS.minX + CATCH_EDGE) dx += 1;
+  if (unit.pos.x > CATCH_BOUNDS.maxX - CATCH_EDGE) dx -= 1;
+  if (unit.pos.y < CATCH_BOUNDS.minY + CATCH_EDGE) dy += 1;
+  if (unit.pos.y > CATCH_BOUNDS.maxY - CATCH_EDGE) dy -= 1;
+  len = Math.hypot(dx, dy) || 1;
+  dx /= len; dy /= len;
+
+  // 当前朝向（归一化）按小比例平滑转向目标方向，保留惯性持续前进
+  const curLen = Math.hypot(unit.vel.x, unit.vel.y) || 1;
+  const curX = unit.vel.x / curLen;
+  const curY = unit.vel.y / curLen;
+  const vx = curX + (dx - curX) * CATCH_STEER + (Math.random() - 0.5) * CATCH_JITTER;
+  const vy = curY + (dy - curY) * CATCH_STEER + (Math.random() - 0.5) * CATCH_JITTER;
   const m = Math.hypot(vx, vy) || 1;
   return { x: (vx / m) * speed, y: (vy / m) * speed };
 }
@@ -483,7 +501,7 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
     setRace({ start: Date.now(), limit: 4200 });
   }, [seed, words]);
 
-  /* 仿真地图：每帧推进角色位置，抓人者追目标、逃生者逃窜，碰到边界反弹 */
+  /* 仿真地图：每帧推进角色位置，抓人者追目标、逃生者逃窜，靠近边界平滑转向 */
   useEffect(() => {
     if (done || !players.length) return;
     const timer = setInterval(() => {
@@ -505,12 +523,9 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
             return x === p.pos.x && y === p.pos.y ? p : { ...p, pos: { x, y } };
           }
           const vel = nextVelocity(p, targetUnit, chasers);
-          let x = p.pos.x + vel.x;
-          let y = p.pos.y + vel.y;
-          let vx = vel.x, vy = vel.y;
-          if (x < CATCH_BOUNDS.minX || x > CATCH_BOUNDS.maxX) { vx = -vx; x = clampPos(x, CATCH_BOUNDS.minX, CATCH_BOUNDS.maxX); }
-          if (y < CATCH_BOUNDS.minY || y > CATCH_BOUNDS.maxY) { vy = -vy; y = clampPos(y, CATCH_BOUNDS.minY, CATCH_BOUNDS.maxY); }
-          return { ...p, pos: { x, y }, vel: { x: vx, y: vy } };
+          const x = clampPos(p.pos.x + vel.x, CATCH_BOUNDS.minX, CATCH_BOUNDS.maxX);
+          const y = clampPos(p.pos.y + vel.y, CATCH_BOUNDS.minY, CATCH_BOUNDS.maxY);
+          return { ...p, pos: { x, y }, vel };
         });
       });
     }, 50);
