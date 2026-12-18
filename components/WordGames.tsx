@@ -373,11 +373,11 @@ type CatchUnit = {
 type CatchRace = { start: number; limit: number };
 
 const CATCH_BOUNDS = { minX: 8, maxX: 92, minY: 12, maxY: 88 };
-const PLAYER_STEP = 1.8; // 玩家每帧四方向移动量（地图百分比）
+const PLAYER_STEP = 0.9; // 玩家每帧四方向移动量（地图百分比）
 const clampPos = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** 给角色一个新方向：抓人者追目标，逃生者乱跑，被锁定目标会加速逃离抓人者 */
 function nextVelocity(unit: CatchUnit, target: CatchUnit | undefined, chasers: CatchUnit[]): CatchPos {
-  const speed = unit.role === "catcher" ? 0.85 : unit.id === target?.id ? 1.35 : 0.7;
+  const speed = unit.role === "catcher" ? 0.5 : unit.id === target?.id ? 0.85 : 0.45;
   let dx: number, dy: number;
   if (unit.role === "catcher" && target && !target.caught) {
     dx = target.pos.x - unit.pos.x; dy = target.pos.y - unit.pos.y;
@@ -630,17 +630,17 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
         <Progress.Track flex="1"><Progress.Range /></Progress.Track>
       </Progress.Root>
       <Box mt={4} p={3} borderRadius="2xl" bg={panelBg} borderWidth="1px" borderColor={borderC}>
-        <Flex justifyContent="space-between" fontSize="xs" color={muted} mb={1} px={1}>
+        <Flex justifyContent="space-between" fontSize="sm" color={muted} mb={1} px={1}>
           <Text>🗺️ 俯视仿真地图 · 2 名抓人者 / 8 名逃生者</Text>
           <Text>目标 {(remainMs / 1000).toFixed(1)} s 后会被抓</Text>
         </Flex>
-        <Text fontSize="xs" color="teal.500" mb={2} px={1}>
+        <Text fontSize="sm" color="teal.500" mb={2} px={1}>
           ⌨️ 按 ↑ ↓ ← →（或 W A S D）控制「你」四方向跑动躲抓人者；点角色头像选词抓人 / 闪避
         </Text>
         {/* 仿真草地 + 交叉小路；角色在此之上按百分比坐标移动 */}
         <Box
           position="relative"
-          h={{ base: "300px", sm: "380px" }}
+          h={{ base: "380px", sm: "480px" }}
           borderRadius="xl"
           overflow="hidden"
           bg="linear-gradient(135deg,#a7f3d0 0%,#86efac 40%,#bbf7d0 100%)"
@@ -688,22 +688,22 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
                 <Flex
                   alignItems="center"
                   justifyContent="center"
-                  w="34px"
-                  h="34px"
+                  w="46px"
+                  h="46px"
                   borderRadius="full"
                   boxShadow={ring}
                   bg={p.caught ? "gray.500" : p.role === "catcher" ? "#ef4444" : "#22c55e"}
                   border="2px solid white"
-                  fontSize="18px"
+                  fontSize="24px"
                   lineHeight="1"
                   filter={p.caught ? "grayscale(1)" : undefined}
                 >
                   {p.caught ? "💀" : p.role === "catcher" ? "👹" : p.avatar}
                 </Flex>
-                <Text fontSize="10px" fontWeight="bold" color="gray.900" _dark={{ color: "white" }} bg="blackAlpha.100" px={1} borderRadius="sm" whiteSpace="nowrap">
+                <Text fontSize="14px" fontWeight="bold" color="gray.900" _dark={{ color: "white" }} bg="blackAlpha.100" px={1.5} borderRadius="md" whiteSpace="nowrap">
                   {p.caught ? "已被抓" : isTarget ? "🎯 目标" : p.name}{isMe ? "(你)" : ""}
                 </Text>
-                <Text fontSize="10px" fontWeight="bold" color="gray.900" bg="whiteAlpha.800" px={1} borderRadius="sm" whiteSpace="nowrap">
+                <Text fontSize="15px" fontWeight="bold" color="gray.900" bg="whiteAlpha.900" px={1.5} borderRadius="md" whiteSpace="nowrap">
                   {p.word}
                 </Text>
               </Box>
@@ -712,7 +712,7 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
         </Box>
       </Box>
       <Box mt={4} p={4} borderWidth="1px" borderColor={borderC} borderRadius="2xl" bg={panelBg} textAlign="center">
-        <Text fontSize="xs" color={muted}>{tip}</Text>
+        <Text fontSize="sm" color={muted}>{tip}</Text>
         <Text fontSize={{ base: "lg", sm: "xl" }} fontWeight="bold" my={2} minH="30px">{target?.hint || ""}</Text>
         {feedback ? (
           <Text fontWeight="bold" color={feedback.startsWith("✅") || feedback.startsWith("🛡") ? "green.500" : "red.500"}>{feedback}</Text>
