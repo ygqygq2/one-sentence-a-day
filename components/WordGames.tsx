@@ -3,8 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Flex, Heading, Progress, SimpleGrid, Text } from "@chakra-ui/react";
 import type { VocabItem } from "@/lib/english-materials";
-import CatchRoom from "@/components/CatchRoom";
-import { STUDY_SYNC_URL } from "@/lib/study-sync";
 
 export type GameKind = "match" | "chain" | "rush" | "catch";
 
@@ -12,7 +10,7 @@ export const GAME_INFO: Record<GameKind, { name: string; icon: string; desc: str
   match: { name: "单词消消乐", icon: "🃏", desc: "翻牌配对英文与中文，步数越少得分越高" },
   chain: { name: "单词接龙", icon: "🔗", desc: "按上一个词的尾字母接下一个词，连对越多分越高" },
   rush: { name: "限时抢答", icon: "⚡", desc: "60 秒快答，看中文、看英文、听发音混合出题" },
-  catch: { name: "单词抓人", icon: "🗺️", desc: "真人联机房间，2 抓人者 vs 8 逃生者，60 秒选词抓人或闪避" },
+  catch: { name: "单词抓人", icon: "🗺️", desc: "彩色地图 2 抓人者 vs 8 逃生者，60 秒选词抓人或闪避" },
 };
 
 type CommonProps = {
@@ -578,6 +576,6 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
 export default function WordGames({ kind, ...props }: CommonProps & { kind: GameKind }) {
   if (kind === "match") return <MatchGame {...props} />;
   if (kind === "chain") return <ChainGame {...props} />;
-  if (kind === "catch") return STUDY_SYNC_URL ? <CatchRoom {...props} /> : <CatchGame {...props} />;
+  if (kind === "catch") return <CatchGame {...props} />;
   return <RushGame {...props} />;
 }
