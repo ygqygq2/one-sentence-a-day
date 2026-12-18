@@ -10,7 +10,7 @@ export const GAME_INFO: Record<GameKind, { name: string; icon: string; desc: str
   match: { name: "单词消消乐", icon: "🃏", desc: "翻牌配对英文与中文，步数越少得分越高" },
   chain: { name: "单词接龙", icon: "🔗", desc: "按上一个词的尾字母接下一个词，连对越多分越高" },
   rush: { name: "限时抢答", icon: "⚡", desc: "60 秒快答，看中文、看英文、听发音混合出题" },
-  catch: { name: "单词抓人", icon: "🗺️", desc: "俯视仿真地图，↑↓ 键控制你跑动躲抓人，选词抓人或闪避" },
+  catch: { name: "单词抓人", icon: "🗺️", desc: "俯视仿真地图，方向键控制你跑动躲抓人，选词抓人或闪避" },
 };
 
 type CommonProps = {
@@ -373,7 +373,7 @@ type CatchUnit = {
 type CatchRace = { start: number; limit: number };
 
 const CATCH_BOUNDS = { minX: 8, maxX: 92, minY: 12, maxY: 88 };
-const PLAYER_STEP = 1.8; // 玩家每帧上下移动量（地图百分比）
+const PLAYER_STEP = 1.8; // 玩家每帧四方向移动量（地图百分比）
 const clampPos = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** 给角色一个新方向：抓人者追目标，逃生者乱跑，被锁定目标会加速逃离抓人者 */
 function nextVelocity(unit: CatchUnit, target: CatchUnit | undefined, chasers: CatchUnit[]): CatchPos {
@@ -421,23 +421,29 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
   // 位置每帧更新 players，结算定时器改为用 ref 读取，避免被高频更新反复清除
   const playersRef = useRef(players);
   playersRef.current = players;
-  // 玩家上下键状态：用 ref 保存，移动 tick 每帧读取，避免按键触发重渲染
-  const keyRef = useRef({ up: false, down: false });
+  // 玩家方向键状态：用 ref 保存，移动 tick 每帧读取，避免按键触发重渲染
+  const keyRef = useRef({ up: false, down: false, left: false, right: false });
 
-  /* 键盘控制：↑/↓（兼容 W/S）移动你的角色；阻止方向键滚动页面；失焦时松开按键 */
+  /* 键盘控制：↑↓←→（兼容 W/A/S/D）移动你的角色；阻止方向键滚动页面；失焦时松开按键 */
   useEffect(() => {
     const isUp = (k: string) => k === "ArrowUp" || k === "w" || k === "W";
     const isDown = (k: string) => k === "ArrowDown" || k === "s" || k === "S";
+    const isLeft = (k: string) => k === "ArrowLeft" || k === "a" || k === "A";
+    const isRight = (k: string) => k === "ArrowRight" || k === "d" || k === "D";
     const onDown = (e: KeyboardEvent) => {
       if (done || myCaught) return;
       if (isUp(e.key)) { keyRef.current.up = true; e.preventDefault(); }
       else if (isDown(e.key)) { keyRef.current.down = true; e.preventDefault(); }
+      else if (isLeft(e.key)) { keyRef.current.left = true; e.preventDefault(); }
+      else if (isRight(e.key)) { keyRef.current.right = true; e.preventDefault(); }
     };
     const onUp = (e: KeyboardEvent) => {
       if (isUp(e.key)) keyRef.current.up = false;
       else if (isDown(e.key)) keyRef.current.down = false;
+      else if (isLeft(e.key)) keyRef.current.left = false;
+      else if (isRight(e.key)) keyRef.current.right = false;
     };
-    const clear = () => { keyRef.current.up = false; keyRef.current.down = false; };
+    const clear = () => { keyRef.current = { up: false, down: false, left: false, right: false }; };
     window.addEventListener("keydown", onDown, { passive: false });
     window.addEventListener("keyup", onUp);
     window.addEventListener("blur", clear);
@@ -486,13 +492,17 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
         const chasers = prev.filter((p) => p.role === "catcher" && !p.caught);
         return prev.map((p) => {
           if (p.caught) return p;
-          // 你的角色（id 0）：由上下键控制 y，x 保持不变；其余角色 AI 自动追逃
+          // 你的角色（id 0）：由方向键控制 x/y；其余角色 AI 自动追逃
           if (p.id === 0) {
+            const x = clampPos(
+              p.pos.x + (keyRef.current.right ? PLAYER_STEP : 0) - (keyRef.current.left ? PLAYER_STEP : 0),
+              CATCH_BOUNDS.minX, CATCH_BOUNDS.maxX,
+            );
             const y = clampPos(
               p.pos.y + (keyRef.current.down ? PLAYER_STEP : 0) - (keyRef.current.up ? PLAYER_STEP : 0),
               CATCH_BOUNDS.minY, CATCH_BOUNDS.maxY,
             );
-            return y === p.pos.y ? p : { ...p, pos: { x: p.pos.x, y } };
+            return x === p.pos.x && y === p.pos.y ? p : { ...p, pos: { x, y } };
           }
           const vel = nextVelocity(p, targetUnit, chasers);
           let x = p.pos.x + vel.x;
@@ -625,7 +635,7 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
           <Text>目标 {(remainMs / 1000).toFixed(1)} s 后会被抓</Text>
         </Flex>
         <Text fontSize="xs" color="teal.500" mb={2} px={1}>
-          ⌨️ 按 ↑ / ↓（或 W / S）控制「你」上下跑动躲抓人者；点角色头像选词抓人 / 闪避
+          ⌨️ 按 ↑ ↓ ← →（或 W A S D）控制「你」四方向跑动躲抓人者；点角色头像选词抓人 / 闪避
         </Text>
         {/* 仿真草地 + 交叉小路；角色在此之上按百分比坐标移动 */}
         <Box
