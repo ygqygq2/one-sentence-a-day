@@ -10,7 +10,7 @@ export const GAME_INFO: Record<GameKind, { name: string; icon: string; desc: str
   match: { name: "单词消消乐", icon: "🃏", desc: "翻牌配对英文与中文，步数越少得分越高" },
   chain: { name: "单词接龙", icon: "🔗", desc: "按上一个词的尾字母接下一个词，连对越多分越高" },
   rush: { name: "限时抢答", icon: "⚡", desc: "60 秒快答，看中文、看英文、听发音混合出题" },
-  catch: { name: "单词抓人", icon: "🗺️", desc: "彩色地图 2 抓人者 vs 8 逃生者，60 秒选词抓人或闪避" },
+  catch: { name: "单词抓人", icon: "🗺️", desc: "俯视仿真地图实时追逃，2 抓人者 vs 8 逃生者，60 秒选词抓人或闪避" },
 };
 
 type CommonProps = {
@@ -365,8 +365,36 @@ const AI_PLAYERS = [
 const catchPerson = (id: number) => (id === 0 ? { name: "你", avatar: "🙋" } : AI_PLAYERS[id - 1]);
 
 type CatchRole = "catcher" | "evader";
-type CatchUnit = { id: number; name: string; avatar: string; role: CatchRole; word: string; hint: string; caught: boolean };
+type CatchPos = { x: number; y: number };
+type CatchUnit = {
+  id: number; name: string; avatar: string; role: CatchRole; word: string; hint: string; caught: boolean;
+  pos: CatchPos; vel: CatchPos; // 地图坐标（百分比 0-100）与运动向量
+};
 type CatchRace = { start: number; limit: number };
+
+const CATCH_BOUNDS = { minX: 8, maxX: 92, minY: 12, maxY: 88 };
+const clampPos = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+/** 给角色一个新方向：抓人者追目标，逃生者乱跑，被锁定目标会加速逃离抓人者 */
+function nextVelocity(unit: CatchUnit, target: CatchUnit | undefined, chasers: CatchUnit[]): CatchPos {
+  const speed = unit.role === "catcher" ? 0.85 : unit.id === target?.id ? 1.35 : 0.7;
+  let dx: number, dy: number;
+  if (unit.role === "catcher" && target && !target.caught) {
+    dx = target.pos.x - unit.pos.x; dy = target.pos.y - unit.pos.y;
+  } else if (unit.id === target?.id && chasers.length) {
+    const c = chasers[0];
+    dx = unit.pos.x - c.pos.x; dy = unit.pos.y - c.pos.y;
+  } else {
+    const a = Math.random() * Math.PI * 2;
+    dx = Math.cos(a); dy = Math.sin(a);
+  }
+  const len = Math.hypot(dx, dy) || 1;
+  // 加入少量随机扰动，避免直线呆板；再混入原速度的惯性
+  const jitter = 0.25;
+  const vx = (dx / len) * speed + (Math.random() - 0.5) * jitter + unit.vel.x * 0.35;
+  const vy = (dy / len) * speed + (Math.random() - 0.5) * jitter + unit.vel.y * 0.35;
+  const m = Math.hypot(vx, vy) || 1;
+  return { x: (vx / m) * speed, y: (vy / m) * speed };
+}
 
 function CatchGame({ words, onFinish, onExit }: CommonProps) {
   const [seed, setSeed] = useState(0);
@@ -389,20 +417,28 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
   const myRole: CatchRole = me?.role || "evader";
   const target = players[targetId];
   const activeEvaders = players.filter((p) => p.role === "evader" && !p.caught);
+  // 位置每帧更新 players，结算定时器改为用 ref 读取，避免被高频更新反复清除
+  const playersRef = useRef(players);
+  playersRef.current = players;
 
   /* 开局：10 个角色各持一词，随机 2 名抓人者、8 名逃生者 */
   useEffect(() => {
     if (words.length < CATCH_PLAYERS) return;
     const deck = shuffle(words).slice(0, CATCH_PLAYERS);
     const catchers = new Set(shuffle(Array.from({ length: CATCH_PLAYERS }, (_, i) => i)).slice(0, 2));
-    const list: CatchUnit[] = deck.map((w, i) => ({
-      id: i,
-      ...catchPerson(i),
-      role: catchers.has(i) ? "catcher" : "evader",
-      word: w.en,
-      hint: `${w.pos} ${w.zh}`.trim(),
-      caught: false,
-    }));
+    const list: CatchUnit[] = deck.map((w, i) => {
+      const ang = Math.random() * Math.PI * 2;
+      return {
+        id: i,
+        ...catchPerson(i),
+        role: catchers.has(i) ? "catcher" : "evader",
+        word: w.en,
+        hint: `${w.pos} ${w.zh}`.trim(),
+        caught: false,
+        pos: { x: 12 + Math.random() * 76, y: 16 + Math.random() * 68 },
+        vel: { x: Math.cos(ang) * 0.7, y: Math.sin(ang) * 0.7 },
+      };
+    });
     setPlayers(list);
     setScore(0); setCaught(0); setDodges(0); setMyCaught(false);
     setLeft(CATCH_SECONDS); setStartAt(Date.now()); setNowTick(Date.now());
@@ -412,6 +448,28 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
     setTargetId(t.id);
     setRace({ start: Date.now(), limit: 4200 });
   }, [seed, words]);
+
+  /* 仿真地图：每帧推进角色位置，抓人者追目标、逃生者逃窜，碰到边界反弹 */
+  useEffect(() => {
+    if (done || !players.length) return;
+    const timer = setInterval(() => {
+      setPlayers((prev) => {
+        const targetUnit = prev.find((p) => p.id === targetId);
+        const chasers = prev.filter((p) => p.role === "catcher" && !p.caught);
+        return prev.map((p) => {
+          if (p.caught) return p;
+          const vel = nextVelocity(p, targetUnit, chasers);
+          let x = p.pos.x + vel.x;
+          let y = p.pos.y + vel.y;
+          let vx = vel.x, vy = vel.y;
+          if (x < CATCH_BOUNDS.minX || x > CATCH_BOUNDS.maxX) { vx = -vx; x = clampPos(x, CATCH_BOUNDS.minX, CATCH_BOUNDS.maxX); }
+          if (y < CATCH_BOUNDS.minY || y > CATCH_BOUNDS.maxY) { vy = -vy; y = clampPos(y, CATCH_BOUNDS.minY, CATCH_BOUNDS.maxY); }
+          return { ...p, pos: { x, y }, vel: { x: vx, y: vy } };
+        });
+      });
+    }, 50);
+    return () => clearInterval(timer);
+  }, [done, players.length, targetId]);
 
   /* 60 秒倒计时：逃生者到时未被抓住即算逃脱 */
   useEffect(() => {
@@ -444,16 +502,18 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
   useEffect(() => {
     if (phase !== "feedback" || done || !startAt) return;
     const t = setTimeout(() => {
-      const rest = players.filter((p) => p.role === "evader" && !p.caught && p.id !== targetId);
-      if (!rest.length || Date.now() - startAt >= CATCH_SECONDS * 1000) { setDone(true); return; }
+      const list = playersRef.current;
+      const rest = list.filter((p) => p.role === "evader" && !p.caught && p.id !== targetId);
+      const elapsed = Math.floor((Date.now() - startAt) / 1000);
+      if (!rest.length || elapsed >= CATCH_SECONDS) { setDone(true); return; }
       const nx = rest[Math.floor(Math.random() * rest.length)];
       setTargetId(nx.id);
-      setRace({ start: Date.now(), limit: Math.max(2600, 4200 - (CATCH_SECONDS - left) * 20) });
+      setRace({ start: Date.now(), limit: Math.max(2600, 4200 - elapsed * 20) });
       setFeedback("");
       setPhase("playing");
     }, 900);
     return () => clearTimeout(t);
-  }, [phase, done, players, targetId, startAt, left]);
+  }, [phase, done, targetId, startAt]);
 
   useEffect(() => { if (done) fire(Math.max(10, score), caught, 8); }, [done]);
 
@@ -523,42 +583,84 @@ function CatchGame({ words, onFinish, onExit }: CommonProps) {
       <Progress.Root value={(left / CATCH_SECONDS) * 100} size="xs" colorPalette={left <= 10 ? "red" : "teal"} mt={1.5}>
         <Progress.Track flex="1"><Progress.Range /></Progress.Track>
       </Progress.Root>
-      <Box mt={4} p={4} borderRadius="2xl" bg="linear-gradient(135deg,#dbeafe 0%,#dcfce7 45%,#fef3c7 100%)" _dark={{ bg: "linear-gradient(135deg,#1e3a5f 0%,#14532d 50%,#78350f 100%)" }} borderWidth="1px" borderColor={borderC}>
-        <Flex justifyContent="space-between" fontSize="xs" color={muted} mb={2}>
-          <Text>🗺️ 彩色地图 · 2 名抓人者 / 8 名逃生者</Text>
+      <Box mt={4} p={3} borderRadius="2xl" bg={panelBg} borderWidth="1px" borderColor={borderC}>
+        <Flex justifyContent="space-between" fontSize="xs" color={muted} mb={2} px={1}>
+          <Text>🗺️ 俯视仿真地图 · 2 名抓人者 / 8 名逃生者</Text>
           <Text>目标 {(remainMs / 1000).toFixed(1)} s 后会被抓</Text>
         </Flex>
-        <SimpleGrid columns={{ base: 2, sm: 5 }} gap={2}>
+        {/* 仿真草地 + 交叉小路；角色在此之上按百分比坐标移动 */}
+        <Box
+          position="relative"
+          h={{ base: "300px", sm: "380px" }}
+          borderRadius="xl"
+          overflow="hidden"
+          bg="linear-gradient(135deg,#a7f3d0 0%,#86efac 40%,#bbf7d0 100%)"
+          _dark={{ bg: "linear-gradient(135deg,#14532d 0%,#166534 50%,#1e3a5f 100%)" }}
+          borderWidth="1px"
+          borderColor={borderC}
+        >
+          {/* 装饰：横向小路、纵向小路、树林与湖泊 */}
+          <Box position="absolute" left="0" right="0" top="46%" h="10%" bg="whiteAlpha.600" _dark={{ bg: "whiteAlpha.200" }} transform="rotate(-6deg)" />
+          <Box position="absolute" top="0" bottom="0" left="50%" w="8%" bg="whiteAlpha.600" _dark={{ bg: "whiteAlpha.200" }} transform="rotate(4deg)" />
+          <Box position="absolute" left="4%" top="10%" fontSize="2xl" lineHeight="1">🌳</Box>
+          <Box position="absolute" left="14%" top="72%" fontSize="2xl" lineHeight="1">🌲</Box>
+          <Box position="absolute" right="6%" top="18%" fontSize="2xl" lineHeight="1">🌳</Box>
+          <Box position="absolute" right="10%" bottom="8%" fontSize="2xl" lineHeight="1">🏞️</Box>
+          <Box position="absolute" left="44%" bottom="6%" fontSize="lg" lineHeight="1">🌿</Box>
+
           {players.map((p) => {
             const isTarget = p.id === targetId && p.role === "evader" && !p.caught;
-            const bg = p.caught
-              ? "linear-gradient(135deg,#9ca3af,#4b5563)"
-              : p.role === "catcher"
-                ? "linear-gradient(135deg,#fecaca,#ef4444)"
-                : "linear-gradient(135deg,#bfdbfe,#22c55e)";
+            const isMe = p.id === 0;
+            const ring = isTarget
+              ? "0 0 0 3px #f97316, 0 0 14px 4px rgba(249,115,22,.55)"
+              : isMe
+                ? "0 0 0 2px #0ea5e9"
+                : "0 2px 6px rgba(0,0,0,.25)";
             return (
               <Box
                 key={p.id}
                 as="button"
-                p={2}
-                borderRadius="lg"
-                textAlign="center"
-                color="gray.900"
-                bg={bg}
-                borderWidth={isTarget ? "3px" : "1px"}
-                borderColor={isTarget ? "orange.500" : "whiteAlpha.700"}
-                opacity={p.caught ? 0.55 : 1}
-                cursor={phase !== "playing" || myCaught ? "not-allowed" : "pointer"}
+                position="absolute"
+                left={`${p.pos.x}%`}
+                top={`${p.pos.y}%`}
+                transform="translate(-50%,-50%)"
+                transition="left 60ms linear, top 60ms linear"
+                zIndex={isTarget ? 3 : isMe ? 2 : 1}
+                display="flex"
+                flexDirection="column"
+                alignItems="center"
+                gap="2px"
+                bg="transparent"
+                border="none"
+                p={0}
                 onClick={() => pick(p.id)}
+                cursor={phase !== "playing" || myCaught || p.caught ? "not-allowed" : "pointer"}
               >
-                <Text fontSize="xl" lineHeight="1">{p.caught ? "❌" : p.role === "catcher" ? "👹" : "🏃"}{p.avatar}</Text>
-                <Text fontSize="xs" fontWeight="bold">{p.name}</Text>
-                <Text fontSize="sm" fontWeight="bold" mt={1}>{p.word}</Text>
-                <Text fontSize="xs">{p.caught ? "已被抓" : p.role === "catcher" ? "抓人者" : isTarget ? "🎯 目标" : "逃生者"}</Text>
+                <Flex
+                  alignItems="center"
+                  justifyContent="center"
+                  w="34px"
+                  h="34px"
+                  borderRadius="full"
+                  boxShadow={ring}
+                  bg={p.caught ? "gray.500" : p.role === "catcher" ? "#ef4444" : "#22c55e"}
+                  border="2px solid white"
+                  fontSize="18px"
+                  lineHeight="1"
+                  filter={p.caught ? "grayscale(1)" : undefined}
+                >
+                  {p.caught ? "💀" : p.role === "catcher" ? "👹" : p.avatar}
+                </Flex>
+                <Text fontSize="10px" fontWeight="bold" color="gray.900" _dark={{ color: "white" }} bg="blackAlpha.100" px={1} borderRadius="sm" whiteSpace="nowrap">
+                  {p.caught ? "已被抓" : isTarget ? "🎯 目标" : p.name}{isMe ? "(你)" : ""}
+                </Text>
+                <Text fontSize="10px" fontWeight="bold" color="gray.900" bg="whiteAlpha.800" px={1} borderRadius="sm" whiteSpace="nowrap">
+                  {p.word}
+                </Text>
               </Box>
             );
           })}
-        </SimpleGrid>
+        </Box>
       </Box>
       <Box mt={4} p={4} borderWidth="1px" borderColor={borderC} borderRadius="2xl" bg={panelBg} textAlign="center">
         <Text fontSize="xs" color={muted}>{tip}</Text>
